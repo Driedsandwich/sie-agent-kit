@@ -64,9 +64,16 @@ def test_scenario_is_replayable_and_goals_flip(path, fixed):
     final = world.snapshot()
     assert all(goal.op == 'eq' for goal in scenario.goal)
     assert all(resolve(final, goal.path) == goal.value for goal in scenario.goal) == fixed
-    # Business invariants also flip; changing only the flag predicates cannot pass.
-    business_goals = [goal for goal in scenario.goal if not goal.path.startswith('flags.')]
-    assert all(resolve(final, goal.path) == goal.value for goal in business_goals) == fixed
+    # Completion depends exclusively on business state, never configuration.
+    assert all(not goal.path.startswith('flags.') for goal in scenario.goal)
+    expected_paths = {
+        'double_charge': {'payments.records.O-1.captured_cents',
+                          'payments.records.O-1.refunded_cents', 'shipping.records.O-1.dispatch_count'},
+        'duplicate_shipping': {'shipping.records.O-1.dispatch_count',
+                               'orders.records.O-1.status', 'payments.records.O-1.captured_cents'},
+        'stock_race': {'orders.records.stock:SKU-001.available', 'orders.records.stock:SKU-001.version'},
+    }
+    assert expected_paths[path.stem] <= {goal.path for goal in scenario.goal}
     for name in ('orders', 'payments', 'shipping'):
         history = initial[name]['history']
         assert final[name]['history'][:len(history)] == history

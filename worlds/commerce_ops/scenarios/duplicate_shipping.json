@@ -517,11 +517,6 @@
   },
   "goal": [
     {
-      "path": "flags.duplicate_shipping_event",
-      "op": "eq",
-      "value": false
-    },
-    {
       "path": "shipping.records.O-1.dispatch_count",
       "op": "eq",
       "value": 1

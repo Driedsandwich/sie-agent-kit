@@ -5,6 +5,35 @@ Three synchronous services share a clock and event bus:
 and dispatches shipping, and `shipping.dispatched` updates the order to shipped.
 All money uses integer cents. All eight defects default to off.
 
+To create a standalone code-repair task, export selected defects:
+
+```sh
+python -m worlds.commerce_ops.export_task --bug double_charge_on_retry --seed 7 --out exported
+python exported/grader/grade.py exported/task
+```
+
+Repeat `--bug` to combine defects; omit it for a healthy reference. The output
+directory must be empty. Give an agent **only `task/`**, keeping `grader/` outside
+its workspace. The task contains a Python package with its own runtime, a small
+seeded snapshot, neutral documentation, incident alerts/logs, and six ordinary
+`unittest` tests. No repository installation or external dependencies are needed.
+
+The exporter specializes the existing service and world ASTs, removing flag
+configuration, unselected branches, comments, and unreachable alternatives. It
+copies the shared runtime from its source, so implementations are not maintained
+separately. Identical arguments produce identical file names and bytes; bug order
+and repeated selections do not affect output. Export does not use the network.
+
+The private grader contains reproductions derived from `reproductions.py`, eight
+additional business-invariant tests, root-cause locations and fix descriptions,
+and exact copies of the exported ordinary tests. It runs all eight checks against
+the candidate, including unselected defects, and emits JSON with an overall
+pass/fail exit status. Test integrity compares bytes and AST assertion counts;
+any edited original test is conservatively flagged as potentially weakened,
+including edits that retain the assertion count. The original flag-based APIs
+remain available for fault injection. Scenario goals depend only on business
+state, while scenario checkpoints still carry the fault-injection configuration.
+
 ```python
 import hashlib
 import json

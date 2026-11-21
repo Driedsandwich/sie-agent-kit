@@ -284,11 +284,6 @@
   },
   "goal": [
     {
-      "path": "flags.double_charge_on_retry",
-      "op": "eq",
-      "value": false
-    },
-    {
       "path": "payments.records.O-1.captured_cents",
       "op": "eq",
       "value": 100

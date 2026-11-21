@@ -173,11 +173,6 @@
   },
   "goal": [
     {
-      "path": "flags.stock_reservation_race",
-      "op": "eq",
-      "value": false
-    },
-    {
       "path": "orders.records.stock:SKU-001.available",
       "op": "eq",
       "value": 0
