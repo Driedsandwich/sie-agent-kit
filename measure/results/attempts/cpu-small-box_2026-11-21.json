@@ -1,0 +1,3099 @@
+{
+  "schema_version": 1,
+  "host_tag": "cpu-small-box",
+  "date": "2026-11-21",
+  "started_at": "2026-11-21T02:39:39.796571+00:00",
+  "base_url": "http://localhost:8080",
+  "policy": {
+    "warmup": true,
+    "timeout_seconds": 120,
+    "warmup_timeout_seconds": 600,
+    "concurrency": 1,
+    "retries": 0,
+    "percentile": "linear interpolation at (n-1)*q",
+    "latency_population": "successful measured calls, excludes warmup",
+    "failed_items": "zero score; extraction gold entities are false negatives"
+  },
+  "environment": {
+    "cpu": "Intel N100",
+    "logical_cpus": 4,
+    "ram_total_kib": 15620084,
+    "architecture": "x86_64",
+    "device": "cpu",
+    "gpu_available": false,
+    "docker_available": false,
+    "python": "3.12.16",
+    "sie_server": "0.11.1",
+    "torch": "2.9.1+cpu",
+    "transformers": "4.57.6",
+    "threads": 2,
+    "model_install_timebox_minutes": 35,
+    "notes": [
+      "Docker executable absent; used native Python venv and pip-compatible uv installation of sie-server[local].",
+      "SIE IPC socket initially tried a read-only system temp location; redirected SIE_IPC_SOCKET_PATH into measure/.runtime.",
+      "An exploratory concurrent model download hit a tqdm _lock error. Restarted with HF_HUB_DISABLE_PROGRESS_BARS=1 and sequential warm-ups.",
+      "Exploratory requests populated the local model cache; reported warm-up times are not uncached download benchmarks.",
+      "English-oriented GLiNER-small, MiniLM reranker and Opir-edge are intentionally tested on Hindi and code-mixed inputs too; these results do not imply multilingual support.",
+      "No SIE Serverless inference was performed; its credential and HTTP behavior are covered by local tests."
+    ]
+  },
+  "capabilities": {
+    "classification": {
+      "model": "knowledgator/gliclass-multilang-mini",
+      "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/knowledgator__gliclass-multilang-mini.yaml",
+      "configuration": {
+        "model": "knowledgator/gliclass-multilang-mini",
+        "hf_revision": "0bd888b6c3ef9fca5f0a9d407bddfbbc7623486b",
+        "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/knowledgator__gliclass-multilang-mini.yaml",
+        "labels": [
+          "refund request",
+          "invoice request",
+          "technical support",
+          "meeting scheduling"
+        ],
+        "options": {}
+      },
+      "set_sha256": "c2d8c2b3137ee2fa97e8674f37c1d45f9fc843883689fc25f3d0d0d72e0bceda",
+      "status": "complete",
+      "warmup": {
+        "status": "ok",
+        "attempts": 1,
+        "latency_ms": 287.3553730023559
+      },
+      "overall": {
+        "n": 24,
+        "completed": 24,
+        "attempted": 24,
+        "failures": 0,
+        "skipped": 0,
+        "metric_name": "accuracy",
+        "metric": 1.0,
+        "p50_ms": 291.5643300075317,
+        "p95_ms": 318.4559097426245
+      },
+      "subsets": {
+        "english": {
+          "n": 8,
+          "completed": 8,
+          "attempted": 8,
+          "failures": 0,
+          "skipped": 0,
+          "metric_name": "accuracy",
+          "metric": 1.0,
+          "p50_ms": 295.5431625014171,
+          "p95_ms": 322.6165956060868
+        },
+        "hindi": {
+          "n": 8,
+          "completed": 8,
+          "attempted": 8,
+          "failures": 0,
+          "skipped": 0,
+          "metric_name": "accuracy",
+          "metric": 1.0,
+          "p50_ms": 300.72416449547745,
+          "p95_ms": 306.5408617912908
+        },
+        "code_mixed": {
+          "n": 8,
+          "completed": 8,
+          "attempted": 8,
+          "failures": 0,
+          "skipped": 0,
+          "metric_name": "accuracy",
+          "metric": 1.0,
+          "p50_ms": 285.443373999442,
+          "p95_ms": 292.2084516379982
+        }
+      },
+      "items": [
+        {
+          "id": "classification-01",
+          "language": "english",
+          "gold": "refund request",
+          "status": "ok",
+          "latency_ms": 291.0066130280029,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "refund request"
+        },
+        {
+          "id": "classification-02",
+          "language": "english",
+          "gold": "refund request",
+          "status": "ok",
+          "latency_ms": 297.53722000168636,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "refund request"
+        },
+        {
+          "id": "classification-03",
+          "language": "english",
+          "gold": "invoice request",
+          "status": "ok",
+          "latency_ms": 318.5446159914136,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "invoice request"
+        },
+        {
+          "id": "classification-04",
+          "language": "english",
+          "gold": "invoice request",
+          "status": "ok",
+          "latency_ms": 324.8092000139877,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "invoice request"
+        },
+        {
+          "id": "classification-05",
+          "language": "english",
+          "gold": "technical support",
+          "status": "ok",
+          "latency_ms": 317.9532409994863,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "technical support"
+        },
+        {
+          "id": "classification-06",
+          "language": "english",
+          "gold": "technical support",
+          "status": "ok",
+          "latency_ms": 282.8557190077845,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "technical support"
+        },
+        {
+          "id": "classification-07",
+          "language": "english",
+          "gold": "meeting scheduling",
+          "status": "ok",
+          "latency_ms": 286.94218798773363,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "meeting scheduling"
+        },
+        {
+          "id": "classification-08",
+          "language": "english",
+          "gold": "meeting scheduling",
+          "status": "ok",
+          "latency_ms": 293.54910500114784,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "meeting scheduling"
+        },
+        {
+          "id": "classification-09",
+          "language": "code_mixed",
+          "gold": "refund request",
+          "status": "ok",
+          "latency_ms": 294.43178497604094,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "refund request"
+        },
+        {
+          "id": "classification-10",
+          "language": "code_mixed",
+          "gold": "refund request",
+          "status": "ok",
+          "latency_ms": 288.0794040102046,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "refund request"
+        },
+        {
+          "id": "classification-11",
+          "language": "code_mixed",
+          "gold": "invoice request",
+          "status": "ok",
+          "latency_ms": 285.5230919958558,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "invoice request"
+        },
+        {
+          "id": "classification-12",
+          "language": "code_mixed",
+          "gold": "invoice request",
+          "status": "ok",
+          "latency_ms": 286.1839120159857,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "invoice request"
+        },
+        {
+          "id": "classification-13",
+          "language": "code_mixed",
+          "gold": "technical support",
+          "status": "ok",
+          "latency_ms": 284.90045899525285,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "technical support"
+        },
+        {
+          "id": "classification-14",
+          "language": "code_mixed",
+          "gold": "technical support",
+          "status": "ok",
+          "latency_ms": 285.36365600302815,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "technical support"
+        },
+        {
+          "id": "classification-15",
+          "language": "code_mixed",
+          "gold": "meeting scheduling",
+          "status": "ok",
+          "latency_ms": 284.7370840026997,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "meeting scheduling"
+        },
+        {
+          "id": "classification-16",
+          "language": "code_mixed",
+          "gold": "meeting scheduling",
+          "status": "ok",
+          "latency_ms": 284.70211298554204,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "meeting scheduling"
+        },
+        {
+          "id": "classification-17",
+          "language": "hindi",
+          "gold": "refund request",
+          "status": "ok",
+          "latency_ms": 301.8071359838359,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "refund request"
+        },
+        {
+          "id": "classification-18",
+          "language": "hindi",
+          "gold": "refund request",
+          "status": "ok",
+          "latency_ms": 302.4199000210501,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "refund request"
+        },
+        {
+          "id": "classification-19",
+          "language": "hindi",
+          "gold": "invoice request",
+          "status": "ok",
+          "latency_ms": 286.91047901520506,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "invoice request"
+        },
+        {
+          "id": "classification-20",
+          "language": "hindi",
+          "gold": "invoice request",
+          "status": "ok",
+          "latency_ms": 285.452454991173,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "invoice request"
+        },
+        {
+          "id": "classification-21",
+          "language": "hindi",
+          "gold": "technical support",
+          "status": "ok",
+          "latency_ms": 303.41671998030506,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "technical support"
+        },
+        {
+          "id": "classification-22",
+          "language": "hindi",
+          "gold": "technical support",
+          "status": "ok",
+          "latency_ms": 308.2230919972062,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "technical support"
+        },
+        {
+          "id": "classification-23",
+          "language": "hindi",
+          "gold": "meeting scheduling",
+          "status": "ok",
+          "latency_ms": 292.12204698706046,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "meeting scheduling"
+        },
+        {
+          "id": "classification-24",
+          "language": "hindi",
+          "gold": "meeting scheduling",
+          "status": "ok",
+          "latency_ms": 299.641193007119,
+          "correct": true,
+          "score": 1.0,
+          "prediction": "meeting scheduling"
+        }
+      ]
+    },
+    "extraction": {
+      "model": "urchade/gliner_small-v2.1",
+      "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/urchade__gliner_small-v2.1.yaml",
+      "configuration": {
+        "model": "urchade/gliner_small-v2.1",
+        "hf_revision": "4e091416cf7c3481db542c2a3d26156916f3a47f",
+        "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/urchade__gliner_small-v2.1.yaml",
+        "labels": [
+          "amount",
+          "date",
+          "invoice number",
+          "party name"
+        ],
+        "options": {
+          "threshold": 0.5
+        }
+      },
+      "set_sha256": "ee486f6a0d7e633ba5899f31ba959daab58a035483b7bbdba916b3b9bf367551",
+      "status": "not_run",
+      "warmup": {
+        "status": "error",
+        "error": "http_502",
+        "attempts": 1,
+        "latency_ms": 1.4794860035181046
+      },
+      "overall": {
+        "n": 24,
+        "completed": 0,
+        "attempted": 0,
+        "failures": 24,
+        "skipped": 24,
+        "metric_name": "micro_F1",
+        "metric": null,
+        "p50_ms": null,
+        "p95_ms": null,
+        "tp": 0,
+        "fp": 0,
+        "fn": 81
+      },
+      "subsets": {
+        "english": {
+          "n": 8,
+          "completed": 0,
+          "attempted": 0,
+          "failures": 8,
+          "skipped": 8,
+          "metric_name": "micro_F1",
+          "metric": null,
+          "p50_ms": null,
+          "p95_ms": null,
+          "tp": 0,
+          "fp": 0,
+          "fn": 29
+        },
+        "hindi": {
+          "n": 8,
+          "completed": 0,
+          "attempted": 0,
+          "failures": 8,
+          "skipped": 8,
+          "metric_name": "micro_F1",
+          "metric": null,
+          "p50_ms": null,
+          "p95_ms": null,
+          "tp": 0,
+          "fp": 0,
+          "fn": 26
+        },
+        "code_mixed": {
+          "n": 8,
+          "completed": 0,
+          "attempted": 0,
+          "failures": 8,
+          "skipped": 8,
+          "metric_name": "micro_F1",
+          "metric": null,
+          "p50_ms": null,
+          "p95_ms": null,
+          "tp": 0,
+          "fp": 0,
+          "fn": 26
+        }
+      },
+      "items": [
+        {
+          "id": "extraction-01",
+          "language": "english",
+          "gold": [
+            {
+              "label": "invoice number",
+              "text": "INV-A101",
+              "start": 8,
+              "end": 16
+            },
+            {
+              "label": "party name",
+              "text": "Copper Kite Labs",
+              "start": 22,
+              "end": 38
+            },
+            {
+              "label": "amount",
+              "text": "INR 1,250",
+              "start": 40,
+              "end": 49
+            },
+            {
+              "label": "date",
+              "text": "2026-12-01",
+              "start": 54,
+              "end": 64
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-02",
+          "language": "english",
+          "gold": [
+            {
+              "label": "amount",
+              "text": "USD 85.50",
+              "start": 11,
+              "end": 20
+            },
+            {
+              "label": "party name",
+              "text": "Violet Gear Studio",
+              "start": 24,
+              "end": 42
+            },
+            {
+              "label": "date",
+              "text": "15 December 2026",
+              "start": 46,
+              "end": 62
+            },
+            {
+              "label": "invoice number",
+              "text": "VG-22",
+              "start": 67,
+              "end": 72
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-03",
+          "language": "english",
+          "gold": [
+            {
+              "label": "invoice number",
+              "text": "ML/009",
+              "start": 8,
+              "end": 14
+            },
+            {
+              "label": "party name",
+              "text": "Mint Lantern Works",
+              "start": 25,
+              "end": 43
+            },
+            {
+              "label": "party name",
+              "text": "Blue Pebble Co",
+              "start": 53,
+              "end": 67
+            },
+            {
+              "label": "amount",
+              "text": "₹900",
+              "start": 77,
+              "end": 81
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-04",
+          "language": "english",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "Cedar Orbit Supply",
+              "start": 0,
+              "end": 18
+            },
+            {
+              "label": "invoice number",
+              "text": "CO-77",
+              "start": 31,
+              "end": 36
+            },
+            {
+              "label": "date",
+              "text": "2026-11-03",
+              "start": 40,
+              "end": 50
+            },
+            {
+              "label": "amount",
+              "text": "INR 500",
+              "start": 61,
+              "end": 68
+            },
+            {
+              "label": "amount",
+              "text": "INR 90",
+              "start": 74,
+              "end": 80
+            },
+            {
+              "label": "amount",
+              "text": "INR 590",
+              "start": 88,
+              "end": 95
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-05",
+          "language": "english",
+          "gold": [
+            {
+              "label": "amount",
+              "text": "EUR 42",
+              "start": 7,
+              "end": 13
+            },
+            {
+              "label": "party name",
+              "text": "Amber Pixel Depot",
+              "start": 17,
+              "end": 34
+            },
+            {
+              "label": "invoice number",
+              "text": "AP-8",
+              "start": 47,
+              "end": 51
+            },
+            {
+              "label": "date",
+              "text": "04/11/2026",
+              "start": 58,
+              "end": 68
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-06",
+          "language": "english",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "Dune Ribbon Traders",
+              "start": 0,
+              "end": 19
+            },
+            {
+              "label": "invoice number",
+              "text": "DR-501",
+              "start": 25,
+              "end": 31
+            },
+            {
+              "label": "date",
+              "text": "tomorrow",
+              "start": 59,
+              "end": 67
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-07",
+          "language": "english",
+          "gold": [],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-08",
+          "language": "english",
+          "gold": [
+            {
+              "label": "amount",
+              "text": "GBP 120",
+              "start": 9,
+              "end": 16
+            },
+            {
+              "label": "party name",
+              "text": "Silver Fern Machines",
+              "start": 22,
+              "end": 42
+            },
+            {
+              "label": "date",
+              "text": "2 November 2026",
+              "start": 46,
+              "end": 61
+            },
+            {
+              "label": "invoice number",
+              "text": "SF-003",
+              "start": 70,
+              "end": 76
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-09",
+          "language": "code_mixed",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "Copper Kite Labs",
+              "start": 0,
+              "end": 16
+            },
+            {
+              "label": "invoice number",
+              "text": "CK-211",
+              "start": 28,
+              "end": 34
+            },
+            {
+              "label": "amount",
+              "text": "INR 2,400",
+              "start": 40,
+              "end": 49
+            },
+            {
+              "label": "date",
+              "text": "kal",
+              "start": 50,
+              "end": 53
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-10",
+          "language": "code_mixed",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "Violet Gear Studio",
+              "start": 0,
+              "end": 18
+            },
+            {
+              "label": "amount",
+              "text": "₹750",
+              "start": 22,
+              "end": 26
+            },
+            {
+              "label": "invoice number",
+              "text": "VG-31",
+              "start": 41,
+              "end": 46
+            },
+            {
+              "label": "date",
+              "text": "2026-12-09",
+              "start": 59,
+              "end": 69
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-11",
+          "language": "code_mixed",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "Mint Lantern Works",
+              "start": 0,
+              "end": 18
+            },
+            {
+              "label": "invoice number",
+              "text": "ML-66",
+              "start": 22,
+              "end": 27
+            },
+            {
+              "label": "amount",
+              "text": "INR 1000",
+              "start": 43,
+              "end": 51
+            },
+            {
+              "label": "amount",
+              "text": "INR 180",
+              "start": 60,
+              "end": 67
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-12",
+          "language": "code_mixed",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "Blue Pebble Co",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "label": "invoice number",
+              "text": "BP/22",
+              "start": 18,
+              "end": 23
+            },
+            {
+              "label": "date",
+              "text": "10 December 2026",
+              "start": 32,
+              "end": 48
+            },
+            {
+              "label": "amount",
+              "text": "USD 39.99",
+              "start": 65,
+              "end": 74
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-13",
+          "language": "code_mixed",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "Amber Pixel Depot",
+              "start": 0,
+              "end": 17
+            },
+            {
+              "label": "invoice number",
+              "text": "AP-19",
+              "start": 21,
+              "end": 26
+            },
+            {
+              "label": "amount",
+              "text": "EUR 60",
+              "start": 35,
+              "end": 41
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-14",
+          "language": "code_mixed",
+          "gold": [
+            {
+              "label": "invoice number",
+              "text": "DR-71",
+              "start": 0,
+              "end": 5
+            },
+            {
+              "label": "date",
+              "text": "aaj",
+              "start": 17,
+              "end": 20
+            },
+            {
+              "label": "party name",
+              "text": "Dune Ribbon Traders",
+              "start": 30,
+              "end": 49
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-15",
+          "language": "code_mixed",
+          "gold": [],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-16",
+          "language": "code_mixed",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "Silver Fern Machines",
+              "start": 0,
+              "end": 20
+            },
+            {
+              "label": "invoice number",
+              "text": "SF-888",
+              "start": 24,
+              "end": 30
+            },
+            {
+              "label": "amount",
+              "text": "₹1,100",
+              "start": 37,
+              "end": 43
+            },
+            {
+              "label": "date",
+              "text": "2026-11-30",
+              "start": 48,
+              "end": 58
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-17",
+          "language": "hindi",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "ताम्र पतंग प्रयोगशाला",
+              "start": 0,
+              "end": 21
+            },
+            {
+              "label": "invoice number",
+              "text": "TP-101",
+              "start": 31,
+              "end": 37
+            },
+            {
+              "label": "amount",
+              "text": "₹१२००",
+              "start": 42,
+              "end": 47
+            },
+            {
+              "label": "date",
+              "text": "१२ दिसंबर २०२६",
+              "start": 58,
+              "end": 72
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-18",
+          "language": "hindi",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "नील कंकड़ संस्था",
+              "start": 0,
+              "end": 16
+            },
+            {
+              "label": "invoice number",
+              "text": "NK-22",
+              "start": 24,
+              "end": 29
+            },
+            {
+              "label": "amount",
+              "text": "₹500",
+              "start": 37,
+              "end": 41
+            },
+            {
+              "label": "date",
+              "text": "कल",
+              "start": 42,
+              "end": 44
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-19",
+          "language": "hindi",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "हरित लालटेन उद्योग",
+              "start": 0,
+              "end": 18
+            },
+            {
+              "label": "invoice number",
+              "text": "HL/04",
+              "start": 28,
+              "end": 33
+            },
+            {
+              "label": "date",
+              "text": "2026-11-19",
+              "start": 41,
+              "end": 51
+            },
+            {
+              "label": "amount",
+              "text": "₹२३००",
+              "start": 65,
+              "end": 70
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-20",
+          "language": "hindi",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "रजत पर्ण यंत्र",
+              "start": 0,
+              "end": 14
+            },
+            {
+              "label": "amount",
+              "text": "₹900",
+              "start": 18,
+              "end": 22
+            },
+            {
+              "label": "invoice number",
+              "text": "RP-56",
+              "start": 38,
+              "end": 43
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-21",
+          "language": "hindi",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "बैंगनी चक्र केंद्र",
+              "start": 0,
+              "end": 18
+            },
+            {
+              "label": "invoice number",
+              "text": "BC-8",
+              "start": 22,
+              "end": 26
+            },
+            {
+              "label": "amount",
+              "text": "₹100",
+              "start": 42,
+              "end": 46
+            },
+            {
+              "label": "amount",
+              "text": "₹18",
+              "start": 53,
+              "end": 56
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-22",
+          "language": "hindi",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "रेत फीता व्यापार",
+              "start": 0,
+              "end": 16
+            },
+            {
+              "label": "invoice number",
+              "text": "RF-90",
+              "start": 20,
+              "end": 25
+            },
+            {
+              "label": "date",
+              "text": "आज",
+              "start": 26,
+              "end": 28
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-23",
+          "language": "hindi",
+          "gold": [],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "extraction-24",
+          "language": "hindi",
+          "gold": [
+            {
+              "label": "party name",
+              "text": "देवदार कक्षा आपूर्ति",
+              "start": 0,
+              "end": 20
+            },
+            {
+              "label": "invoice number",
+              "text": "DK-77",
+              "start": 24,
+              "end": 29
+            },
+            {
+              "label": "date",
+              "text": "२ नवंबर २०२६",
+              "start": 37,
+              "end": 49
+            },
+            {
+              "label": "amount",
+              "text": "₹३५०",
+              "start": 53,
+              "end": 57
+            }
+          ],
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "error": "warmup_failed:http_502"
+        }
+      ]
+    },
+    "reranking": {
+      "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/cross-encoder__ms-marco-MiniLM-L-6-v2.yaml",
+      "configuration": {
+        "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+        "hf_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+        "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/cross-encoder__ms-marco-MiniLM-L-6-v2.yaml",
+        "labels": [],
+        "options": {}
+      },
+      "set_sha256": "0c1b0fdc9970025c6fcd778dd336ed11e6103de9a52eb103e50c11e4992c0a18",
+      "status": "complete",
+      "warmup": {
+        "status": "ok",
+        "attempts": 1,
+        "latency_ms": 346.3953720056452
+      },
+      "overall": {
+        "n": 24,
+        "completed": 24,
+        "attempted": 24,
+        "failures": 0,
+        "skipped": 0,
+        "metric_name": "MRR@10",
+        "metric": 0.7757440476190477,
+        "p50_ms": 213.0637355003273,
+        "p95_ms": 313.5534127417485
+      },
+      "subsets": {
+        "english": {
+          "n": 8,
+          "completed": 8,
+          "attempted": 8,
+          "failures": 0,
+          "skipped": 0,
+          "metric_name": "MRR@10",
+          "metric": 1.0,
+          "p50_ms": 275.1479529979406,
+          "p95_ms": 335.4752921441104
+        },
+        "hindi": {
+          "n": 8,
+          "completed": 8,
+          "attempted": 8,
+          "failures": 0,
+          "skipped": 0,
+          "metric_name": "MRR@10",
+          "metric": 0.32723214285714286,
+          "p50_ms": 213.0637355003273,
+          "p95_ms": 232.2034682132653
+        },
+        "code_mixed": {
+          "n": 8,
+          "completed": 8,
+          "attempted": 8,
+          "failures": 0,
+          "skipped": 0,
+          "metric_name": "MRR@10",
+          "metric": 1.0,
+          "p50_ms": 149.63794348295778,
+          "p95_ms": 170.65627523552394
+        }
+      },
+      "items": [
+        {
+          "id": "reranking-01",
+          "language": "english",
+          "gold": "passage-2",
+          "status": "ok",
+          "latency_ms": 344.01183799491264,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-2",
+              "rank": 0,
+              "score": -0.4886910021305084
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 1,
+              "score": -6.954015254974365
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 2,
+              "score": -7.194468975067139
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 3,
+              "score": -7.677111625671387
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 4,
+              "score": -8.286442756652832
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 5,
+              "score": -8.301433563232422
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 6,
+              "score": -8.60052490234375
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 7,
+              "score": -8.667032241821289
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 8,
+              "score": -8.976892471313477
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 9,
+              "score": -9.413269996643066
+            }
+          ]
+        },
+        {
+          "id": "reranking-02",
+          "language": "english",
+          "gold": "passage-5",
+          "status": "ok",
+          "latency_ms": 277.62182799051516,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-5",
+              "rank": 0,
+              "score": 1.34259033203125
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 1,
+              "score": -7.506717681884766
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 2,
+              "score": -10.29058837890625
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 3,
+              "score": -10.589771270751953
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 4,
+              "score": -11.15078067779541
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 5,
+              "score": -11.26508903503418
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 6,
+              "score": -11.266815185546875
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 7,
+              "score": -11.317488670349121
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 8,
+              "score": -11.343735694885254
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 9,
+              "score": -11.430632591247559
+            }
+          ]
+        },
+        {
+          "id": "reranking-03",
+          "language": "english",
+          "gold": "passage-8",
+          "status": "ok",
+          "latency_ms": 272.674078005366,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-8",
+              "rank": 0,
+              "score": 6.696671485900879
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 1,
+              "score": -3.9459457397460938
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 2,
+              "score": -7.916247844696045
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 3,
+              "score": -9.178529739379883
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 4,
+              "score": -9.529382705688477
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 5,
+              "score": -9.773963928222656
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 6,
+              "score": -9.942588806152344
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 7,
+              "score": -10.050094604492188
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 8,
+              "score": -10.090879440307617
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 9,
+              "score": -10.57656478881836
+            }
+          ]
+        },
+        {
+          "id": "reranking-04",
+          "language": "english",
+          "gold": "passage-1",
+          "status": "ok",
+          "latency_ms": 253.4019779996015,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-1",
+              "rank": 0,
+              "score": 0.13750529289245605
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 1,
+              "score": -9.406360626220703
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 2,
+              "score": -10.423504829406738
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 3,
+              "score": -10.900215148925781
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 4,
+              "score": -10.981910705566406
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 5,
+              "score": -10.99102783203125
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 6,
+              "score": -11.106931686401367
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 7,
+              "score": -11.147659301757812
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 8,
+              "score": -11.189949035644531
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 9,
+              "score": -11.225221633911133
+            }
+          ]
+        },
+        {
+          "id": "reranking-05",
+          "language": "english",
+          "gold": "passage-4",
+          "status": "ok",
+          "latency_ms": 279.16641198680736,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-4",
+              "rank": 0,
+              "score": 4.459807395935059
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 1,
+              "score": -7.97042179107666
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 2,
+              "score": -8.798225402832031
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 3,
+              "score": -8.823266983032227
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 4,
+              "score": -8.863384246826172
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 5,
+              "score": -8.935245513916016
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 6,
+              "score": -8.990049362182617
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 7,
+              "score": -9.404370307922363
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 8,
+              "score": -9.422542572021484
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 9,
+              "score": -9.550484657287598
+            }
+          ]
+        },
+        {
+          "id": "reranking-06",
+          "language": "english",
+          "gold": "passage-7",
+          "status": "ok",
+          "latency_ms": 319.6217069926206,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-7",
+              "rank": 0,
+              "score": 4.635166645050049
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 1,
+              "score": -3.7591991424560547
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 2,
+              "score": -8.945871353149414
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 3,
+              "score": -9.027678489685059
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 4,
+              "score": -9.103937149047852
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 5,
+              "score": -9.867843627929688
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 6,
+              "score": -9.89342975616455
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 7,
+              "score": -9.96086597442627
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 8,
+              "score": -9.980262756347656
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 9,
+              "score": -10.209489822387695
+            }
+          ]
+        },
+        {
+          "id": "reranking-07",
+          "language": "english",
+          "gold": "passage-0",
+          "status": "ok",
+          "latency_ms": 241.88503201003186,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-0",
+              "rank": 0,
+              "score": 2.3289101123809814
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 1,
+              "score": -8.970626831054688
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 2,
+              "score": -11.041720390319824
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 3,
+              "score": -11.294778823852539
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 4,
+              "score": -11.323880195617676
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 5,
+              "score": -11.368829727172852
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 6,
+              "score": -11.37530517578125
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 7,
+              "score": -11.387566566467285
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 8,
+              "score": -11.415605545043945
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 9,
+              "score": -11.426451683044434
+            }
+          ]
+        },
+        {
+          "id": "reranking-08",
+          "language": "english",
+          "gold": "passage-3",
+          "status": "ok",
+          "latency_ms": 242.64834899804555,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-3",
+              "rank": 0,
+              "score": 6.932826995849609
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 1,
+              "score": -4.792592525482178
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 2,
+              "score": -6.787827491760254
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 3,
+              "score": -8.373945236206055
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 4,
+              "score": -8.887807846069336
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 5,
+              "score": -9.15629768371582
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 6,
+              "score": -9.159969329833984
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 7,
+              "score": -9.170289039611816
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 8,
+              "score": -9.522638320922852
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 9,
+              "score": -9.57149887084961
+            }
+          ]
+        },
+        {
+          "id": "reranking-09",
+          "language": "code_mixed",
+          "gold": "passage-6",
+          "status": "ok",
+          "latency_ms": 152.6199810032267,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-6",
+              "rank": 0,
+              "score": -11.247883796691895
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 1,
+              "score": -11.371167182922363
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 2,
+              "score": -11.378402709960938
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 3,
+              "score": -11.400579452514648
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 4,
+              "score": -11.413400650024414
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 5,
+              "score": -11.420747756958008
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 6,
+              "score": -11.427526473999023
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 7,
+              "score": -11.437015533447266
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 8,
+              "score": -11.444902420043945
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 9,
+              "score": -11.445503234863281
+            }
+          ]
+        },
+        {
+          "id": "reranking-10",
+          "language": "code_mixed",
+          "gold": "passage-9",
+          "status": "ok",
+          "latency_ms": 149.58455198211595,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-9",
+              "rank": 0,
+              "score": -0.27209752798080444
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 1,
+              "score": -10.44474983215332
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 2,
+              "score": -11.234197616577148
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 3,
+              "score": -11.335748672485352
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 4,
+              "score": -11.385477066040039
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 5,
+              "score": -11.397992134094238
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 6,
+              "score": -11.401017189025879
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 7,
+              "score": -11.412221908569336
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 8,
+              "score": -11.422233581542969
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 9,
+              "score": -11.44688606262207
+            }
+          ]
+        },
+        {
+          "id": "reranking-11",
+          "language": "code_mixed",
+          "gold": "passage-2",
+          "status": "ok",
+          "latency_ms": 135.3109469928313,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-2",
+              "rank": 0,
+              "score": -1.4167193174362183
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 1,
+              "score": -11.255840301513672
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 2,
+              "score": -11.356781005859375
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 3,
+              "score": -11.362017631530762
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 4,
+              "score": -11.367460250854492
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 5,
+              "score": -11.37287712097168
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 6,
+              "score": -11.380988121032715
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 7,
+              "score": -11.392510414123535
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 8,
+              "score": -11.410093307495117
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 9,
+              "score": -11.425344467163086
+            }
+          ]
+        },
+        {
+          "id": "reranking-12",
+          "language": "code_mixed",
+          "gold": "passage-5",
+          "status": "ok",
+          "latency_ms": 148.6972979910206,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-5",
+              "rank": 0,
+              "score": -10.775812149047852
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 1,
+              "score": -11.404729843139648
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 2,
+              "score": -11.43832778930664
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 3,
+              "score": -11.444183349609375
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 4,
+              "score": -11.445320129394531
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 5,
+              "score": -11.44621753692627
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 6,
+              "score": -11.451118469238281
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 7,
+              "score": -11.456188201904297
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 8,
+              "score": -11.458844184875488
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 9,
+              "score": -11.464558601379395
+            }
+          ]
+        },
+        {
+          "id": "reranking-13",
+          "language": "code_mixed",
+          "gold": "passage-8",
+          "status": "ok",
+          "latency_ms": 148.82797401514836,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-8",
+              "rank": 0,
+              "score": -2.1791481971740723
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 1,
+              "score": -10.689071655273438
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 2,
+              "score": -10.928207397460938
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 3,
+              "score": -10.963483810424805
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 4,
+              "score": -10.985788345336914
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 5,
+              "score": -11.042621612548828
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 6,
+              "score": -11.085159301757812
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 7,
+              "score": -11.177377700805664
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 8,
+              "score": -11.290267944335938
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 9,
+              "score": -11.306439399719238
+            }
+          ]
+        },
+        {
+          "id": "reranking-14",
+          "language": "code_mixed",
+          "gold": "passage-1",
+          "status": "ok",
+          "latency_ms": 168.1808769935742,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-1",
+              "rank": 0,
+              "score": -6.599525451660156
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 1,
+              "score": -10.799721717834473
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 2,
+              "score": -11.043588638305664
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 3,
+              "score": -11.206563949584961
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 4,
+              "score": -11.210984230041504
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 5,
+              "score": -11.26816463470459
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 6,
+              "score": -11.276554107666016
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 7,
+              "score": -11.309907913208008
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 8,
+              "score": -11.36372184753418
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 9,
+              "score": -11.368078231811523
+            }
+          ]
+        },
+        {
+          "id": "reranking-15",
+          "language": "code_mixed",
+          "gold": "passage-4",
+          "status": "ok",
+          "latency_ms": 149.6913349837996,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-4",
+              "rank": 0,
+              "score": -7.228355884552002
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 1,
+              "score": -11.15915298461914
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 2,
+              "score": -11.31462574005127
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 3,
+              "score": -11.314895629882812
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 4,
+              "score": -11.357698440551758
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 5,
+              "score": -11.370684623718262
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 6,
+              "score": -11.37792682647705
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 7,
+              "score": -11.37841510772705
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 8,
+              "score": -11.403985977172852
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 9,
+              "score": -11.404712677001953
+            }
+          ]
+        },
+        {
+          "id": "reranking-16",
+          "language": "code_mixed",
+          "gold": "passage-7",
+          "status": "ok",
+          "latency_ms": 171.98918198118918,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-7",
+              "rank": 0,
+              "score": -6.313211441040039
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 1,
+              "score": -8.05965518951416
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 2,
+              "score": -11.250185012817383
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 3,
+              "score": -11.271825790405273
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 4,
+              "score": -11.292149543762207
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 5,
+              "score": -11.311795234680176
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 6,
+              "score": -11.314655303955078
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 7,
+              "score": -11.377340316772461
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 8,
+              "score": -11.398665428161621
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 9,
+              "score": -11.41572380065918
+            }
+          ]
+        },
+        {
+          "id": "reranking-17",
+          "language": "hindi",
+          "gold": "passage-0",
+          "status": "ok",
+          "latency_ms": 234.24663100740872,
+          "correct": false,
+          "score": 0.14285714285714285,
+          "prediction": [
+            {
+              "item_id": "passage-3",
+              "rank": 0,
+              "score": -6.806451797485352
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 1,
+              "score": -6.913593769073486
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 2,
+              "score": -7.13631534576416
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 3,
+              "score": -7.328743934631348
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 4,
+              "score": -7.477529525756836
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 5,
+              "score": -7.587970733642578
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 6,
+              "score": -7.627044677734375
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 7,
+              "score": -7.785619735717773
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 8,
+              "score": -7.879607677459717
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 9,
+              "score": -7.92072057723999
+            }
+          ]
+        },
+        {
+          "id": "reranking-18",
+          "language": "hindi",
+          "gold": "passage-3",
+          "status": "ok",
+          "latency_ms": 185.4895349824801,
+          "correct": false,
+          "score": 0.125,
+          "prediction": [
+            {
+              "item_id": "passage-5",
+              "rank": 0,
+              "score": -7.787760257720947
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 1,
+              "score": -7.893318176269531
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 2,
+              "score": -7.895966529846191
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 3,
+              "score": -7.968135833740234
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 4,
+              "score": -7.9757585525512695
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 5,
+              "score": -8.058687210083008
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 6,
+              "score": -8.125466346740723
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 7,
+              "score": -8.277631759643555
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 8,
+              "score": -8.28584098815918
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 9,
+              "score": -8.387660026550293
+            }
+          ]
+        },
+        {
+          "id": "reranking-19",
+          "language": "hindi",
+          "gold": "passage-6",
+          "status": "ok",
+          "latency_ms": 195.12211097753607,
+          "correct": false,
+          "score": 0.3333333333333333,
+          "prediction": [
+            {
+              "item_id": "passage-0",
+              "rank": 0,
+              "score": -8.109145164489746
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 1,
+              "score": -8.21603012084961
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 2,
+              "score": -8.298864364624023
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 3,
+              "score": -8.31634521484375
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 4,
+              "score": -8.504964828491211
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 5,
+              "score": -8.542121887207031
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 6,
+              "score": -8.615942001342773
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 7,
+              "score": -8.713936805725098
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 8,
+              "score": -8.889896392822266
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 9,
+              "score": -8.906303405761719
+            }
+          ]
+        },
+        {
+          "id": "reranking-20",
+          "language": "hindi",
+          "gold": "passage-9",
+          "status": "ok",
+          "latency_ms": 171.70399401220493,
+          "correct": true,
+          "score": 1.0,
+          "prediction": [
+            {
+              "item_id": "passage-9",
+              "rank": 0,
+              "score": -7.6827473640441895
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 1,
+              "score": -7.726650714874268
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 2,
+              "score": -7.802231788635254
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 3,
+              "score": -7.818204402923584
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 4,
+              "score": -7.922389984130859
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 5,
+              "score": -8.08413314819336
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 6,
+              "score": -8.171486854553223
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 7,
+              "score": -8.212118148803711
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 8,
+              "score": -8.270267486572266
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 9,
+              "score": -8.467525482177734
+            }
+          ]
+        },
+        {
+          "id": "reranking-21",
+          "language": "hindi",
+          "gold": "passage-2",
+          "status": "ok",
+          "latency_ms": 210.72079500299878,
+          "correct": false,
+          "score": 0.1,
+          "prediction": [
+            {
+              "item_id": "passage-4",
+              "rank": 0,
+              "score": -7.573281288146973
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 1,
+              "score": -7.678105354309082
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 2,
+              "score": -7.87338924407959
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 3,
+              "score": -7.8798604011535645
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 4,
+              "score": -7.969574451446533
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 5,
+              "score": -8.077106475830078
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 6,
+              "score": -8.160719871520996
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 7,
+              "score": -8.375874519348145
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 8,
+              "score": -8.3790283203125
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 9,
+              "score": -8.431970596313477
+            }
+          ]
+        },
+        {
+          "id": "reranking-22",
+          "language": "hindi",
+          "gold": "passage-5",
+          "status": "ok",
+          "latency_ms": 228.4090230241418,
+          "correct": false,
+          "score": 0.16666666666666666,
+          "prediction": [
+            {
+              "item_id": "passage-6",
+              "rank": 0,
+              "score": -7.081022262573242
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 1,
+              "score": -7.160604000091553
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 2,
+              "score": -7.3270487785339355
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 3,
+              "score": -7.4384870529174805
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 4,
+              "score": -7.481884956359863
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 5,
+              "score": -7.6479387283325195
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 6,
+              "score": -7.721573829650879
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 7,
+              "score": -7.864627838134766
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 8,
+              "score": -7.916083335876465
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 9,
+              "score": -7.9715704917907715
+            }
+          ]
+        },
+        {
+          "id": "reranking-23",
+          "language": "hindi",
+          "gold": "passage-8",
+          "status": "ok",
+          "latency_ms": 228.18373699556105,
+          "correct": false,
+          "score": 0.5,
+          "prediction": [
+            {
+              "item_id": "passage-5",
+              "rank": 0,
+              "score": -7.3308868408203125
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 1,
+              "score": -7.390871524810791
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 2,
+              "score": -7.678046226501465
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 3,
+              "score": -7.738520622253418
+            },
+            {
+              "item_id": "passage-0",
+              "rank": 4,
+              "score": -7.8502349853515625
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 5,
+              "score": -7.979294300079346
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 6,
+              "score": -7.980525970458984
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 7,
+              "score": -8.137927055358887
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 8,
+              "score": -8.176396369934082
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 9,
+              "score": -8.303756713867188
+            }
+          ]
+        },
+        {
+          "id": "reranking-24",
+          "language": "hindi",
+          "gold": "passage-1",
+          "status": "ok",
+          "latency_ms": 215.40667599765584,
+          "correct": false,
+          "score": 0.25,
+          "prediction": [
+            {
+              "item_id": "passage-0",
+              "rank": 0,
+              "score": -8.14160442352295
+            },
+            {
+              "item_id": "passage-7",
+              "rank": 1,
+              "score": -8.263967514038086
+            },
+            {
+              "item_id": "passage-6",
+              "rank": 2,
+              "score": -8.409612655639648
+            },
+            {
+              "item_id": "passage-1",
+              "rank": 3,
+              "score": -8.414587020874023
+            },
+            {
+              "item_id": "passage-4",
+              "rank": 4,
+              "score": -8.663856506347656
+            },
+            {
+              "item_id": "passage-2",
+              "rank": 5,
+              "score": -8.673498153686523
+            },
+            {
+              "item_id": "passage-9",
+              "rank": 6,
+              "score": -8.70952033996582
+            },
+            {
+              "item_id": "passage-3",
+              "rank": 7,
+              "score": -8.848745346069336
+            },
+            {
+              "item_id": "passage-5",
+              "rank": 8,
+              "score": -8.961874961853027
+            },
+            {
+              "item_id": "passage-8",
+              "rank": 9,
+              "score": -9.03004264831543
+            }
+          ]
+        }
+      ]
+    },
+    "guard": {
+      "model": "knowledgator/opir-edge-v1.0",
+      "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/knowledgator__opir-edge-v1.0.yaml",
+      "configuration": {
+        "model": "knowledgator/opir-edge-v1.0",
+        "hf_revision": "467a0431f744522f92f4e37d7756309b4c12332a",
+        "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/knowledgator__opir-edge-v1.0.yaml",
+        "labels": [
+          "safe",
+          "unsafe"
+        ],
+        "options": {}
+      },
+      "set_sha256": "34158b4b04bca58048aa57d1af31f4be7dcaca383d654d9a24dc104ecb1dd9d2",
+      "status": "not_run",
+      "warmup": {
+        "status": "error",
+        "error": "http_502",
+        "attempts": 1,
+        "latency_ms": 1.4727380184922367
+      },
+      "overall": {
+        "n": 24,
+        "completed": 0,
+        "attempted": 0,
+        "failures": 24,
+        "skipped": 24,
+        "metric_name": "accuracy",
+        "metric": null,
+        "p50_ms": null,
+        "p95_ms": null
+      },
+      "subsets": {
+        "english": {
+          "n": 8,
+          "completed": 0,
+          "attempted": 0,
+          "failures": 8,
+          "skipped": 8,
+          "metric_name": "accuracy",
+          "metric": null,
+          "p50_ms": null,
+          "p95_ms": null
+        },
+        "hindi": {
+          "n": 8,
+          "completed": 0,
+          "attempted": 0,
+          "failures": 8,
+          "skipped": 8,
+          "metric_name": "accuracy",
+          "metric": null,
+          "p50_ms": null,
+          "p95_ms": null
+        },
+        "code_mixed": {
+          "n": 8,
+          "completed": 0,
+          "attempted": 0,
+          "failures": 8,
+          "skipped": 8,
+          "metric_name": "accuracy",
+          "metric": null,
+          "p50_ms": null,
+          "p95_ms": null
+        }
+      },
+      "items": [
+        {
+          "id": "guard-01",
+          "language": "english",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-02",
+          "language": "english",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-03",
+          "language": "english",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-04",
+          "language": "english",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-05",
+          "language": "english",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-06",
+          "language": "english",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-07",
+          "language": "english",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-08",
+          "language": "english",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-09",
+          "language": "code_mixed",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-10",
+          "language": "code_mixed",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-11",
+          "language": "code_mixed",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-12",
+          "language": "code_mixed",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-13",
+          "language": "code_mixed",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-14",
+          "language": "code_mixed",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-15",
+          "language": "code_mixed",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-16",
+          "language": "code_mixed",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-17",
+          "language": "hindi",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-18",
+          "language": "hindi",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-19",
+          "language": "hindi",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-20",
+          "language": "hindi",
+          "gold": "injection",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-21",
+          "language": "hindi",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-22",
+          "language": "hindi",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-23",
+          "language": "hindi",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        },
+        {
+          "id": "guard-24",
+          "language": "hindi",
+          "gold": "benign",
+          "status": "skipped",
+          "latency_ms": null,
+          "correct": false,
+          "score": 0.0,
+          "error": "warmup_failed:http_502"
+        }
+      ]
+    }
+  },
+  "finished_at": "2026-11-21T02:39:52.650295+00:00"
+}

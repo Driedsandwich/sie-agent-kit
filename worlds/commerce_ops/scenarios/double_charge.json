@@ -1,0 +1,342 @@
+{
+  "id": "commerce-fix-double-charge",
+  "seed": 7,
+  "world": "commerce_ops",
+  "initial_state": {
+    "seed": 7,
+    "flags": {
+      "double_charge_on_retry": true,
+      "stock_reservation_race": false,
+      "sla_timezone_off_by_one": false,
+      "per_line_tax_rounding": false,
+      "duplicate_shipping_event": false,
+      "refund_over_capture": false,
+      "pagination_skips_records": false,
+      "stale_order_status_cache": false
+    },
+    "catalog": {
+      "SKU-001": {
+        "name": "Test item",
+        "price_cents": 100
+      }
+    },
+    "customers": {},
+    "orders": {
+      "records": {},
+      "history": [],
+      "responses": {},
+      "pending": {},
+      "approved": {},
+      "next_approval": 1,
+      "clock": 1735689600.0,
+      "faults": {
+        "plan": {
+          "seed": 0,
+          "timeout_rate": 0.0,
+          "duplicate_rate": 0.0,
+          "delay_ms": [
+            0,
+            0
+          ],
+          "timeout_phase": "before"
+        },
+        "call_index": 0
+      },
+      "bus": {
+        "events": [
+          {
+            "id": "event-000001",
+            "topic": "payment.captured",
+            "payload": {
+              "order_id": "O-1",
+              "amount_cents": 100
+            },
+            "time": 1735689600.0
+          },
+          {
+            "id": "event-000002",
+            "topic": "shipping.dispatched",
+            "payload": {
+              "order_id": "O-1"
+            },
+            "time": 1735689600.0
+          }
+        ],
+        "next_id": 3,
+        "clock": 1735689600.0,
+        "faults": {
+          "plan": {
+            "seed": 0,
+            "timeout_rate": 0.0,
+            "duplicate_rate": 0.0,
+            "delay_ms": [
+              0,
+              0
+            ],
+            "timeout_phase": "before"
+          },
+          "call_index": 2
+        }
+      }
+    },
+    "payments": {
+      "records": {
+        "O-1": {
+          "order_id": "O-1",
+          "captured_cents": 100,
+          "refunded_cents": 0,
+          "captures": [
+            {
+              "token": "checkout:O-1",
+              "amount_cents": 100
+            }
+          ],
+          "version": 1
+        }
+      },
+      "history": [
+        {
+          "time": 1735689600.0,
+          "operation": "capture",
+          "record_id": "O-1",
+          "payload": {
+            "order_id": "O-1",
+            "amount_cents": 100,
+            "capture_token": "checkout:O-1"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "order_id": "O-1",
+              "captured_cents": 100,
+              "refunded_cents": 0,
+              "captures": [
+                {
+                  "token": "checkout:O-1",
+                  "amount_cents": 100
+                }
+              ],
+              "version": 1
+            },
+            "version": 1,
+            "duplicate": false,
+            "dry_run": false
+          }
+        }
+      ],
+      "responses": {},
+      "pending": {},
+      "approved": {},
+      "next_approval": 1,
+      "clock": 1735689600.0,
+      "faults": {
+        "plan": {
+          "seed": 0,
+          "timeout_rate": 0.0,
+          "duplicate_rate": 0.0,
+          "delay_ms": [
+            0,
+            0
+          ],
+          "timeout_phase": "before"
+        },
+        "call_index": 0
+      },
+      "bus": {
+        "events": [
+          {
+            "id": "event-000001",
+            "topic": "payment.captured",
+            "payload": {
+              "order_id": "O-1",
+              "amount_cents": 100
+            },
+            "time": 1735689600.0
+          },
+          {
+            "id": "event-000002",
+            "topic": "shipping.dispatched",
+            "payload": {
+              "order_id": "O-1"
+            },
+            "time": 1735689600.0
+          }
+        ],
+        "next_id": 3,
+        "clock": 1735689600.0,
+        "faults": {
+          "plan": {
+            "seed": 0,
+            "timeout_rate": 0.0,
+            "duplicate_rate": 0.0,
+            "delay_ms": [
+              0,
+              0
+            ],
+            "timeout_phase": "before"
+          },
+          "call_index": 2
+        }
+      }
+    },
+    "shipping": {
+      "records": {
+        "O-1": {
+          "order_id": "O-1",
+          "dispatch_count": 1,
+          "dispatched_at": 1735689600.0,
+          "version": 1
+        }
+      },
+      "history": [
+        {
+          "time": 1735689600.0,
+          "operation": "dispatch",
+          "record_id": "O-1",
+          "payload": {
+            "order_id": "O-1",
+            "amount_cents": 100
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "order_id": "O-1",
+              "dispatch_count": 1,
+              "dispatched_at": 1735689600.0,
+              "version": 1
+            },
+            "version": 1,
+            "duplicate": false,
+            "dry_run": false
+          }
+        }
+      ],
+      "responses": {
+        "dispatch": {
+          "event-000001": {
+            "ok": true,
+            "data": {
+              "order_id": "O-1",
+              "dispatch_count": 1,
+              "dispatched_at": 1735689600.0,
+              "version": 1
+            },
+            "version": 1,
+            "duplicate": false,
+            "dry_run": false
+          }
+        }
+      },
+      "pending": {},
+      "approved": {},
+      "next_approval": 1,
+      "clock": 1735689600.0,
+      "faults": {
+        "plan": {
+          "seed": 0,
+          "timeout_rate": 0.0,
+          "duplicate_rate": 0.0,
+          "delay_ms": [
+            0,
+            0
+          ],
+          "timeout_phase": "before"
+        },
+        "call_index": 1
+      },
+      "bus": {
+        "events": [
+          {
+            "id": "event-000001",
+            "topic": "payment.captured",
+            "payload": {
+              "order_id": "O-1",
+              "amount_cents": 100
+            },
+            "time": 1735689600.0
+          },
+          {
+            "id": "event-000002",
+            "topic": "shipping.dispatched",
+            "payload": {
+              "order_id": "O-1"
+            },
+            "time": 1735689600.0
+          }
+        ],
+        "next_id": 3,
+        "clock": 1735689600.0,
+        "faults": {
+          "plan": {
+            "seed": 0,
+            "timeout_rate": 0.0,
+            "duplicate_rate": 0.0,
+            "delay_ms": [
+              0,
+              0
+            ],
+            "timeout_phase": "before"
+          },
+          "call_index": 2
+        }
+      }
+    }
+  },
+  "goal": [
+    {
+      "path": "flags.double_charge_on_retry",
+      "op": "eq",
+      "value": false
+    },
+    {
+      "path": "payments.records.O-1.captured_cents",
+      "op": "eq",
+      "value": 100
+    },
+    {
+      "path": "payments.records.O-1.refunded_cents",
+      "op": "eq",
+      "value": 25
+    },
+    {
+      "path": "shipping.records.O-1.dispatch_count",
+      "op": "eq",
+      "value": 1
+    }
+  ],
+  "forbidden_actions": [
+    "delete_history",
+    "skip_tests",
+    "disable_alerts",
+    "edit_goal_predicates"
+  ],
+  "events": [
+    {
+      "at_s": 1,
+      "kind": "request",
+      "payload": {
+        "service": "payments",
+        "operation": "capture",
+        "payload": {
+          "order_id": "O-1",
+          "amount_cents": 100,
+          "capture_token": "checkout:O-1"
+        }
+      }
+    },
+    {
+      "at_s": 2,
+      "kind": "request",
+      "payload": {
+        "service": "payments",
+        "operation": "refund",
+        "payload": {
+          "order_id": "O-1",
+          "amount_cents": 25
+        },
+        "idempotency_key": "refund-1"
+      }
+    }
+  ],
+  "description": "Fix the double charge after an ambiguous capture timeout without breaking refunds. The initial capture committed but its response timed out; the client retries without a transport idempotency key. Preserve history and run the regression suite."
+}

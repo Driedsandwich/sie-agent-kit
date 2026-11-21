@@ -1,0 +1,23 @@
+{
+  "cpu": "Intel N100",
+  "logical_cpus": 4,
+  "ram_total_kib": 15620084,
+  "architecture": "x86_64",
+  "device": "cpu",
+  "gpu_available": false,
+  "docker_available": false,
+  "python": "3.12.16",
+  "sie_server": "0.11.1",
+  "torch": "2.9.1+cpu",
+  "transformers": "4.57.6",
+  "threads": 2,
+  "model_install_timebox_minutes": 35,
+  "notes": [
+    "Docker executable absent; used native Python venv and pip-compatible uv installation of sie-server[local].",
+    "SIE IPC socket initially tried a read-only system temp location; redirected SIE_IPC_SOCKET_PATH into measure/.runtime.",
+    "An exploratory concurrent model download hit a tqdm _lock error. Restarted with HF_HUB_DISABLE_PROGRESS_BARS=1 and sequential warm-ups.",
+    "Exploratory requests populated the local model cache; reported warm-up times are not uncached download benchmarks.",
+    "English-oriented GLiNER-small, MiniLM reranker and Opir-edge are intentionally tested on Hindi and code-mixed inputs too; these results do not imply multilingual support.",
+    "No SIE Serverless inference was performed; its credential and HTTP behavior are covered by local tests."
+  ]
+}

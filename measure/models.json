@@ -1,0 +1,45 @@
+{
+  "classification": {
+    "model": "knowledgator/gliclass-multilang-mini",
+    "hf_revision": "0bd888b6c3ef9fca5f0a9d407bddfbbc7623486b",
+    "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/knowledgator__gliclass-multilang-mini.yaml",
+    "labels": [
+      "refund request",
+      "invoice request",
+      "technical support",
+      "meeting scheduling"
+    ],
+    "options": {}
+  },
+  "extraction": {
+    "model": "urchade/gliner_small-v2.1",
+    "hf_revision": "4e091416cf7c3481db542c2a3d26156916f3a47f",
+    "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/urchade__gliner_small-v2.1.yaml",
+    "labels": [
+      "amount",
+      "date",
+      "invoice number",
+      "party name"
+    ],
+    "options": {
+      "threshold": 0.5
+    }
+  },
+  "reranking": {
+    "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "hf_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+    "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/cross-encoder__ms-marco-MiniLM-L-6-v2.yaml",
+    "labels": [],
+    "options": {}
+  },
+  "guard": {
+    "model": "knowledgator/opir-edge-v1.0",
+    "hf_revision": "467a0431f744522f92f4e37d7756309b4c12332a",
+    "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/knowledgator__opir-edge-v1.0.yaml",
+    "labels": [
+      "safe",
+      "unsafe"
+    ],
+    "options": {}
+  }
+}

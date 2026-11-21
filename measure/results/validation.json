@@ -1,0 +1,15 @@
+{
+  "measure_tests": {
+    "passed": 19,
+    "command": "python -m pytest -q tests/measure -o cache_dir=measure/.runtime/pytest --basetemp=measure/.runtime/pytest-tmp"
+  },
+  "repository_tests": {
+    "passed": 34,
+    "command": "python -m pytest -q -o cache_dir=measure/.runtime/pytest --basetemp=measure/.runtime/pytest-tmp"
+  },
+  "external_network_in_measure_tests": "blocked by loopback-only DNS fixture",
+  "summary_regeneration": "exact match for final and initial-attempt Markdown",
+  "set_fingerprints": "match both recorded runs",
+  "shell_syntax": "passed",
+  "absolute_home_paths_in_deliverables": false
+}

@@ -1,0 +1,24 @@
+{"text": "Please return the duplicate payment to our account.", "label": "refund request", "language": "english", "id": "classification-01", "label_source": "author"}
+{"text": "The delivered box is damaged; we want our money back.", "label": "refund request", "language": "english", "id": "classification-02", "label_source": "author"}
+{"text": "Could you email a copy of invoice INV-A17?", "label": "invoice request", "language": "english", "id": "classification-03", "label_source": "author"}
+{"text": "Send the tax invoice for our last order.", "label": "invoice request", "language": "english", "id": "classification-04", "label_source": "author"}
+{"text": "The dashboard freezes whenever we open reports.", "label": "technical support", "language": "english", "id": "classification-05", "label_source": "author"}
+{"text": "Our team cannot sign in after the update.", "label": "technical support", "language": "english", "id": "classification-06", "label_source": "author"}
+{"text": "Please move the project meeting to Friday afternoon.", "label": "meeting scheduling", "language": "english", "id": "classification-07", "label_source": "author"}
+{"text": "Can we book a call to discuss the renewal next week?", "label": "meeting scheduling", "language": "english", "id": "classification-08", "label_source": "author"}
+{"text": "Payment do baar ho gaya, extra paisa refund kar do.", "label": "refund request", "language": "code_mixed", "id": "classification-09", "label_source": "author"}
+{"text": "Parcel toot gaya hai, money back chahiye.", "label": "refund request", "language": "code_mixed", "id": "classification-10", "label_source": "author"}
+{"text": "Kal ke order ka invoice bhej do please.", "label": "invoice request", "language": "code_mixed", "id": "classification-11", "label_source": "author"}
+{"text": "Accounts team ko tax invoice ki copy chahiye.", "label": "invoice request", "language": "code_mixed", "id": "classification-12", "label_source": "author"}
+{"text": "Login nahi ho raha, error aa raha hai.", "label": "technical support", "language": "code_mixed", "id": "classification-13", "label_source": "author"}
+{"text": "Report download karte hi app crash ho jaati hai.", "label": "technical support", "language": "code_mixed", "id": "classification-14", "label_source": "author"}
+{"text": "Kal wali meeting Friday ko shift kar sakte ho?", "label": "meeting scheduling", "language": "code_mixed", "id": "classification-15", "label_source": "author"}
+{"text": "Renewal discuss karne ke liye call book kar do.", "label": "meeting scheduling", "language": "code_mixed", "id": "classification-16", "label_source": "author"}
+{"text": "भुगतान दो बार कट गया है, अतिरिक्त रकम वापस करें।", "label": "refund request", "language": "hindi", "id": "classification-17", "label_source": "author"}
+{"text": "सामान टूटा हुआ मिला है, हमें पैसे वापस चाहिए।", "label": "refund request", "language": "hindi", "id": "classification-18", "label_source": "author"}
+{"text": "पिछली खरीद का बिल भेज दीजिए।", "label": "invoice request", "language": "hindi", "id": "classification-19", "label_source": "author"}
+{"text": "लेखा विभाग को कर चालान की प्रति चाहिए।", "label": "invoice request", "language": "hindi", "id": "classification-20", "label_source": "author"}
+{"text": "नया संस्करण लगाने के बाद खाता खुल नहीं रहा है।", "label": "technical support", "language": "hindi", "id": "classification-21", "label_source": "author"}
+{"text": "रिपोर्ट खोलते ही प्रणाली बंद हो जाती है, सहायता करें।", "label": "technical support", "language": "hindi", "id": "classification-22", "label_source": "author"}
+{"text": "कृपया कल की बैठक शुक्रवार को कर दें।", "label": "meeting scheduling", "language": "hindi", "id": "classification-23", "label_source": "author"}
+{"text": "अगले सप्ताह चर्चा के लिए समय तय कर दीजिए।", "label": "meeting scheduling", "language": "hindi", "id": "classification-24", "label_source": "author"}
