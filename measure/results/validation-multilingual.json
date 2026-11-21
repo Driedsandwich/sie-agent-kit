@@ -1,0 +1,26 @@
+{
+  "pytest": {
+    "passed": 296,
+    "skipped": 2,
+    "xfailed": 8,
+    "external_network": "DNS lookups and socket connects outside loopback denied in the test process",
+    "skips": "Optional MCP SDK is not installed"
+  },
+  "protected_sha256": {
+    "measure/sets/reranking.jsonl": "0c1b0fdc9970025c6fcd778dd336ed11e6103de9a52eb103e50c11e4992c0a18",
+    "measure/sets/extraction.jsonl": "ee486f6a0d7e633ba5899f31ba959daab58a035483b7bbdba916b3b9bf367551",
+    "measure/sets/guard.jsonl": "34158b4b04bca58048aa57d1af31f4be7dcaca383d654d9a24dc104ecb1dd9d2",
+    "measure/sets/classification.jsonl": "c2d8c2b3137ee2fa97e8674f37c1d45f9fc843883689fc25f3d0d0d72e0bceda",
+    "measure/results/cpu-small-box_2026-11-21.json": "b1e2f759a27ed3bd80504c57aec88bda4012831913996a4a8e760ee35bfd1806",
+    "measure/results/cpu-small-box_2026-11-21.md": "2ab38ec60a224aee325ea42bab6e23c85a692b54467feb9670a27e0d1459cb97"
+  },
+  "checks": [
+    "Only measure/ and tests/measure/ changed",
+    "First-run JSON/Markdown and labeled sets byte-identical to HEAD",
+    "Every selected capability completed with no failed items",
+    "Recorded revisions present in local HF snapshots",
+    "New summary and comparison exactly regenerated from persisted JSON",
+    "No absolute home paths or local user identity in changed files"
+  ],
+  "timebox": "All model downloads and inference completed before the installation budget was exhausted; no additional models installed."
+}

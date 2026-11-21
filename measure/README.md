@@ -152,3 +152,34 @@ measure/.venv/bin/python -m pytest tests/measure -q \
 The tests reject non-loopback DNS lookups and cover endpoint payloads, credential
 handling, malformed responses, timeouts, loading, failures, ranks, exact spans,
 percentiles, language subsets, and regeneration of the real summary from JSON.
+
+## Multilingual rerun
+
+See [the card-based model choices](MULTILINGUAL_MODELS.md) and
+[the comparison](results/COMPARE_2026-11-21.md). The fixed sets and first-run
+artifacts are preserved. Use the existing harness `--models` flag, now also
+supported by the isolated CPU launcher:
+
+```bash
+source measure/env.sh
+measure/.venv/bin/python -m measure.run_cpu 8081 \
+  --models measure/models_multilingual.json \
+  --host-tag cpu-small-box-multilingual \
+  --environment measure/results/cpu-environment-multilingual.json
+```
+
+The launcher passes the same model file to the server and the harness. To start
+the server separately, use `SIE_MODEL_FILE=measure/models_multilingual.json bash
+measure/serve.sh`, then pass `--models measure/models_multilingual.json` to the
+harness. For another same-day run choose a fresh `--output-dir`; existing result
+JSON files are intentionally never overwritten. Warm-up can include downloads;
+the successful-call latency excludes them.
+
+Regenerate the comparison directly from the persisted reports:
+
+```bash
+python3 -m measure.compare \
+  measure/results/cpu-small-box_2026-11-21.json \
+  measure/results/cpu-small-box-multilingual_2026-11-21.json \
+  --output measure/results/COMPARE_2026-11-21.md
+```

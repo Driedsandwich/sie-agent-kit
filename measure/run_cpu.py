@@ -1,22 +1,30 @@
 """Start an isolated CPU server, measure it, and shut down its process group.
 Run from the repository root after sourcing measure/env.sh.
 """
+import argparse
 import os
 from pathlib import Path
 import signal
 import subprocess
-import sys
 import time
 from urllib.request import urlopen
 
 from measure import harness
 
 
-def main():
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8081
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('port', nargs='?', type=int, default=8081)
+    parser.add_argument('--models', type=Path, default=Path('measure/models.json'))
+    parser.add_argument('--host-tag', default='cpu-small-box')
+    parser.add_argument('--environment', type=Path, default=Path('measure/results/cpu-environment.json'))
+    args, extra = parser.parse_known_args(argv)
+    port = args.port
     runtime = Path('measure/.runtime')
+    runtime.mkdir(parents=True, exist_ok=True)
     base = f'http://127.0.0.1:{port}'
-    env = dict(os.environ, SIE_IPC_SOCKET_PATH=str(runtime.resolve()/f'sie-{port}.sock'))
+    env = dict(os.environ, SIE_IPC_SOCKET_PATH=str(runtime.resolve()/f'sie-{port}.sock'),
+               SIE_MODEL_FILE=str(args.models.resolve()))
     try:
         urlopen(base+'/readyz',timeout=1).close()
     except OSError:
@@ -37,8 +45,9 @@ def main():
                     time.sleep(1)
             else:
                 raise RuntimeError('CPU server readiness timed out')
-            return harness.main(['--base-url',base,'--host-tag','cpu-small-box',
-                                 '--environment','measure/results/cpu-environment.json'])
+            return harness.main(['--base-url',base,'--host-tag',args.host_tag,
+                                 '--models',str(args.models),
+                                 '--environment',str(args.environment), *extra])
         finally:
             if process.poll() is None:
                 os.killpg(process.pid, signal.SIGTERM)

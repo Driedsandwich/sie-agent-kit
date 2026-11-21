@@ -1,0 +1,45 @@
+{
+  "classification": {
+    "model": "knowledgator/gliclass-multilang-mini",
+    "hf_revision": "0bd888b6c3ef9fca5f0a9d407bddfbbc7623486b",
+    "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/knowledgator__gliclass-multilang-mini.yaml",
+    "labels": [
+      "refund request",
+      "invoice request",
+      "technical support",
+      "meeting scheduling"
+    ],
+    "options": {}
+  },
+  "extraction": {
+    "model": "urchade/gliner_multi-v2.1",
+    "hf_revision": "443d26d654e0324125a96bebd8e796c14ff2efe6",
+    "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/urchade__gliner_multi-v2.1.yaml",
+    "labels": [
+      "amount",
+      "date",
+      "invoice number",
+      "party name"
+    ],
+    "options": {
+      "threshold": 0.5
+    }
+  },
+  "reranking": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "hf_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/BAAI__bge-reranker-v2-m3.yaml",
+    "labels": [],
+    "options": {}
+  },
+  "guard": {
+    "model": "knowledgator/opir-edge-multilang-v1.0",
+    "hf_revision": "969a05f901f8de234b0204f5309cb7e6450e6371",
+    "catalog_url": "https://github.com/superlinked/sie/blob/main/packages/sie_server/models/knowledgator__opir-edge-multilang-v1.0.yaml",
+    "labels": [
+      "safe",
+      "unsafe"
+    ],
+    "options": {}
+  }
+}

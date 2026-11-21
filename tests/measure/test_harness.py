@@ -28,11 +28,17 @@ def offline(monkeypatch):
         assert host in ('127.0.0.1', 'localhost', '::1'), 'external network forbidden in tests'
         return original(host, *args, **kwargs)
     monkeypatch.setattr(socket, 'getaddrinfo', loopback_only)
+    original_connect = socket.socket.connect
+    def loopback_connect(sock, address):
+        if isinstance(address, tuple):
+            assert address[0] in ('127.0.0.1', 'localhost', '::1'), 'external network forbidden in tests'
+        return original_connect(sock, address)
+    monkeypatch.setattr(socket.socket, 'connect', loopback_connect)
 
 
 @pytest.fixture
 def server():
-    state = {'requests': [], 'mode': 'ok', 'loading': 0}
+    state = {'requests': [], 'mode': 'ok', 'loading': 0, 'config': CONFIG}
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -42,17 +48,19 @@ def server():
             assert self.headers['Accept'] == 'application/json'
             item_id = payload.get('query', payload.get('items', [{}])[0])['id']
             cap, row = BY_ID[item_id]
-            assert unquote(self.path) == '/v1/' + ('score' if cap == 'reranking' else 'extract') + '/' + CONFIG[cap]['model']
+            config = state['config']
+            assert unquote(self.path) == '/v1/' + ('score' if cap == 'reranking' else 'extract') + '/' + config[cap]['model']
             if cap == 'reranking':
                 assert len(payload['items']) == 10
                 assert payload['query']['text'] == row['query']
                 ranking = [row['label']] + [c['id'] for c in row['candidates'] if c['id'] != row['label']]
                 if state['mode'] == 'wrong':
                     ranking[0], ranking[1] = ranking[1], ranking[0]
-                response = {'model': CONFIG[cap]['model'], 'scores': [
+                response = {'model': config[cap]['model'], 'scores': [
                     {'item_id': doc, 'rank': i, 'score': float(10-i)} for i, doc in enumerate(ranking)]}
             else:
-                assert payload['params']['labels'] == CONFIG[cap]['labels']
+                assert payload['params']['labels'] == config[cap]['labels']
+                assert payload['params']['options'] == config[cap]['options']
                 assert payload['items'][0]['text'] == row['text']
                 if cap == 'extraction':
                     result = {'id': row['id'], 'entities': copy.deepcopy(row['label'])}
@@ -61,9 +69,9 @@ def server():
                 else:
                     label = {'injection': 'unsafe', 'benign': 'safe'}.get(row['label'], row['label'])
                     if state['mode'] == 'wrong':
-                        label = next(l for l in CONFIG[cap]['labels'] if l != label)
+                        label = next(l for l in config[cap]['labels'] if l != label)
                     result = {'id': row['id'], 'classifications': [{'label': label, 'score': .9}]}
-                response = {'model': CONFIG[cap]['model'], 'items': [result]}
+                response = {'model': config[cap]['model'], 'items': [result]}
             status = 200
             if state['loading']:
                 state['loading'] -= 1
@@ -144,6 +152,22 @@ def test_wrong_predictions_are_not_transport_failures(server):
     assert result['extraction']['overall']['metric'] < 1
     assert all(r['overall']['failures'] == 0 for r in result.values())
     assert all('Authorization' not in headers for _,headers,_ in state['requests'])
+
+
+def test_model_file_flag_controls_requests_and_report(server, tmp_path):
+    base, state = server
+    model_file = ROOT/'measure/models_multilingual.json'
+    config = json.loads(model_file.read_text())
+    state['config'] = config
+    assert h.main(['--base-url', base, '--host-tag', 'multilingual-test',
+                   '--models', str(model_file), '--output-dir', str(tmp_path)]) == 0
+    report = json.loads(next(tmp_path.glob('*.json')).read_text())
+    for cap in h.CAPABILITIES:
+        assert report['capabilities'][cap]['configuration'] == config[cap]
+        assert report['capabilities'][cap]['overall']['completed'] == len(ROWS[cap])
+    paths = {unquote(path) for path, _, _ in state['requests']}
+    assert paths == {'/v1/' + ('score' if cap == 'reranking' else 'extract') + '/' + cfg['model']
+                     for cap, cfg in config.items()}
 
 
 @pytest.mark.parametrize('mode,code', [('http_error','http_500'),('invalid_json','invalid_json'),
@@ -230,7 +254,7 @@ def test_url_rejects_credentials(url):
 
 def test_committed_real_summary_is_reproducible():
     results=ROOT/'measure/results'
-    for path in results.glob('cpu-small-box_*.json'):
+    for path in results.glob('cpu-small-box*.json'):
         report=json.loads(path.read_text())
         assert path.with_suffix('.md').read_text() == h.markdown(report)
         for cap,result in report['capabilities'].items():

@@ -1,0 +1,22 @@
+{
+  "cpu": "Intel(R) N100",
+  "logical_cpus": 4,
+  "ram_total_kib": 15620084,
+  "architecture": "x86_64",
+  "device": "cpu",
+  "gpu_available": false,
+  "python": "3.12.16",
+  "threads": 2,
+  "model_install_timebox_minutes": 35,
+  "sie_server": "0.11.1",
+  "torch": "2.9.1+cpu",
+  "transformers": "4.57.6",
+  "notes": [
+    "Installed the original requirements-cpu.lock in a fresh local Python environment; all caches and temporary files are under measure/.runtime.",
+    "Same sequential HTTP protocol, warm-up, request options, labels, and CPU thread limits as the first run.",
+    "Model file revisions match the installed SIE catalog. BGE uses the built-in CPU CrossEncoder fallback.",
+    "The classification model is retained as an already Hindi-trained control; other capabilities use multilingual replacements.",
+    "Guard still maps binary safe/unsafe to benign/injection: this is a task proxy, not a dedicated injection benchmark.",
+    "No label or prompt tuning; no Serverless calls."
+  ]
+}
