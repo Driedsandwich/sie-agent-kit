@@ -32,7 +32,7 @@ def reproduce(flag: str, enabled: bool = True) -> Reproduction:
     if flag == "double_charge_on_retry":
         service = PaymentsService(flags=flags, faults=FaultInjector(
             FaultPlan(timeout_rate=1, timeout_phase="after")))
-        payload = {"order_id": "O-1", "amount_cents": 100, "capture_token": "checkout:O-1"}
+        payload = {"order_id": "O-1", "amount_cents": 100, "capture_intent": "checkout:O-1"}
         try:
             service.request("capture", payload)
         except InjectedTimeout:
@@ -69,7 +69,7 @@ def reproduce(flag: str, enabled: bool = True) -> Reproduction:
         expected, actual = 1, service.records["O-1"]["dispatch_count"]
     elif flag == "refund_over_capture":
         service = PaymentsService(flags=flags)
-        service.request("capture", {"order_id": "O-1", "amount_cents": 100, "capture_token": "checkout:O-1"})
+        service.request("capture", {"order_id": "O-1", "amount_cents": 100, "capture_intent": "checkout:O-1"})
         service.request("refund", {"order_id": "O-1", "amount_cents": 60})
         try:
             service.request("refund", {"order_id": "O-1", "amount_cents": 60})

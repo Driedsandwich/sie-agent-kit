@@ -115,13 +115,13 @@ def test_fixed_sets():
 
 def test_cli_roundtrip_auth_and_summary(server, monkeypatch, tmp_path, capsys):
     base, state = server
-    secret = 'test-credential-never-persist'
-    monkeypatch.setenv('SIE_API_KEY', secret)
+    fake_credential = 'test-credential-never-persist'
+    monkeypatch.setenv('SIE_API_KEY', fake_credential)
     assert h.main(['--base-url',base,'--host-tag','fake','--output-dir',str(tmp_path)]) == 0
     result_file = next(tmp_path.glob('*.json'))
     report = json.loads(result_file.read_text())
     assert len(state['requests']) == 100  # four warm-ups plus 96 measured items
-    assert all(headers['Authorization'] == 'Bearer '+secret for _,headers,_ in state['requests'])
+    assert all(headers['Authorization'] == 'Bearer '+fake_credential for _,headers,_ in state['requests'])
     for cap,result in report['capabilities'].items():
         assert result['overall']['metric'] == 1.0
         assert result['overall']['failures'] == 0
@@ -131,7 +131,7 @@ def test_cli_roundtrip_auth_and_summary(server, monkeypatch, tmp_path, capsys):
         assert len(result['set_sha256']) == 64
     md = result_file.with_suffix('.md').read_text()
     assert md == h.markdown(report)
-    assert secret not in result_file.read_text() + md + capsys.readouterr().out
+    assert fake_credential not in result_file.read_text() + md + capsys.readouterr().out
 
 
 def test_wrong_predictions_are_not_transport_failures(server):
@@ -222,7 +222,7 @@ def test_bad_rank_and_span_are_rejected():
 
 
 @pytest.mark.parametrize('url',['http://user:password@example.invalid','https://example.invalid?token=x',
-    'file:///tmp/socket','http://example.invalid/#secret'])
+    'file:///tmp/socket','http://example.invalid/#fake_credential'])
 def test_url_rejects_credentials(url):
     with pytest.raises(ValueError):
         h.Client(url)

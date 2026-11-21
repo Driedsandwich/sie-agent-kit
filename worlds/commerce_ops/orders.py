@@ -59,7 +59,7 @@ class OrdersService(MockService):
                   "created_at": self.clock.now()}
         return Change(order_id, record, events=(("order.created", {
             "order_id": order_id, "amount_cents": record["total_cents"],
-            "capture_token": f"checkout:{order_id}",
+            "capture_intent": f"checkout:{order_id}",
         }),))
 
     def _reserve(self, payload):

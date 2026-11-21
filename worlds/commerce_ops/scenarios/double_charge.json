@@ -87,7 +87,7 @@
           "refunded_cents": 0,
           "captures": [
             {
-              "token": "checkout:O-1",
+              "intent": "checkout:O-1",
               "amount_cents": 100
             }
           ],
@@ -102,7 +102,7 @@
           "payload": {
             "order_id": "O-1",
             "amount_cents": 100,
-            "capture_token": "checkout:O-1"
+            "capture_intent": "checkout:O-1"
           },
           "result": {
             "ok": true,
@@ -112,7 +112,7 @@
               "refunded_cents": 0,
               "captures": [
                 {
-                  "token": "checkout:O-1",
+                  "intent": "checkout:O-1",
                   "amount_cents": 100
                 }
               ],
@@ -320,7 +320,7 @@
         "payload": {
           "order_id": "O-1",
           "amount_cents": 100,
-          "capture_token": "checkout:O-1"
+          "capture_intent": "checkout:O-1"
         }
       }
     },

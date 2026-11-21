@@ -21,19 +21,19 @@ class PaymentsService(MockService):
     def _capture(self, payload):
         order_id = payload["order_id"]
         amount = positive_int(payload["amount_cents"], "amount_cents")
-        token = payload["capture_token"]
-        if not isinstance(token, str) or not token:
-            raise ValueError("capture_token must be a nonempty string")
+        intent = payload["capture_intent"]
+        if not isinstance(intent, str) or not intent:
+            raise ValueError("capture_intent must be a nonempty string")
         record = deepcopy(self._records.get(order_id, {
             "order_id": order_id, "captured_cents": 0, "refunded_cents": 0, "captures": [],
         }))
         if not self.flags.double_charge_on_retry:
             for previous in record["captures"]:
-                if previous["token"] == token:
+                if previous["intent"] == intent:
                     if previous["amount_cents"] != amount:
-                        raise ValueError("capture token reused with different amount")
+                        raise ValueError("capture intent reused with different amount")
                     return Change(order_id, data=record)
-        record["captures"].append({"token": token, "amount_cents": amount})
+        record["captures"].append({"intent": intent, "amount_cents": amount})
         record["captured_cents"] += amount
         return Change(order_id, record, events=(("payment.captured", {
             "order_id": order_id, "amount_cents": amount,

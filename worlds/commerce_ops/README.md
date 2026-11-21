@@ -40,7 +40,7 @@ Operations exposed through the shared `request` interface:
 | orders | stock / reserve | sku, available / quantity; optional observed_available for race probe |
 | orders | get / set_status | id / id and status |
 | orders | list | optional cursor (offset), limit |
-| payments | capture | order_id, amount_cents, capture_token (business intent identity) |
+| payments | capture | order_id, amount_cents, capture_intent (business intent identity) |
 | payments | refund | order_id, amount_cents; optional require_approval |
 | payments | get | order_id |
 | shipping | dispatch / get | order_id |

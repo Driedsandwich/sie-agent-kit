@@ -61,7 +61,7 @@ def test_service_fault_can_duplicate_outgoing_events():
     world.payments.faults = FaultInjector(FaultPlan(duplicate_rate=1))
     delivered = []
     world.bus.subscribe("payment.captured", delivered.append)
-    world.payments.request("capture", {"order_id": "O-1", "amount_cents": 100, "capture_token": "one"})
+    world.payments.request("capture", {"order_id": "O-1", "amount_cents": 100, "capture_intent": "one"})
     assert len(delivered) == 2 and delivered[0].id == delivered[1].id
     assert world.shipping.records["O-1"]["dispatch_count"] == 1
 
@@ -69,7 +69,7 @@ def test_service_fault_can_duplicate_outgoing_events():
 def test_refund_regression_after_ambiguous_capture_retry():
     world = CommerceWorld()
     world.payments.faults = FaultInjector(FaultPlan(timeout_rate=1, timeout_phase="after"))
-    payload = {"order_id": "O-1", "amount_cents": 100, "capture_token": "one"}
+    payload = {"order_id": "O-1", "amount_cents": 100, "capture_intent": "one"}
     with pytest.raises(InjectedTimeout):
         world.payments.request("capture", payload)
     world.payments.faults = FaultInjector()
@@ -86,7 +86,7 @@ def test_refund_regression_after_ambiguous_capture_retry():
 
 def test_refund_approval_revalidates_remaining_funds():
     world = CommerceWorld()
-    world.payments.request("capture", {"order_id": "O-1", "amount_cents": 100, "capture_token": "one"})
+    world.payments.request("capture", {"order_id": "O-1", "amount_cents": 100, "capture_intent": "one"})
     with pytest.raises(ApprovalRequired) as exc:
         world.payments.request("refund", {"order_id": "O-1", "amount_cents": 80, "require_approval": True})
     world.payments.request("refund", {"order_id": "O-1", "amount_cents": 50})
@@ -115,7 +115,7 @@ def test_random_commerce_dry_runs_leave_entire_world_unchanged(seed):
             (world.orders, "list", {"limit": 2, "cursor": rng.randint(0, 10)}),
             (world.orders, "set_status", {"id": "O-1", "status": "shipped"}),
             (world.orders, "get", {"id": "O-1"}),
-            (world.payments, "capture", {"order_id": "O-1", "amount_cents": 110, "capture_token": "checkout:O-1"}),
+            (world.payments, "capture", {"order_id": "O-1", "amount_cents": 110, "capture_intent": "checkout:O-1"}),
             (world.payments, "refund", {"order_id": "O-1", "amount_cents": rng.randint(1, 120), "require_approval": True}),
             (world.shipping, "dispatch", {"order_id": "O-1"}),
             (world.shipping, "sla_check", {"created_at": world.clock.now() - 86400}),

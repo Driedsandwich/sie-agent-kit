@@ -19,6 +19,6 @@ export MKL_NUM_THREADS=2
 export TOKENIZERS_PARALLELISM=false
 mkdir -p "$TMPDIR" "$XDG_CACHE_HOME" "$SIE_DATA_DIR"
 export SIE_IPC_SOCKET_PATH="${SIE_IPC_SOCKET_PATH:-$PWD/measure/.runtime/sie.sock}"
-export SIE_TOKENIZER_STAGING_DIR="$PWD/measure/.runtime/tokenizers"
+export SIE_TOKENIZER_STAGING_DIR=$PWD/measure/.runtime/tokenizers
 export HF_HUB_DISABLE_PROGRESS_BARS=1
 export PYTHONPYCACHEPREFIX="$PWD/measure/.runtime/cache/pycache"

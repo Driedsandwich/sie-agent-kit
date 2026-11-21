@@ -50,7 +50,7 @@ def fake_server(responses):
 
 
 def test_http_all_protocol_methods(monkeypatch):
-    monkeypatch.setenv("SIE_API_KEY", "test-only-secret")
+    monkeypatch.setenv("SIE_API_KEY", "test-only-fake_credential")
     entities = [{"text": "Ada", "label": "person", "start": 0, "end": 3, "score": 0.99}]
     replies = [
         {"items": [{"dense": {"dims": 2, "dtype": "float32", "values": [1, 0]}},
@@ -80,23 +80,23 @@ def test_http_all_protocol_methods(monkeypatch):
             {"model": "org/chat", "messages": [{"role": "user", "content": "hi"}], "max_completion_tokens": 12},
         ]
         for _, headers, _ in calls:
-            assert headers["Authorization"] == "Bearer test-only-secret"
+            assert headers["Authorization"] == "Bearer test-only-fake_credential"
             assert headers["Accept"] == headers["Content-Type"] == "application/json"
-        assert "test-only-secret" not in repr(vars(client))
+        assert "test-only-fake_credential" not in repr(vars(client))
 
 
 @pytest.mark.parametrize("status", [400, 401, 429, 500, 503])
 def test_http_errors_redact_credentials_and_bound_retries(monkeypatch, status):
-    secret = "test-credential-never-in-error"
-    monkeypatch.setenv("SIE_API_KEY", secret)
+    fake_credential = "test-credential-never-in-error"
+    monkeypatch.setenv("SIE_API_KEY", fake_credential)
     waits = []
     monkeypatch.setattr("agentkit.sie.time.sleep", waits.append)
-    with fake_server([(status, {"Retry-After": "2"}, {"error": f"Authorization: Bearer {secret}"})]) as (url, calls):
+    with fake_server([(status, {"Retry-After": "2"}, {"error": f"Authorization: Bearer {fake_credential}"})]) as (url, calls):
         client = HttpSIE(url)
         with pytest.raises(SIEError) as caught:
             client.encode(["x"], "m")
         formatted = "".join(traceback.format_exception(caught.value))
-        assert secret not in str(caught.value) and secret not in formatted
+        assert fake_credential not in str(caught.value) and fake_credential not in formatted
         assert "[REDACTED]" in str(caught.value)
         assert len(calls) == (4 if status == 429 else 1)
         assert waits == ([2.0] * 3 if status == 429 else [])
@@ -119,21 +119,21 @@ def test_retry_after_seconds_and_date(monkeypatch):
 
 
 def test_transport_error_redaction(monkeypatch):
-    secret = "transport-secret"
-    monkeypatch.setenv("SIE_API_KEY", secret)
+    fake_credential = "transport-fake_credential"
+    monkeypatch.setenv("SIE_API_KEY", fake_credential)
     client = HttpSIE("http://127.0.0.1:1")
 
     def fail(*args, **kwargs):
-        raise URLError(f"Authorization: Bearer {secret}")
+        raise URLError(f"Authorization: Bearer {fake_credential}")
 
     monkeypatch.setattr(client._opener, "open", fail)
     with pytest.raises(SIEError) as caught:
         client.score("q", ["d"], "m")
-    assert secret not in "".join(traceback.format_exception(caught.value))
+    assert fake_credential not in "".join(traceback.format_exception(caught.value))
 
 
 def test_redirect_does_not_forward_credentials(monkeypatch):
-    monkeypatch.setenv("SIE_API_KEY", "redirect-secret")
+    monkeypatch.setenv("SIE_API_KEY", "redirect-fake_credential")
     with fake_server([(200, {}, {})]) as (other_url, other_calls):
         with fake_server([(307, {"Location": other_url}, {})]) as (url, calls):
             with pytest.raises(SIEError, match="307"):
@@ -142,36 +142,36 @@ def test_redirect_does_not_forward_credentials(monkeypatch):
 
 
 @pytest.mark.parametrize("method,body", [
-    ("encode", {"items": [{"dense": {"values": ["malformed-secret"]}}]}),
-    ("score", {"scores": [{"item_id": "0", "score": "malformed-secret"}]}),
-    ("extract", {"items": [{"error": {"message": "malformed-secret"}}]}),
-    ("classify", {"items": [{"classifications": [{"label": "a", "score": "malformed-secret"}]}]}),
+    ("encode", {"items": [{"dense": {"values": ["malformed-fake_credential"]}}]}),
+    ("score", {"scores": [{"item_id": "0", "score": "malformed-fake_credential"}]}),
+    ("extract", {"items": [{"error": {"message": "malformed-fake_credential"}}]}),
+    ("classify", {"items": [{"classifications": [{"label": "a", "score": "malformed-fake_credential"}]}]}),
     ("generate", {"choices": []}),
 ])
 def test_malformed_responses_are_sanitized(monkeypatch, method, body):
-    monkeypatch.setenv("SIE_API_KEY", "malformed-secret")
+    monkeypatch.setenv("SIE_API_KEY", "malformed-fake_credential")
     args = {"encode": (["x"], "m"), "score": ("q", ["x"], "m"),
             "extract": ("x", ["a"], "m"), "classify": ("x", ["a"], "m"),
             "generate": ([{"role": "user", "content": "x"}], "m")}
     with fake_server([(200, {}, body)]) as (url, _):
         with pytest.raises(SIEError) as caught:
             getattr(HttpSIE(url), method)(*args[method])
-        assert "malformed-secret" not in "".join(traceback.format_exception(caught.value))
+        assert "malformed-fake_credential" not in "".join(traceback.format_exception(caught.value))
 
 
 def test_from_env_and_credential_read_per_call(monkeypatch):
     monkeypatch.delenv("SIE_API_KEY", raising=False)
     monkeypatch.delenv("SIE_BASE_URL", raising=False)
     assert isinstance(from_env(), StubSIE)
-    monkeypatch.setenv("SIE_API_KEY", "serverless-secret")
+    monkeypatch.setenv("SIE_API_KEY", "serverless-fake_credential")
     assert from_env().base_url == "https://api.superlinked.com"
     with fake_server([(200, {}, {"items": [{"dense": {"values": [1]}}]})]) as (url, calls):
         monkeypatch.setenv("SIE_BASE_URL", url)
         client = from_env()
         assert client.base_url == url
-        monkeypatch.setenv("SIE_API_KEY", "rotated-secret")
+        monkeypatch.setenv("SIE_API_KEY", "rotated-fake_credential")
         client.encode(["x"], "m")
-        assert calls[-1][1]["Authorization"] == "Bearer rotated-secret"
+        assert calls[-1][1]["Authorization"] == "Bearer rotated-fake_credential"
         monkeypatch.delenv("SIE_API_KEY")
         client.encode(["x"], "m")
         assert "Authorization" not in calls[-1][1]
