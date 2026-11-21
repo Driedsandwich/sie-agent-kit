@@ -24,6 +24,14 @@ Every decision leaves a trace: candidates, scores, model, latency, cost, and why
 | `worlds/` | Seeded synthetic worlds with ground truth (mock business systems, sample documents, seeded faults) |
 | `measure/` | Fixed labeled sets and a harness that measures each SIE capability (speed and quality) |
 
+## Run the tests
+
+```
+python -m pip install pytest   # optional extras: pillow (PNG invoices), mcp (MCP server tests)
+python -m pytest -q
+python examples/core_demo.py --seed 7
+```
+
 ## Principles
 
 - Deterministic: the same seed produces the same world, the same scenario, and the same comparison table.
