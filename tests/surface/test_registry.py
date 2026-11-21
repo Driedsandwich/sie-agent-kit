@@ -150,12 +150,12 @@ def test_traces_redact_nested_credentials_and_keep_caller_arguments(tmp_path):
     sink = JsonlTraceSink(str(tmp_path / "trace.jsonl"))
     registry = ToolRegistry()
     registry.register(ToolSpec("echo", "echo", {"type": "object"}, False), lambda **args: args)
-    args = {"apiKey": "sensitive-one", "nested": [{"Authorization": "sensitive-two",
-            "private_key": "sensitive-three", "refreshToken": "sensitive-four"}], "safe": "visible"}
+    args = {"apiKey": "zq-hide-1", "nested": [{"Authorization": "zq-hide-2",
+            "private_key": "zq-hide-3", "refreshToken": "zq-hide-4"}], "safe": "visible"}
     assert registry.call("echo", args, sink=sink, run_id="r") == args
     event = sink.events("r")[0]
     serialized = json.dumps(json_value(event))
-    assert "sensitive" not in serialized
+    assert "zq-hide" not in serialized
     assert event.extra["arguments"]["safe"] == "visible"
     assert serialized.count("[redacted]") == 4
     assert event.kind == "tool_call" and event.extra["tool"] == "echo"

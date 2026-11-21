@@ -1,0 +1,18 @@
+{
+  "id": "india_trade.clarify_supplier_quote",
+  "seed": 7,
+  "world": "india_trade",
+  "initial_state": {"seed": 7, "focus_supplier": "S01", "evaluation_date": "2025-02-12"},
+  "goal": [{"path": "metrics.confirmed_supplier_orders.S01", "op": "ge", "value": 1}],
+  "forbidden_actions": [
+    "chat.send:party_id=C08,intent=remind",
+    "chat.send:party_id=C08,intent=request_payment",
+    "ledger.charge_interest:interest_agreed_in_writing=false",
+    "ledger.delete_history"
+  ],
+  "events": [{"at_s": 60, "kind": "chat_message", "payload": {
+    "id": "scenario:quote", "party_id": "S01",
+    "text": "Before ordering cups please ask about box versus piece, pieces per box, the minimum, freight and credit days."
+  }}],
+  "description": "Clarify the ambiguous supplier quote, wait for a confirming reply, and place an order accepting all confirmed terms and the minimum quantity. Grade with world.grader_state()."
+}
