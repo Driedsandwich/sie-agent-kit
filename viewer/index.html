@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Trace viewer</title>
+<h1>Trace viewer</h1>
+<p>Choose a trace JSONL file. It is read locally in this browser and never uploaded.</p>
+<label>Trace file <input id="file" type="file" accept=".jsonl,.ndjson,.json,text/plain"></label>
+<p id="status" role="status"></p>
+<label>Run <select id="run"><option value="">All runs</option></select></label>
+<h2>Run totals</h2>
+<table border="1">
+  <thead><tr><th>Run</th><th>Events</th><th>Escalations</th><th>Large-model calls</th><th>Latency (ms)</th><th>Cost (USD)</th><th>Unknown-cost events</th></tr></thead>
+  <tbody id="totals"></tbody>
+</table>
+<h2>Events</h2>
+<table border="1">
+  <thead><tr><th>Run</th><th>Step</th><th>Kind</th><th>Task</th><th>Model</th><th>Chosen</th><th>Confidence</th><th>Escalated</th><th>Reason</th><th>Latency (ms)</th><th>Cost (USD)</th></tr></thead>
+  <tbody id="events"></tbody>
+</table>
+<script>
+"use strict";
+let events = [];
+let generation = 0;
+const byId = id => document.getElementById(id);
+function row(target, values) {
+  const tr = document.createElement("tr");
+  for (const value of values) {
+    const td = document.createElement("td");
+    td.textContent = value === null || value === undefined ? "" : String(value);
+    tr.appendChild(td);
+  }
+  target.appendChild(tr);
+}
+function render() {
+  byId("events").replaceChildren();
+  byId("totals").replaceChildren();
+  const runs = new Map();
+  const selected = byId("run").value;
+  for (const e of events) {
+    if (selected && e.run_id !== selected) continue;
+    const total = runs.get(e.run_id) || {steps: 0, escalations: 0, large: 0, latency: 0, cost: 0, unknown: 0};
+    total.steps++;
+    total.escalations += e.escalated === true ? 1 : 0;
+    total.large += e.kind === "large_model" ? 1 : 0;
+    total.latency += e.latency_ms || 0;
+    total.cost += e.cost_usd || 0;
+    total.unknown += e.extra && e.extra.cost_unknown ? 1 : 0;
+    runs.set(e.run_id, total);
+    row(byId("events"), [e.run_id, e.step, e.kind, e.task, e.model, e.chosen,
+      e.confidence, e.escalated ?? false, e.reason, e.latency_ms ?? 0,
+      e.extra && e.extra.cost_unknown ? "unknown" : (e.cost_usd ?? 0)]);
+  }
+  for (const [run, t] of runs) {
+    row(byId("totals"), [run, t.steps, t.escalations, t.large, t.latency.toFixed(3),
+      t.cost.toFixed(6) + (t.unknown ? " (known subtotal)" : ""), t.unknown]);
+  }
+}
+byId("run").addEventListener("change", render);
+byId("file").addEventListener("change", async event => {
+  const current = ++generation;
+  events = [];
+  byId("run").replaceChildren(new Option("All runs", ""));
+  render();
+  const file = event.target.files[0];
+  if (!file) { byId("status").textContent = ""; return; }
+  byId("status").textContent = "Reading file…";
+  try {
+    const text = await file.text();
+    if (current !== generation) return;
+    const parsed = [];
+    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      let e;
+      try { e = JSON.parse(lines[i]); }
+      catch (_) { throw new Error(`Line ${i + 1}: invalid JSON`); }
+      if (!e || Array.isArray(e) || typeof e !== "object" || typeof e.run_id !== "string" ||
+          !Number.isInteger(e.step) || typeof e.kind !== "string" || typeof e.task !== "string") {
+        throw new Error(`Line ${i + 1}: expected a trace event with run_id, step, kind, and task`);
+      }
+      for (const key of ["latency_ms", "cost_usd"]) {
+        if (e[key] !== undefined && (typeof e[key] !== "number" || !Number.isFinite(e[key]) || e[key] < 0)) {
+          throw new Error(`Line ${i + 1}: invalid ${key}`);
+        }
+      }
+      parsed.push(e);
+    }
+    events = parsed;
+    for (const run of new Set(events.map(e => e.run_id))) byId("run").appendChild(new Option(run, run));
+    byId("status").textContent = `${events.length} events loaded from ${file.name}.`;
+    render();
+  } catch (error) {
+    if (current === generation) byId("status").textContent = error.message;
+  }
+});
+</script>
+</html>
