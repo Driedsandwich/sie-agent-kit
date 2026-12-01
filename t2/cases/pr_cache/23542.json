@@ -1,0 +1,17 @@
+{
+ "advisory_ids_in_body": [
+  "CVE-2026-75507",
+  "CVE-2026-75508",
+  "GHSA-r77w-qph3-7vf8",
+  "GHSA-vj8h-fx38-h3vc"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/graphql-core-3.2.12",
+ "merge_commit": "4b3fb8b6491b7296e2b70e96e2113be6658c2c5a",
+ "merged": true,
+ "merged_at": "2026-10-23T19:27:46Z",
+ "number": 23542,
+ "title": "Bump graphql-core from 3.2.7 to 3.2.12",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23542"
+}

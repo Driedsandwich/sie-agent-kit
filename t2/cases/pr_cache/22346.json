@@ -1,0 +1,14 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-6v7p-g79w-8964"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/msgpack-1.2.1",
+ "merge_commit": "63e53ebf2d3aa9edc0fca99db20aa4244459eef0",
+ "merged": true,
+ "merged_at": "2026-06-22T20:44:02Z",
+ "number": 22346,
+ "title": "chore(deps): bump msgpack from 1.1.2 to 1.2.1",
+ "url": "https://github.com/PrefectHQ/prefect/pull/22346"
+}

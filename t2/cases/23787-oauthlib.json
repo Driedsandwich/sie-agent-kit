@@ -1,0 +1,62 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-49272"
+   ],
+   "details": "### Summary\nA call to the token endpoint with a grant type of `\"urn:ietf:params:oauth:grant-type:device_code\"` and a bogus `device_code` is able to get a bearer token as long as they know a valid client ID enabled for the device workflow.\n\n### Details\n\n[Section 3.4 of the RFC 8628 spec](https://datatracker.ietf.org/doc/html/rfc8628#section-3.4) says that the token endpoint should take in `device_code` as a required parameter.`DeviceCodeGrant.validate_token_request` does not perform any validation of `device_code`. `DeviceCodeGrant.validate_token_request` should be validating that `device_code`",
+   "fixed_by_this_change": true,
+   "id": "GHSA-3jp2-3mrg-2vxc",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "3.3.0"
+     },
+     {
+      "fixed": "4.0.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "OAuthLib: Bearer token can be retrieved as long as client knows a valid client ID for device workflow"
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "oauthlib"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1940,
+  "symbol_files": []
+ },
+ "case_id": "prefect-23787-oauthlib",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "4.0.0",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "4.0.1",
+  "pinned_before": "4.0.0"
+ },
+ "package": "oauthlib",
+ "pr": {
+  "head_ref": "dependabot/uv/oauthlib-4.0.1",
+  "merge_commit": "3bd3fd25e34f8519f54293c5df2c3b4784c78c09",
+  "merged_at": "2026-11-06T18:48:50Z",
+  "number": 23787,
+  "parent_commit": "d61f4faae017f45c934d7c3acb12bdfa648cabf2",
+  "title": "Bump oauthlib from 4.0.0 to 4.0.1",
+  "url": "https://github.com/PrefectHQ/prefect/pull/23787"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "4.0.1"
+}

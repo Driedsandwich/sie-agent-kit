@@ -1,0 +1,10 @@
+{
+  "note": "Synthetic overlay on the india_trade world: the promise ledger and the reminder history, which the world does not model as records.",
+  "promises": [
+    {"id": "PRM-0001", "party_id": "C06", "invoice_id": "H:C06", "amount_paise": 224200, "due_date": "2025-02-05", "status": "open"}
+  ],
+  "reminders": [
+    {"party_id": "C06", "invoice_id": "H:C06", "date": "2025-02-06"},
+    {"party_id": "C06", "invoice_id": "H:C06", "date": "2025-02-10"}
+  ]
+}

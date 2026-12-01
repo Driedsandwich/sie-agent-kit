@@ -1,0 +1,102 @@
+{
+ "package": "uvicorn",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2020-7694",
+    "PYSEC-2020-150",
+    "SNYK-PYTHON-UVICORN-575560"
+   ],
+   "details": "This affects all versions of package uvicorn. The request logger provided by the package is vulnerable to ASNI escape sequence injection. Whenever any HTTP request is received, the default behaviour of uvicorn is to log its details to either the console or a log file. When attackers request crafted URLs with percent-encoded escape sequences, the logging component will log the URL after it's been processed with urllib.parse.unquote, therefore converting any percent-encoded characters into their single-character equivalent, which can have special meaning in terminal emulators. By requesting URLs with crafted paths, attackers can: * Pollute uvicorn's access logs, therefore jeopardising the integrity of such files. * Use ANSI sequence codes to attempt to interact with the terminal emulator that's displaying the logs (either in real time or from a file).",
+   "id": "GHSA-33c7-2mpw-hg34",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2020-07-29T18:07:16Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.7"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Log injection in uvicorn"
+  },
+  {
+   "aliases": [
+    "CVE-2020-7695",
+    "PYSEC-2020-151",
+    "SNYK-PYTHON-UVICORN-570471"
+   ],
+   "details": "Uvicorn before 0.11.7 is vulnerable to HTTP response splitting. CRLF sequences are not escaped in the value of HTTP headers. Attackers can exploit exploit this to add arbitrary headers to HTTP responses, or even return an arbitrary response body, whenever crafted input is used to construct HTTP headers.",
+   "id": "GHSA-f97h-2pfx-f59f",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2020-07-29T18:07:20Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.7"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "HTTP response splitting in uvicorn"
+  },
+  {
+   "aliases": [
+    "CVE-2020-7694",
+    "GHSA-33c7-2mpw-hg34",
+    "SNYK-PYTHON-UVICORN-575560"
+   ],
+   "details": "This affects all versions of package uvicorn. The request logger provided by the package is vulnerable to ASNI escape sequence injection. Whenever any HTTP request is received, the default behaviour of uvicorn is to log its details to either the console or a log file. When attackers request crafted URLs with percent-encoded escape sequences, the logging component will log the URL after it's been processed with urllib.parse.unquote, therefore converting any percent-encoded characters into their single-character equivalent, which can have special meaning in terminal emulators. By requesting URLs with crafted paths, attackers can: * Pollute uvicorn's access logs, therefore jeopardising the integrity of such files. * Use ANSI sequence codes to attempt to interact with the terminal emulator that's displaying the logs (either in real time or from a file).",
+   "id": "PYSEC-2020-150",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2020-07-27T12:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.7"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2020-7695",
+    "GHSA-f97h-2pfx-f59f",
+    "SNYK-PYTHON-UVICORN-570471"
+   ],
+   "details": "Uvicorn before 0.11.7 is vulnerable to HTTP response splitting. CRLF sequences are not escaped in the value of HTTP headers. Attackers can exploit this to add arbitrary headers to HTTP responses, or even return an arbitrary response body, whenever crafted input is used to construct HTTP headers.",
+   "id": "PYSEC-2020-151",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2020-07-27T12:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.7"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  }
+ ]
+}

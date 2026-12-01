@@ -1,0 +1,17 @@
+{
+ "advisory_ids_in_body": [
+  "CVE-2026-23490",
+  "CVE-2026-30922",
+  "GHSA-63vm-454h-vhhq",
+  "GHSA-jr27-m4p2-rc6r"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/pyasn1-0.6.3",
+ "merge_commit": "ffd4221ded1719406c52719edd8fff60418f4802",
+ "merged": true,
+ "merged_at": "2026-03-27T18:38:40Z",
+ "number": 21329,
+ "title": "chore(deps): bump pyasn1 from 0.6.1 to 0.6.3",
+ "url": "https://github.com/PrefectHQ/prefect/pull/21329"
+}

@@ -1,0 +1,145 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-58203"
+   ],
+   "details": "### Summary\n\n`NestedSecretsSettingsSource` reads secret values from files in a configured `secrets_dir`. When `secrets_nested_subdir=True`, a directory entry inside `secrets_dir` that is a symbolic link pointing **outside** `secrets_dir` is followed, so files outside the configured directory are read into settings values. The same code path bypasses the documented `secrets_dir_max_size` protection. An attacker or lower-privileged component able to influence entries in the configured secrets directory (for example, a writable or shared secrets mount) can turn this into an unintended local file ",
+   "fixed_by_this_change": true,
+   "id": "GHSA-4xgf-cpjx-pc3j",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "2.12.0"
+     },
+     {
+      "fixed": "2.14.2"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "pydantic-settings: NestedSecretsSettingsSource follows symlinks outside secrets_dir, enabling local file read and bypassing secrets_dir_max_size"
+  }
+ ],
+ "answer": {
+  "import_files": [
+   "src/integrations/prefect-dbt/prefect_dbt/core/settings.py",
+   "src/prefect/__init__.py",
+   "src/prefect/_internal/observability.py",
+   "src/prefect/cli/_app.py",
+   "src/prefect/settings/base.py",
+   "src/prefect/settings/legacy.py",
+   "src/prefect/settings/models/api.py",
+   "src/prefect/settings/models/cli.py",
+   "src/prefect/settings/models/client.py",
+   "src/prefect/settings/models/cloud.py",
+   "src/prefect/settings/models/deployments.py",
+   "src/prefect/settings/models/events.py",
+   "src/prefect/settings/models/experiments.py",
+   "src/prefect/settings/models/flows.py",
+   "src/prefect/settings/models/internal.py",
+   "src/prefect/settings/models/logging.py",
+   "src/prefect/settings/models/plugins.py",
+   "src/prefect/settings/models/results.py",
+   "src/prefect/settings/models/root.py",
+   "src/prefect/settings/models/runner.py",
+   "src/prefect/settings/models/server/api.py",
+   "src/prefect/settings/models/server/concurrency.py",
+   "src/prefect/settings/models/server/database.py",
+   "src/prefect/settings/models/server/deployments.py",
+   "src/prefect/settings/models/server/docket.py",
+   "src/prefect/settings/models/server/ephemeral.py",
+   "src/prefect/settings/models/server/events.py",
+   "src/prefect/settings/models/server/flow_run_graph.py",
+   "src/prefect/settings/models/server/logs.py",
+   "src/prefect/settings/models/server/root.py",
+   "src/prefect/settings/models/server/services.py",
+   "src/prefect/settings/models/server/tasks.py",
+   "src/prefect/settings/models/server/ui.py",
+   "src/prefect/settings/models/server/worker_channel.py",
+   "src/prefect/settings/models/tasks.py",
+   "src/prefect/settings/models/telemetry.py",
+   "src/prefect/settings/models/testing.py",
+   "src/prefect/settings/models/worker.py",
+   "src/prefect/settings/sources.py",
+   "tests/test_settings.py"
+  ],
+  "import_files_in_src": [
+   "src/integrations/prefect-dbt/prefect_dbt/core/settings.py",
+   "src/prefect/__init__.py",
+   "src/prefect/_internal/observability.py",
+   "src/prefect/cli/_app.py",
+   "src/prefect/settings/base.py",
+   "src/prefect/settings/legacy.py",
+   "src/prefect/settings/models/api.py",
+   "src/prefect/settings/models/cli.py",
+   "src/prefect/settings/models/client.py",
+   "src/prefect/settings/models/cloud.py",
+   "src/prefect/settings/models/deployments.py",
+   "src/prefect/settings/models/events.py",
+   "src/prefect/settings/models/experiments.py",
+   "src/prefect/settings/models/flows.py",
+   "src/prefect/settings/models/internal.py",
+   "src/prefect/settings/models/logging.py",
+   "src/prefect/settings/models/plugins.py",
+   "src/prefect/settings/models/results.py",
+   "src/prefect/settings/models/root.py",
+   "src/prefect/settings/models/runner.py",
+   "src/prefect/settings/models/server/api.py",
+   "src/prefect/settings/models/server/concurrency.py",
+   "src/prefect/settings/models/server/database.py",
+   "src/prefect/settings/models/server/deployments.py",
+   "src/prefect/settings/models/server/docket.py",
+   "src/prefect/settings/models/server/ephemeral.py",
+   "src/prefect/settings/models/server/events.py",
+   "src/prefect/settings/models/server/flow_run_graph.py",
+   "src/prefect/settings/models/server/logs.py",
+   "src/prefect/settings/models/server/root.py",
+   "src/prefect/settings/models/server/services.py",
+   "src/prefect/settings/models/server/tasks.py",
+   "src/prefect/settings/models/server/ui.py",
+   "src/prefect/settings/models/server/worker_channel.py",
+   "src/prefect/settings/models/tasks.py",
+   "src/prefect/settings/models/telemetry.py",
+   "src/prefect/settings/models/testing.py",
+   "src/prefect/settings/models/worker.py",
+   "src/prefect/settings/sources.py"
+  ],
+  "import_names": [
+   "pydantic_settings"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1879,
+  "symbol_files": []
+ },
+ "case_id": "prefect-22345-pydantic-settings",
+ "declared_specs": [
+  "pydantic_settings>=2.9.1,<3.0.0"
+ ],
+ "ecosystem": "PyPI",
+ "from_version": "2.14.1",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "2.14.2",
+  "pinned_before": "2.14.1"
+ },
+ "package": "pydantic-settings",
+ "pr": {
+  "head_ref": "dependabot/uv/pydantic-settings-2.14.2",
+  "merge_commit": "59cc990c54a9d59f889f4f070e89d118fe7fa670",
+  "merged_at": "2026-06-23T01:26:22Z",
+  "number": 22345,
+  "parent_commit": "da06a691398aac0d411bea669ddf86cca8da8778",
+  "title": "chore(deps): bump pydantic-settings from 2.14.1 to 2.14.2",
+  "url": "https://github.com/PrefectHQ/prefect/pull/22345"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "2.14.2"
+}

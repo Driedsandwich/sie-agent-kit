@@ -1,0 +1,18 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-993g-76c3-p5m4",
+  "GHSA-fhv5-28vv-h8m8",
+  "GHSA-jq35-7prp-9v3f",
+  "GHSA-w7vc-732c-9m39",
+  "GHSA-xgmm-8j9v-c9wx"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/pyjwt-2.13.0",
+ "merge_commit": "ddba891583d2d9d091ab2449a1c8bf39fbd4ee24",
+ "merged": true,
+ "merged_at": "2026-06-15T19:05:59Z",
+ "number": 22292,
+ "title": "chore(deps): bump pyjwt from 2.12.0 to 2.13.0",
+ "url": "https://github.com/PrefectHQ/prefect/pull/22292"
+}

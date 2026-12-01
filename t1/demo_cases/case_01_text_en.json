@@ -1,0 +1,9 @@
+{
+  "id": "case_01_text_en",
+  "form": "text",
+  "origin": "bank_upi_narration",
+  "language_hint": "en",
+  "text": "12/02/2025 UPI/CR/504812277701/SYNTH ZED COPR SUPLY/Rs 1,180/-",
+  "received_on": "2025-02-12",
+  "expect": {"match_status": "matched", "party_id": "C01", "action": "reconcile", "reminder": "no_reminder", "language": "en", "outbound_status": "ready_to_send"}
+}

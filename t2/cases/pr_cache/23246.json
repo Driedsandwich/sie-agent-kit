@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/pyjwt-2.15.0",
+ "merge_commit": "b2ba6fa3a95395135c307689ffd00fce1e9dd0cd",
+ "merged": true,
+ "merged_at": "2026-09-30T19:45:00Z",
+ "number": 23246,
+ "title": "Bump pyjwt from 2.13.0 to 2.15.0",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23246"
+}

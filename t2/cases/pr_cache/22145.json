@@ -1,0 +1,15 @@
+{
+ "advisory_ids_in_body": [
+  "CVE-2026-48710",
+  "GHSA-86qp-5c8j-p5mr"
+ ],
+ "author": "zzstoatzz",
+ "base_ref": "main",
+ "head_ref": "codex/bump-starlette-cve-2026-48710",
+ "merge_commit": "2de37e458e60c148b88eed4ffdde17c129c923d0",
+ "merged": true,
+ "merged_at": "2026-05-29T17:34:29Z",
+ "number": 22145,
+ "title": "Bump starlette to 1.2.0 for CVE-2026-48710",
+ "url": "https://github.com/PrefectHQ/prefect/pull/22145"
+}

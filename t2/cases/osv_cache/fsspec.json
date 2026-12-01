@@ -1,0 +1,52 @@
+{
+ "package": "fsspec",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2026-104851",
+    "PYSEC-2026-4217"
+   ],
+   "details": "### Summary\n\n`fsspec.implementations.reference.ReferenceFileSystem` parses a \"references\"\nJSON document (Kerchunk format) supplied either inline or via a URL. The\nparser renders fields from this JSON through **un-sandboxed**\n`jinja2.Template(...).render(...)` calls in three locations. An attacker who\ncontrols the JSON document \u2014 typically by hosting it at a URL that the\nvictim opens with `fsspec.filesystem(\"reference\", fo=URL)` or via\n`xarray.open_dataset(\"reference://...\")` \u2014 achieves arbitrary Python code\nexecution on the victim machine, before any data is read.\n\nThis mirrors the pattern of [CVE-2024-34359](https://nvd.nist.gov/vuln/detail/CVE-2024-34359)\nin `llama-cpp-python`, where externally-sourced template strings were\nrendered with the default unrestricted Jinja2 environment.\n\n### Affected versions\n\nAll versions of `fsspec` from `0.9.0` onward (vulnerable code introduced in\ncommit `0fb8d56b684ee74ad9ad4587fd560bde1b116450`, 2021-03-12). Confirmed on\nthe latest released version `2025.10.0`.\n\n### Affected sinks\n\nAll in `fsspec/implementations/reference.py`:\n\n| Sink | Location | Trigger |\n|---|---|---|\n| A \u2014 `_process_references1._render_jinja` | lines 1016-1018 | `simple_temp",
+   "id": "GHSA-27vj-qcqg-25rc",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-05T22:53:22Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0.9.0"
+     },
+     {
+      "fixed": "2026.6.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "fsspec: Server-Side Template Injection in ReferenceFileSystem leads to Remote Code Execution"
+  },
+  {
+   "aliases": [
+    "CVE-2026-104851",
+    "GHSA-27vj-qcqg-25rc"
+   ],
+   "details": "### Summary\n\n`fsspec.implementations.reference.ReferenceFileSystem` parses a \"references\"\nJSON document (Kerchunk format) supplied either inline or via a URL. The\nparser renders fields from this JSON through **un-sandboxed**\n`jinja2.Template(...).render(...)` calls in three locations. An attacker who\ncontrols the JSON document \u2014 typically by hosting it at a URL that the\nvictim opens with `fsspec.filesystem(\"reference\", fo=URL)` or via\n`xarray.open_dataset(\"reference://...\")` \u2014 achieves arbitrary Python code\nexecution on the victim machine, before any data is read.\n\nThis mirrors the pattern of [CVE-2024-34359](https://nvd.nist.gov/vuln/detail/CVE-2024-34359)\nin `llama-cpp-python`, where externally-sourced template strings were\nrendered with the default unrestricted Jinja2 environment.\n\n### Affected versions\n\nAll versions of `fsspec` from `0.9.0` onward (vulnerable code introduced in\ncommit `0fb8d56b684ee74ad9ad4587fd560bde1b116450`, 2021-03-12). Confirmed on\nthe latest released version `2025.10.0`.\n\n### Affected sinks\n\nAll in `fsspec/implementations/reference.py`:\n\n| Sink | Location | Trigger |\n|---|---|---|\n| A \u2014 `_process_references1._render_jinja` | lines 1016-1018 | `simple_temp",
+   "id": "PYSEC-2026-4217",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-15T10:22:44.502919Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0.9.0"
+     },
+     {
+      "fixed": "2026.6.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "fsspec: Server-Side Template Injection in ReferenceFileSystem leads to Remote Code Execution"
+  }
+ ]
+}

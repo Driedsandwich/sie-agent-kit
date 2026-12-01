@@ -1,0 +1,264 @@
+{
+ "package": "setuptools",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2013-1633",
+    "PYSEC-2013-22"
+   ],
+   "details": "easy_install in setuptools before 0.7 uses HTTP to retrieve packages from the PyPI repository, and does not perform integrity checks on package contents, which allows man-in-the-middle attackers to execute arbitrary code via a crafted response to the default use of the product.",
+   "id": "GHSA-27x4-j476-jp5f",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-17T05:01:02Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.7"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Setuptools vulnerable to Man-in-the-middle attacks"
+  },
+  {
+   "aliases": [
+    "BIT-setuptools-2025-47273",
+    "CVE-2025-47273",
+    "PYSEC-2025-49"
+   ],
+   "details": "### Summary \nA path traversal vulnerability in `PackageIndex` was fixed in setuptools version 78.1.1\n\n### Details\n```\n    def _download_url(self, url, tmpdir):\n        # Determine download filename\n        #\n        name, _fragment = egg_info_for_url(url)\n        if name:\n            while '..' in name:\n                name = name.replace('..', '.').replace('\\\\', '_')\n        else:\n            name = \"__downloaded__\"  # default if URL has no path contents\n\n        if name.endswith('.[egg.zip](http://egg.zip/)'):\n            name = name[:-4]  # strip the extra .zip before download\n\n -->       filename = os.path.join(tmpdir, name)\n```\n\nHere: https://github.com/pypa/setuptools/blob/6ead555c5fb29bc57fe6105b1bffc163f56fd558/setuptools/package_index.py#L810C1-L825C88\n\n`os.path.join()` discards the first argument `tmpdir` if the second begins with a slash or drive letter.\n`name` is derived from a URL without sufficient sanitization. While there is some attempt to sanitize by replacing instances of '..' with '.', it is insufficient.\n\n### Risk Assessment\nAs easy_install and package_index are deprecated, the exploitation surface is reduced.\nHowever, it seems this could be exploited in a simi",
+   "id": "GHSA-5rjg-fvgr-3xxf",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-05-19T16:52:43Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "78.1.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "setuptools has a path traversal vulnerability in PackageIndex.download that leads to Arbitrary File Write"
+  },
+  {
+   "aliases": [
+    "BIT-setuptools-2024-6345",
+    "CVE-2024-6345",
+    "PYSEC-2026-1918"
+   ],
+   "details": "A vulnerability in the `package_index` module of pypa/setuptools versions up to 69.1.1 allows for remote code execution via its download functions. These functions, which are used to download packages from URLs provided by users or retrieved from package index servers, are susceptible to code injection. If these functions are exposed to user-controlled inputs, such as package URLs, they can execute arbitrary commands on the system. The issue is fixed in version 70.0.",
+   "id": "GHSA-cx63-2mw6-8hw5",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-07-15T03:30:57Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "70.0.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "setuptools vulnerable to Command Injection via package URL"
+  },
+  {
+   "aliases": [
+    "BIT-setuptools-2026-59890",
+    "CVE-2026-59890",
+    "PYSEC-2026-3447"
+   ],
+   "details": "## Summary\n\nWhen building a source distribution (`python -m build --sdist` / `setup.py sdist`), setuptools' `FileList` applies `MANIFEST.in` directives (`exclude`, `global-exclude`, `recursive-exclude`, `prune`) by matching a compiled glob against on-disk file names **byte-for-byte, with no Unicode normalization**. On normalization-preserving filesystems (notably macOS APFS and HFS+), a file written in NFD and a `MANIFEST.in` rule written in NFC refer to the same file but are byte-distinct, so the exclusion silently fails to match. A file the maintainer intended to exclude is then packed into the `.tar.gz` and, if published, uploaded to the public, immutable PyPI index.\n\n## Details\n\nFile names in `FileList.files` come from `os.walk` (`setuptools/_distutils/filelist.py`, `_find_all_simple`), so on APFS a file written NFD is offered to the matcher in NFD, while the `MANIFEST.in` pattern carries the author's editor form (typically NFC). The matching path performs no canonicalization:\n\n```python\n# setuptools/command/egg_info.py  (FileList.global_exclude)\ndef global_exclude(self, pattern):\n    match = translate_pattern(os.path.join('**', pattern))   # fnmatch.translate -> regex, no NFC/",
+   "id": "GHSA-h35f-9h28-mq5c",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-21T19:09:21Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "83.0.0"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "setuptools: MANIFEST.in exclusion bypass in sdist via Unicode normalization collision (NFC/NFD) on macOS APFS/HFS+"
+  },
+  {
+   "aliases": [
+    "BIT-setuptools-2022-40897",
+    "CVE-2022-40897",
+    "PYSEC-2022-43012"
+   ],
+   "details": "Python Packaging Authority (PyPA)'s setuptools is a library designed to facilitate packaging Python projects. Setuptools version 65.5.0 and earlier could allow remote attackers to cause a denial of service by fetching malicious HTML from a PyPI package or custom PackageIndex page due to a vulnerable Regular Expression in `package_index`. This has been patched in version 65.5.1.",
+   "id": "GHSA-r9hx-vwmv-q579",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-12-23T00:30:23Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "65.5.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "pypa/setuptools vulnerable to Regular Expression Denial of Service (ReDoS)"
+  },
+  {
+   "aliases": [],
+   "details": "### Summary\n\nOn Windows, attacker-controlled content in a wheel's\n`.dist-info/namespace_packages.txt` can cause setuptools' legacy wheel\ninstallation path to create an `__init__.py` outside the requested\n`destination_eggdir`.\n\nThe attacker can influence the destination path, but not the contents of\nthe created file.\n\n### Details\n\nTested setuptools commit:\n\n`6ead555c5fb29bc57fe6105b1bffc163f56fd558`\n\nRelevant source:\n\n`setuptools/wheel.py`\n\nSHA-256:\n\n`359b7e0d5dd8c3135653abe08a8ed5dc0352eadfd7df22cb5e2b5303b7c3cafd`\n\nThe relevant call path is:\n\n`Wheel(wheel_path).install_as_egg(destination)`\n\u2192 `_install_as_egg`\n\u2192 `_convert_metadata`\n\u2192 `_fix_namespace_packages`\n\nA wheel can provide attacker-controlled content in:\n\n`<distribution>.dist-info/namespace_packages.txt`\n\nThe namespace value is eventually used approximately as:\n\n```python\nmod_dir = os.path.join(destination_eggdir, *mod.split('.'))\nmod_init = os.path.join(mod_dir, '__init__.py')\n\nIf mod is a Windows drive-qualified absolute path containing no dots,\nmod.split('.') preserves it as a single component.\nOn Windows, os.path.join(destination_eggdir, absolute_component) discards\nthe original base directory and resolves to the attacke",
+   "id": "GHSA-xmj3-9gf7-h52w",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-23T21:44:11Z",
+   "ranges": [
+    [
+     {
+      "introduced": "38.2.2"
+     },
+     {
+      "fixed": "84.1.0"
+     }
+    ]
+   ],
+   "severity": "LOW",
+   "summary": "setuptools: Windows path escape via namespace_packages.txt during legacy wheel installation  Description"
+  },
+  {
+   "aliases": [
+    "CVE-2013-1633",
+    "GHSA-27x4-j476-jp5f"
+   ],
+   "details": "easy_install in setuptools before 0.7 uses HTTP to retrieve packages from the PyPI repository, and does not perform integrity checks on package contents, which allows man-in-the-middle attackers to execute arbitrary code via a crafted response to the default use of the product.",
+   "id": "PYSEC-2013-22",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2013-08-06T02:52:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.7"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "BIT-setuptools-2022-40897",
+    "CVE-2022-40897",
+    "GHSA-r9hx-vwmv-q579"
+   ],
+   "details": "Python Packaging Authority (PyPA) setuptools before 65.5.1 allows remote attackers to cause a denial of service via HTML in a crafted package or custom PackageIndex page. There is a Regular Expression Denial of Service (ReDoS) in package_index.py.",
+   "id": "PYSEC-2022-43012",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-12-23T00:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "65.5.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "BIT-setuptools-2025-47273",
+    "CVE-2025-47273",
+    "GHSA-5rjg-fvgr-3xxf"
+   ],
+   "details": "setuptools is a package that allows users to download, build, install, upgrade, and uninstall Python packages. A path traversal vulnerability in `PackageIndex` is present in setuptools prior to version 78.1.1. An attacker would be allowed to write files to arbitrary locations on the filesystem with the permissions of the process running the Python code, which could escalate to remote code execution depending on the context. Version 78.1.1 fixes the issue.",
+   "id": "PYSEC-2025-49",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-05-17T16:15:19Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "78.1.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "BIT-setuptools-2024-6345",
+    "CVE-2024-6345",
+    "GHSA-cx63-2mw6-8hw5"
+   ],
+   "details": "A vulnerability in the `package_index` module of pypa/setuptools versions up to 69.1.1 allows for remote code execution via its download functions. These functions, which are used to download packages from URLs provided by users or retrieved from package index servers, are susceptible to code injection. If these functions are exposed to user-controlled inputs, such as package URLs, they can execute arbitrary commands on the system. The issue is fixed in version 70.0.",
+   "id": "PYSEC-2026-1918",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T14:34:36.817041Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "70.0.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "setuptools vulnerable to Command Injection via package URL"
+  },
+  {
+   "aliases": [
+    "BIT-setuptools-2026-59890",
+    "CVE-2026-59890",
+    "GHSA-h35f-9h28-mq5c"
+   ],
+   "details": "setuptools is a package that allows users to download, build, install, upgrade, and uninstall Python packages. Prior to 83.0.0, FileList applied MANIFEST.in exclude, global-exclude, recursive-exclude, and prune directives by matching compiled glob patterns against on-disk file names without Unicode normalization, so on macOS APFS or HFS+ an NFD file name could bypass an NFC exclusion rule and be packed into a source distribution. This issue is fixed in version 83.0.0.",
+   "id": "PYSEC-2026-3447",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-08T17:17:27.020Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "83.0.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  }
+ ]
+}

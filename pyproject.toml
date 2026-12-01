@@ -15,7 +15,7 @@ serve = ["fastapi", "uvicorn", "mcp"]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]
-include = ["agentkit*", "worlds*", "measure*"]
+include = ["agentkit*", "worlds*", "measure*", "t1*", "t2*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

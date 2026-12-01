@@ -1,0 +1,14 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-g6x2-hccm-hh4m"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/werkzeug-3.1.9",
+ "merge_commit": "b31e1e8322513a93ce67c5cb6e4b02f828730966",
+ "merged": true,
+ "merged_at": "2026-10-09T21:07:24Z",
+ "number": 23317,
+ "title": "Bump werkzeug from 3.1.6 to 3.1.9",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23317"
+}

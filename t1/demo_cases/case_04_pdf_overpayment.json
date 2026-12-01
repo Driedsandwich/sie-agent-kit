@@ -1,0 +1,9 @@
+{
+  "id": "case_04_pdf_overpayment",
+  "form": "pdf",
+  "origin": "bank_statement_pdf",
+  "language_hint": "en",
+  "media_ref": "bank_statement_04.pdf",
+  "received_on": "2025-02-12",
+  "expect": {"match_status": "matched", "party_id": "C03", "action": "hold_for_human", "rule": "payment_outside_tolerance", "reminder": "no_reminder", "language": "en", "outbound_status": "pending_approval"}
+}

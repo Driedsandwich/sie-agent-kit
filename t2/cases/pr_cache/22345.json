@@ -1,0 +1,14 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-4xgf-cpjx-pc3j"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/pydantic-settings-2.14.2",
+ "merge_commit": "59cc990c54a9d59f889f4f070e89d118fe7fa670",
+ "merged": true,
+ "merged_at": "2026-06-23T01:26:22Z",
+ "number": 22345,
+ "title": "chore(deps): bump pydantic-settings from 2.14.1 to 2.14.2",
+ "url": "https://github.com/PrefectHQ/prefect/pull/22345"
+}

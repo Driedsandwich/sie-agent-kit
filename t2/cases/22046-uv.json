@@ -1,0 +1,81 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-114109"
+   ],
+   "details": "### Impact\n\nIn versions of uv prior to 0.11.15, when installing a distribution containing an entry point specification (under `console_scripts` or `gui_scripts`), uv would place the generated entry point according to the given name even if doing so resulted in a path outside of the environment's scripts directory.\n\nA malicious wheel could use this to place an executable outside of the intended environment, including in a directory already present on the user's `PATH`. This could shadow or overwrite an existing executable and potentially result in unexpected code execution under the wheel's con",
+   "fixed_by_this_change": true,
+   "id": "GHSA-4gg8-gxpx-9rph",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.15"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "uv is vulnerable to arbitrary file write through entry point names"
+  }
+ ],
+ "answer": {
+  "import_files": [
+   "integration-tests/test_deploy.py",
+   "integration-tests/test_flow_suspension.py",
+   "integration-tests/test_nested_cancellation.py",
+   "integration-tests/test_worker.py",
+   "src/prefect/bundles/__init__.py",
+   "tests/cli/test_worker.py",
+   "tests/deployment/test_steps.py",
+   "tests/experimental/test_bundles.py",
+   "tests/runner/test_runner.py"
+  ],
+  "import_files_in_src": [
+   "integration-tests/test_deploy.py",
+   "integration-tests/test_flow_suspension.py",
+   "integration-tests/test_nested_cancellation.py",
+   "integration-tests/test_worker.py",
+   "src/prefect/bundles/__init__.py"
+  ],
+  "import_names": [
+   "uv"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1849,
+  "symbol_files": []
+ },
+ "case_id": "prefect-22046-uv",
+ "declared_specs": [
+  "uv>=0.5.30",
+  "uv>=0.6.0"
+ ],
+ "ecosystem": "PyPI",
+ "from_version": "0.11.14",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "0.11.15",
+  "pinned_before": "0.11.14"
+ },
+ "package": "uv",
+ "pr": {
+  "head_ref": "dependabot/uv/uv-dependencies-47016711ad",
+  "merge_commit": "61ef9c44e6426df01fd3e7620e77936313ad6403",
+  "merged_at": "2026-05-22T16:07:56Z",
+  "number": 22046,
+  "parent_commit": "138064cae7e44cb1c19168f4e36113f6640f0260",
+  "title": "chore(deps): bump the uv-dependencies group across 1 directory with 13 updates",
+  "url": "https://github.com/PrefectHQ/prefect/pull/22046"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "0.11.15"
+}

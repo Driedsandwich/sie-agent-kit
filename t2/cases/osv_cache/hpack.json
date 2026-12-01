@@ -1,0 +1,98 @@
+{
+ "package": "hpack",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2026-59980",
+    "PYSEC-2026-4053"
+   ],
+   "details": "### Impact\n\nUsers of the python-hyper/hpack library, most commonly used as downstream dependency of the python-hyper/h2 library (an HTTP/2 client and server implementation). Unbounded variable integer decoding can cause run-away computation on malformed input leading to O(n^2) runtime, effectively blocking further processing with large enough unsanitized input.\n\n### Patches\nA fix is available in python-hyper/hpack v4.2.0 to restricted variable integer decoding to uint32 to prevent run-away computation.\n\n### Workarounds\nSanitize input to hpack decoder for long sequences of `0xFF` values to prevent malicious use.",
+   "id": "GHSA-8v8h-hg4w-mvq2",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-24T19:43:26Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "4.2.0"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "hpack: Unbounded variable integer decoding can cause run-away computation on malformed input"
+  },
+  {
+   "aliases": [
+    "CVE-2016-6581",
+    "PYSEC-2017-87"
+   ],
+   "details": "A HTTP/2 implementation built using any version of the Python HPACK library between v1.0.0 and v2.2.0 could be targeted for a denial of service attack, specifically a so-called \"HPACK Bomb\" attack. This attack occurs when an attacker inserts a header field that is exactly the size of the HPACK dynamic header table into the dynamic header table. The attacker can then send a header block that is simply repeated requests to expand that field in the dynamic table. This can lead to a gigantic compression ratio of 4,096 or better, meaning that 16kB of data can decompress to 64MB of data on the target machine.",
+   "id": "GHSA-ffq8-576r-v26g",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2019-07-05T21:11:05Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.0.0"
+     },
+     {
+      "fixed": "2.3.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "HPACK Denial of Service vulnerability (HPACK Bomb)"
+  },
+  {
+   "aliases": [
+    "CVE-2016-6581",
+    "GHSA-ffq8-576r-v26g"
+   ],
+   "details": "A HTTP/2 implementation built using any version of the Python HPACK library between v1.0.0 and v2.2.0 could be targeted for a denial of service attack, specifically a so-called \"HPACK Bomb\" attack. This attack occurs when an attacker inserts a header field that is exactly the size of the HPACK dynamic header table into the dynamic header table. The attacker can then send a header block that is simply repeated requests to expand that field in the dynamic table. This can lead to a gigantic compression ratio of 4,096 or better, meaning that 16kB of data can decompress to 64MB of data on the target machine.",
+   "id": "PYSEC-2017-87",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2017-01-10T15:59:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.3.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2026-59980",
+    "GHSA-8v8h-hg4w-mvq2"
+   ],
+   "details": "### Impact\n\nUsers of the python-hyper/hpack library, most commonly used as downstream dependency of the python-hyper/h2 library (an HTTP/2 client and server implementation). Unbounded variable integer decoding can cause run-away computation on malformed input leading to O(n^2) runtime, effectively blocking further processing with large enough unsanitized input.\n\n### Patches\nA fix is available in python-hyper/hpack v4.2.0 to restricted variable integer decoding to uint32 to prevent run-away computation.\n\n### Workarounds\nSanitize input to hpack decoder for long sequences of `0xFF` values to prevent malicious use.",
+   "id": "PYSEC-2026-4053",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-01T16:38:39.106369Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "4.2.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "hpack: Unbounded variable integer decoding can cause run-away computation on malformed input"
+  }
+ ]
+}

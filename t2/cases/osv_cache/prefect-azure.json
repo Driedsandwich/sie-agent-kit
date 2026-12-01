@@ -1,0 +1,5 @@
+{
+ "package": "prefect-azure",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": []
+}

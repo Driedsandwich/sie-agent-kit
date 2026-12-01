@@ -1,0 +1,98 @@
+{
+ "package": "h2",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2026-71554",
+    "PYSEC-2026-3628"
+   ],
+   "details": "### Impact\nh2 <=4.4.0 accepts request header blocks containing more than one Host header, and forwards every Host header to the consuming application. Where the consumer downgrades HTTP/2 to HTTP/1.1, the resulting request carries two Host header lines, which is a request smuggling primitive (CWE-444).\n\n### Patches\nPatched and fixed in v4.4.1\n\n### Workarounds\nUsers of the h2 library are advised to check and follow HTTP semantics best practices in their application code. h2 provides best effort sanity checks, but ultimately the calling code is responsible to ensure proper and safe usage of HTTP/2 as provided by h2, hyperframe, and hpack.\n\n### References\nSimilar to the previously disclosed and fixed duplicate content-length issue.",
+   "id": "GHSA-6hr6-w5qg-qmwg",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-08-06T21:53:41Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "4.4.1"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "h2: Duplicate Host header could facilitate request smuggling"
+  },
+  {
+   "aliases": [
+    "CVE-2025-57804",
+    "PYSEC-2026-1435"
+   ],
+   "details": "### Summary\n\nHTTP/2 request splitting vulnerability allows attackers to perform request smuggling attacks by injecting CRLF characters into headers. This occurs when servers downgrade HTTP/2 requests to HTTP/1.1 without properly validating header names/values, enabling attackers to manipulate request boundaries and bypass security controls.",
+   "id": "GHSA-847f-9342-265h",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-08-25T20:44:43Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "4.3.0"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "h2 allows HTTP Request Smuggling due to illegal characters in headers"
+  },
+  {
+   "aliases": [
+    "CVE-2025-57804",
+    "GHSA-847f-9342-265h"
+   ],
+   "details": "### Summary\n\nHTTP/2 request splitting vulnerability allows attackers to perform request smuggling attacks by injecting CRLF characters into headers. This occurs when servers downgrade HTTP/2 requests to HTTP/1.1 without properly validating header names/values, enabling attackers to manipulate request boundaries and bypass security controls.",
+   "id": "PYSEC-2026-1435",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:03:01.951354Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "4.3.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "h2 allows HTTP Request Smuggling due to illegal characters in headers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-71554",
+    "GHSA-6hr6-w5qg-qmwg"
+   ],
+   "details": "### Impact\nh2 <=4.4.0 accepts request header blocks containing more than one Host header, and forwards every Host header to the consuming application. Where the consumer downgrades HTTP/2 to HTTP/1.1, the resulting request carries two Host header lines, which is a request smuggling primitive (CWE-444).\n\n### Patches\nPatched and fixed in v4.4.1\n\n### Workarounds\nUsers of the h2 library are advised to check and follow HTTP semantics best practices in their application code. h2 provides best effort sanity checks, but ultimately the calling code is responsible to ensure proper and safe usage of HTTP/2 as provided by h2, hyperframe, and hpack.\n\n### References\nSimilar to the previously disclosed and fixed duplicate content-length issue.",
+   "id": "PYSEC-2026-3628",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-08-10T10:43:51.432758Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "4.4.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "h2: Duplicate Host header could facilitate request smuggling"
+  }
+ ]
+}

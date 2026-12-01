@@ -1,0 +1,10 @@
+{
+  "item_id": "case_04_pdf_overpayment",
+  "form": "pdf",
+  "text": "Synthetic Bank - Statement of account\nDate Narration Credit\n12/02/2025 NEFT-N0012-SYNTHETIC ZED KITE TRADERS-INV A:C03 Rs 1,300.00",
+  "language": "en",
+  "model": "example/pdf-text-reader (placeholder: synthetic fixture text, no model was run)",
+  "processed_at": "2025-02-11T20:10:00Z",
+  "runtime": "batch",
+  "note": "Synthetic stand-in for a batch PDF text extraction."
+}

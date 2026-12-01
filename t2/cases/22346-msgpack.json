@@ -1,0 +1,87 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-57585",
+    "PYSEC-2026-3625"
+   ],
+   "details": "### Impact\n\nIf the Unpacker is used repeatedly after an error occurs, the process may crash with a SEGV.\n\nIf the Unpacker is used repeatedly to unpack untrusted input from external sources, it may be vulnerable to a DoS attack.\n\n### Patches\n\nv1.2.1\n\n### Workarounds\n\nUsers should create a new Unpacker instead of reusing the same Unpacker after an error occurs.\n\nApplying the above patch can prevent SEGV, but reusing the Streaming Unpacker after it has encountered an error will not yield correct data. If an error occurs during Streaming Unpacking, the Stream and Streaming Unpacker should be disca",
+   "fixed_by_this_change": true,
+   "id": "GHSA-6v7p-g79w-8964",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.2.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "MessagePack for Python: Out-of-bounds read / crash on Unpacker reuse after a caught error"
+  },
+  {
+   "aliases": [
+    "CVE-2026-57585",
+    "GHSA-6v7p-g79w-8964"
+   ],
+   "details": "MessagePack is the serializer implementation for Python msgpack.org. Prior to 1.2.1, there is an Out-of-bounds read/crash on Unpacker reuse after a caught error, potentially leading to a DoS attack.  If the Unpacker is used repeatedly after an error occurs, the process may crash with a SEGV. This issue has been fixed in version 1.2.1.",
+   "fixed_by_this_change": true,
+   "id": "PYSEC-2026-3625",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.2.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "msgpack"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1879,
+  "symbol_files": []
+ },
+ "case_id": "prefect-22346-msgpack",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "1.1.2",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "1.2.1",
+  "pinned_before": "1.1.2"
+ },
+ "package": "msgpack",
+ "pr": {
+  "head_ref": "dependabot/uv/msgpack-1.2.1",
+  "merge_commit": "63e53ebf2d3aa9edc0fca99db20aa4244459eef0",
+  "merged_at": "2026-06-22T20:44:02Z",
+  "number": 22346,
+  "parent_commit": "52a551f363570c74cea00ef5fbf3e6f82b7c7364",
+  "title": "chore(deps): bump msgpack from 1.1.2 to 1.2.1",
+  "url": "https://github.com/PrefectHQ/prefect/pull/22346"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "1.2.1"
+}

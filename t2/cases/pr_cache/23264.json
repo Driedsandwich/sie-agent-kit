@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/virtualenv-21.7.13",
+ "merge_commit": "590ce65ba2f27fab4efa3775475498418c82688e",
+ "merged": true,
+ "merged_at": "2026-10-05T14:25:02Z",
+ "number": 23264,
+ "title": "Bump virtualenv from 21.7.12 to 21.7.13",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23264"
+}

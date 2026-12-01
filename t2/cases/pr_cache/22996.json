@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/snowflake-connector-python-4.7.1",
+ "merge_commit": "b539ca3e06b903fdb5d941a2bc7f2d29e8e4a821",
+ "merged": true,
+ "merged_at": "2026-09-01T13:58:34Z",
+ "number": 22996,
+ "title": "Bump snowflake-connector-python from 4.4.0 to 4.7.1",
+ "url": "https://github.com/PrefectHQ/prefect/pull/22996"
+}

@@ -1,0 +1,183 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-97687",
+    "PYSEC-2026-4175"
+   ],
+   "details": "## Impact\n\nurllib3 supports configuring TLS independently for an HTTPS proxy and the target server.\n\n`proxy_ssl_context`, `proxy_assert_hostname`, and `proxy_assert_fingerprint` configure the TLS connection to the proxy. `ssl_context` and the other target-specific TLS parameters configure the connection to the target server.\n\nIn urllib3 versions 1.26.0 through 2.7.0, these configurations were not consistently separated. Depending on the proxy mode, urllib3 could:\n\n1. Ignore `proxy_ssl_context` and use the target server's SSL context for the TLS connection to an HTTPS forwarding proxy.\n2. Overr",
+   "fixed_by_this_change": true,
+   "id": "GHSA-8988-9cw3-xx77",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "1.26.0"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "urllib3: HTTPS proxy TLS configuration may be ignored or overridden"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97688",
+    "PYSEC-2026-4176"
+   ],
+   "details": "### Impact\n\nurllib3's streaming API is designed for the efficient handling of large HTTP responses by reading content in chunks instead of loading the entire response body into memory at once.\n\nurllib3 can decompress response bodies according to the HTTP `Content-Encoding` header. When streaming a compressed, chunked response, urllib3 first consumes data already buffered by the decoder before reading the next HTTP chunk.\n\nHowever, urllib3 versions from 2.6.2 through 2.7.0 could enter an infinite loop when a chunked response contained bytes after the end of the Deflate stream. If the decompress",
+   "fixed_by_this_change": true,
+   "id": "GHSA-gh4c-6fx4-qh6g",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "2.6.2"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "urllib3: Chunked Deflate streaming can enter an infinite loop"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97689",
+    "PYSEC-2026-4177"
+   ],
+   "details": "## Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.7.0/advanced-usage.html#streaming-and-i-o) is designed for efficiently handling large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once. When decoding a [chunked-transfer-encoded response](https://httpwg.org/specs/rfc9112.html#chunked.encoding), this API reads each chunk's size field by buffering until it sees `\\n` or EOF.\n\nA malicious HTTP server can return `Transfer-Encoding: chunked` and then send a very long run of bytes without any newline, causing the s",
+   "fixed_by_this_change": true,
+   "id": "GHSA-vxq7-64xx-v4gw",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "1.10.3"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "urllib3: HTTPResponse.stream()/read_chunked() buffers an unbounded chunk-size line into memory"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97687",
+    "GHSA-8988-9cw3-xx77"
+   ],
+   "details": "## Impact\n\nurllib3 supports configuring TLS independently for an HTTPS proxy and the target server.\n\n`proxy_ssl_context`, `proxy_assert_hostname`, and `proxy_assert_fingerprint` configure the TLS connection to the proxy. `ssl_context` and the other target-specific TLS parameters configure the connection to the target server.\n\nIn urllib3 versions 1.26.0 through 2.7.0, these configurations were not consistently separated. Depending on the proxy mode, urllib3 could:\n\n1. Ignore `proxy_ssl_context` and use the target server's SSL context for the TLS connection to an HTTPS forwarding proxy.\n2. Overr",
+   "fixed_by_this_change": true,
+   "id": "PYSEC-2026-4175",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "1.26.0"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3: HTTPS proxy TLS configuration may be ignored or overridden"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97688",
+    "GHSA-gh4c-6fx4-qh6g"
+   ],
+   "details": "### Impact\n\nurllib3's streaming API is designed for the efficient handling of large HTTP responses by reading content in chunks instead of loading the entire response body into memory at once.\n\nurllib3 can decompress response bodies according to the HTTP `Content-Encoding` header. When streaming a compressed, chunked response, urllib3 first consumes data already buffered by the decoder before reading the next HTTP chunk.\n\nHowever, urllib3 versions from 2.6.2 through 2.7.0 could enter an infinite loop when a chunked response contained bytes after the end of the Deflate stream. If the decompress",
+   "fixed_by_this_change": true,
+   "id": "PYSEC-2026-4176",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "2.6.2"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3: Chunked Deflate streaming can enter an infinite loop"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97689",
+    "GHSA-vxq7-64xx-v4gw"
+   ],
+   "details": "## Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.7.0/advanced-usage.html#streaming-and-i-o) is designed for efficiently handling large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once. When decoding a [chunked-transfer-encoded response](https://httpwg.org/specs/rfc9112.html#chunked.encoding), this API reads each chunk's size field by buffering until it sees `\\n` or EOF.\n\nA malicious HTTP server can return `Transfer-Encoding: chunked` and then send a very long run of bytes without any newline, causing the s",
+   "fixed_by_this_change": true,
+   "id": "PYSEC-2026-4177",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "1.10.3"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3: HTTPResponse.stream()/read_chunked() buffers an unbounded chunk-size line into memory"
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "urllib3"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1913,
+  "symbol_files": []
+ },
+ "case_id": "prefect-23245-urllib3",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "2.7.0",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "2.8.0",
+  "pinned_before": "2.7.0"
+ },
+ "package": "urllib3",
+ "pr": {
+  "head_ref": "dependabot/uv/urllib3-2.8.0",
+  "merge_commit": "e8c80b22d352f7cf9e6d99a95ad49365ec7ae1d0",
+  "merged_at": "2026-09-30T19:01:08Z",
+  "number": 23245,
+  "parent_commit": "d5c4114a34e301c6b034ef8d95cb279483fa45d1",
+  "title": "Bump urllib3 from 2.7.0 to 2.8.0",
+  "url": "https://github.com/PrefectHQ/prefect/pull/23245"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "2.8.0"
+}

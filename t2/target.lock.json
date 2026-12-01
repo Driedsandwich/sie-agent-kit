@@ -1,0 +1,45 @@
+{
+ "case_count": 19,
+ "case_pr_numbers": [
+  21329,
+  21333,
+  21335,
+  21902,
+  22015,
+  22046,
+  22145,
+  22292,
+  22345,
+  22346,
+  22582,
+  23245,
+  23317,
+  23319,
+  23542,
+  23584,
+  23633,
+  23708,
+  23787
+ ],
+ "cases_with_nonempty_answer": 3,
+ "commit": "87b1210c62047aa630a41a582d0afbb0648b0ba0",
+ "commit_note": "HEAD of main when the shallow clone was taken (2026-12-02); cases use their own parent commits",
+ "dependency_pin_file": "uv.lock",
+ "languages_api_bytes": {
+  "Python": 25827677,
+  "TypeScript": 6361243
+ },
+ "license": "Apache-2.0",
+ "pinned_packages_at_head": 359,
+ "python_lines": {
+  "method": "git grep -c '' HEAD -- '*.py' summed over files (blank lines and comments included)",
+  "py_files": 1876,
+  "src_lines": 411753,
+  "tests_lines": 320147,
+  "total_py_lines_at_head": 742540
+ },
+ "repo": "PrefectHQ/prefect",
+ "selection_doc": "t2/TARGET_SELECTION.md",
+ "test_runtime_claim": "NOT VERIFIED: prefect's own tests use SQLite by default; a subset is expected to run on CPU without Docker in under 10 minutes; nothing was run on this machine",
+ "url": "https://github.com/PrefectHQ/prefect"
+}

@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/opentelemetry-api-1.45.1",
+ "merge_commit": "1b8fdbb4e627dc7b84f482e89be750ffee4e1b19",
+ "merged": true,
+ "merged_at": "2026-10-23T19:26:45Z",
+ "number": 23539,
+ "title": "Bump opentelemetry-api from 1.44.0 to 1.45.1",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23539"
+}

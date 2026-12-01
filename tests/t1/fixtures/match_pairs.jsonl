@@ -1,0 +1,30 @@
+{"id": "match-01", "query": "SYNTH ZED COPR SUPLY", "party_id": "C01", "label_source": "author"}
+{"id": "match-02", "query": "Rainbow Textiles", "party_id": null, "label_source": "author"}
+{"id": "match-03", "query": "Zed Copper Supply", "party_id": "C01", "label_source": "author"}
+{"id": "match-04", "query": "Lantern Supply", "party_id": "C02", "label_source": "author"}
+{"id": "match-05", "query": "Synthetic Zed", "party_id": null, "label_source": "author"}
+{"id": "match-06", "query": "SYNTHETIC ZED LANTERN SUPLY", "party_id": "C02", "label_source": "author"}
+{"id": "match-07", "query": "Orchid Hardware Mart", "party_id": null, "label_source": "author"}
+{"id": "match-08", "query": "kite traders", "party_id": "C03", "label_source": "author"}
+{"id": "match-09", "query": "काइट ट्रेडर्स", "party_id": "C03", "label_source": "author"}
+{"id": "match-10", "query": "Copper Kettle Works", "party_id": null, "label_source": "author"}
+{"id": "match-11", "query": "Zed Tamarind Shop", "party_id": "C04", "label_source": "author"}
+{"id": "match-12", "query": "ज़ेड ट्रेडर्स", "party_id": null, "label_source": "author"}
+{"id": "match-13", "query": "Tamrind Shop", "party_id": "C04", "label_source": "author"}
+{"id": "match-14", "query": "RIVER MART", "party_id": "C05", "label_source": "author"}
+{"id": "match-15", "query": "Sunrise Wholesale", "party_id": null, "label_source": "author"}
+{"id": "match-16", "query": "रिवर मार्ट", "party_id": "C05", "label_source": "author"}
+{"id": "match-17", "query": "Indigo Fabrics", "party_id": null, "label_source": "author"}
+{"id": "match-18", "query": "Zed Lotus Stores", "party_id": "C06", "label_source": "author"}
+{"id": "match-19", "query": "Lotus Store", "party_id": "C06", "label_source": "author"}
+{"id": "match-20", "query": "Violet Gear Studio", "party_id": null, "label_source": "author"}
+{"id": "match-21", "query": "Neem Wholesale", "party_id": "C07", "label_source": "author"}
+{"id": "match-22", "query": "Zed Enterprises", "party_id": null, "label_source": "author"}
+{"id": "match-23", "query": "NEEM WHOLSALE", "party_id": "C07", "label_source": "author"}
+{"id": "match-24", "query": "Mango Depot", "party_id": "C08", "label_source": "author"}
+{"id": "match-25", "query": "Blue Pebble Co", "party_id": null, "label_source": "author"}
+{"id": "match-26", "query": "मैंगो डिपो", "party_id": "C08", "label_source": "author"}
+{"id": "match-27", "query": "Zed Traders", "party_id": null, "label_source": "author", "added": "after tuning"}
+{"id": "match-28", "query": "Tamarind Wholesale", "party_id": null, "label_source": "author", "added": "after tuning"}
+{"id": "match-29", "query": "Kite Traders Pvt Ltd", "party_id": "C03", "label_source": "author", "added": "after tuning"}
+{"id": "match-30", "query": "Lantern Suply", "party_id": "C02", "label_source": "author", "added": "after tuning"}

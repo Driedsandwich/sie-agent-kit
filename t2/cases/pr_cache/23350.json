@@ -1,0 +1,16 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-3w57-8xmc-8v26",
+  "GHSA-5p39-cfhj-2xmp",
+  "GHSA-82r6-8w77-94w6"
+ ],
+ "author": "desertaxle",
+ "base_ref": "2.x",
+ "head_ref": "allow-patched-anyio-2.x",
+ "merge_commit": "f3c73d20a613a84f58b0e5a42b8854e9f1b570e7",
+ "merged": true,
+ "merged_at": "2026-10-23T15:01:20Z",
+ "number": 23350,
+ "title": "Allow patched AnyIO releases on 2.x",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23350"
+}

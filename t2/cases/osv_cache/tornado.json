@@ -1,0 +1,962 @@
+{
+ "package": "tornado",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2026-103261"
+   ],
+   "details": "## Summary\n\n`HTTPServerRequest.__init__` in `tornado/httputil.py` parses the URL query string via\n`parse_qs_bytes()` with no field-count limit \u2014 while the sibling POST-body parsing path\n(`parse_body_arguments`) received a `max_num_fields=1000` cap added earlier in this exact\nsame release (v6.5.8, commit `8d6363ed`), explicitly to bound parsing cost for the identical\nunderlying primitive. This leaves the query-string path with the resource-exhaustion exposure\nthe body-path fix was meant to close.\n\n**File**: `tornado/httputil.py`, line 553 (`HTTPServerRequest.__init__`)\n\n### Root Cause\n\n```python\n# tornado/httputil.py:553 (before fix)\nself.arguments = parse_qs_bytes(self.query, keep_blank_values=True)\n```\n\nCompare with the POST-body path fixed one commit earlier in the same release:\n\n```python\n# tornado/httputil.py:1038-1041\nuri_arguments = parse_qs_bytes(\n    body,\n    keep_blank_values=True,\n    max_num_fields=config.urlencoded.max_arguments,  # default 1000\n)\n```\n\nBoth call sites funnel through the same `tornado.escape.parse_qs_bytes` (a thin wrapper over\n`urllib.parse.parse_qs`), which is exactly why `max_num_fields` was added to\n`urllib.parse.parse_qsl` upstream \u2014 to let framewo",
+   "id": "GHSA-3hv7-mjh2-fv65",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-30T23:49:25Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.9"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Tornado: Unbounded query-string argument count allows event-loop-stalling DoS"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49853",
+    "PYSEC-2026-3387"
+   ],
+   "details": "## Summary\n\nWhen SimpleAsyncHTTPClient follows a 3xx redirect, it shallow-copies the original HTTPRequest, rewrites the URL, decrements max_redirects, and removes only the Host header. It does not clear Authorization, auth_username, auth_password, or auth_mode when the redirect target changes origin.\n\nAs a result, credentials intended for one origin can be forwarded to a different origin when follow_redirects=True, which is the default.\n\nBeginning in Tornado 6.5.6, `SimpleAsyncHTTPClient` matches the default behavior of `libcurl` (and therefore `CurlAsyncHTTPClient`): When a redirect changes the scheme, host, or port of the url, the `Authorization` and `Cookie` headers will be removed when following the redirect.",
+   "id": "GHSA-3x9g-8vmp-wqvf",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-06-15T20:20:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.6"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado: Authorization header forwarded across cross-origin redirects in SimpleAsyncHTTPClient"
+  },
+  {
+   "aliases": [
+    "CVE-2026-126347"
+   ],
+   "details": "### Summary\n\nDue to differences in the way browsers and Python's `urllib` parse urls, browsers treat a string starting with three or more slashes as a protocol-level redirect, while `urllib` does not. This means that the 6.6.0 fix for the RedirectHandler open redirect (CVE-2026-116578, commit cc75ab0e) is incomplete. Tornado 6.6.1 improves the open-redirect detection to handle this case correctly, as well as fixing a regression in the 6.6.0 implementation.",
+   "id": "GHSA-5cjw-f85j-cv6r",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-11-13T20:31:22Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.6.1"
+     }
+    ]
+   ],
+   "severity": "LOW",
+   "summary": "Tornado: Open redirect via triple-slash redirect paths"
+  },
+  {
+   "aliases": [
+    "CVE-2024-14029"
+   ],
+   "details": "### Summary\nWhen Tornado receives a request with two `Transfer-Encoding: chunked` headers, it ignores them both. This enables request smuggling when Tornado is deployed behind a proxy server that emits such requests. [Pound](https://en.wikipedia.org/wiki/Pound_(networking)) does this.\n\n### PoC\n0. Install Tornado.\n1. Start a simple Tornado server that echoes each received request's body:\n```bash\ncat << EOF > server.py\nimport asyncio\nimport tornado\n\nclass MainHandler(tornado.web.RequestHandler):\n    def post(self):\n        self.write(self.request.body)\n\nasync def main():\n    tornado.web.Application([(r\"/\", MainHandler)]).listen(8000)\n    await asyncio.Event().wait()\n\nasyncio.run(main())\nEOF\npython3 server.py &\n```\n2. Send a valid chunked request:\n```bash\nprintf 'POST / HTTP/1.1\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\n1\\r\\nZ\\r\\n0\\r\\n\\r\\n' | nc localhost 8000\n```\n3. Observe that the response is as expected:\n```\nHTTP/1.1 200 OK\nServer: TornadoServer/6.3.3\nContent-Type: text/html; charset=UTF-8\nDate: Sat, 07 Oct 2023 17:32:05 GMT\nContent-Length: 1\n\nZ\n```\n4. Send a request with two `Transfer-Encoding: chunked` headers:\n```\nprintf 'POST / HTTP/1.1\\r\\nTransfer-Encoding: chunked\\r\\nTransfer-Enc",
+   "id": "GHSA-753j-mpmx-qq6g",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-06-06T21:41:20Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.4.1"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Inconsistent Interpretation of HTTP Requests ('HTTP Request/Response Smuggling') in tornado"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35536",
+    "GHSA-fqwm-6jpj-5wxc",
+    "PYSEC-2026-2287"
+   ],
+   "details": "Values passed to the `domain`, `path`, and `samesite` arguments of `RequestHandler.set_cookie` were not completely validated in versions of Tornado prior to 6.5.5. In particular, semicolons would be allowed, which could be used to inject attacker-controlled values for other cookie attributes.",
+   "id": "GHSA-78cv-mqj4-43f7",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-03-11T22:17:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.5"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Tornado has incomplete validation of cookie attributes"
+  },
+  {
+   "aliases": [
+    "CVE-2025-47287",
+    "PYSEC-2026-1974"
+   ],
+   "details": "### Summary\n\nWhen Tornado's ``multipart/form-data`` parser encounters certain errors, it logs a warning but continues trying to parse the remainder of the data. This allows remote attackers to generate an extremely high volume of logs, constituting a DoS attack. This DoS is compounded by the fact that the logging subsystem is synchronous.\n\n### Affected versions\n\nAll versions of Tornado prior to 6.5 are affected. The vulnerable parser is enabled by default.\n\n### Solution\n\nUpgrade to Tornado version 6.5. In the meantime, risk can be mitigated by blocking `Content-Type: multipart/form-data` in a proxy.",
+   "id": "GHSA-7cx3-6m66-7c5m",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-05-16T14:12:40Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado vulnerable to excessive logging caused by malformed multipart form data"
+  },
+  {
+   "aliases": [
+    "CVE-2026-91990"
+   ],
+   "details": "## Description\n\n### Summary\n\n`parse_multipart_form_data` (httputil.py:34) calls\n`data.split(b\"--\"+boundary+b\"\\r\\n\")` **before** the `max_parts` check (:35).\nA 600KB body with 100k parts creates a 100k-element transient list first,\nthen rejects   transient memory amplification (each split element is a copy).\nPre-auth HTTP DoS.\n\n### Root cause\n\n```python\nparts = data[:final_boundary_index].split(b\"--\" + boundary + b\"\\r\\n\")  # :34  huge list first\nif len(parts) > config.max_parts:                                       # :35  check after\n    raise HTTPInputError(\"multipart/form-data has too many parts\")\n```\n\n### PoC\n\ngist: https://gist.github.com/afldl/649861f25d39b53b7edbe0298e171617\n`poc.py` + `output.txt` (100k parts from 600KB   transient list).\n\n### Fix\n\nCount separators without materializing the list (e.g. `data.count(b\"--\"+boundary)` first).\n\n### Credit\n\nReported by afldl, 2026-07.",
+   "id": "GHSA-8423-8fgw-73vq",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-01T20:17:38Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.8"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "tornado: multipart split() creates huge temp list before max_parts check -> memory amplification DoS (httputil.py:34)"
+  },
+  {
+   "aliases": [
+    "CVE-2014-9720",
+    "PYSEC-2020-213"
+   ],
+   "details": "Tornado before 3.2.2 sends arbitrary responses that contain a fixed CSRF token and may be sent with HTTP compression, which makes it easier for remote attackers to conduct a BREACH attack and determine this token via a series of crafted requests.",
+   "id": "GHSA-8vpw-mgpf-mpvv",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-17T19:57:19Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.2.2"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado XSRF cookie allows side-channel attack against TLS (BREACH attack)"
+  },
+  {
+   "aliases": [
+    "CVE-2024-52804",
+    "PYSEC-2026-1975"
+   ],
+   "details": "The algorithm used for parsing HTTP cookies in Tornado versions prior to 6.4.2 sometimes has quadratic complexity, leading to excessive CPU consumption when parsing maliciously-crafted cookie headers. This parsing occurs in the event loop thread and may block the processing of other requests.\n\nSee also CVE-2024-7592 for a similar vulnerability in cpython.",
+   "id": "GHSA-8w49-h785-mj3c",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-11-22T20:26:41Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.4.2"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado has an HTTP cookie parsing DoS vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2026-103263"
+   ],
+   "details": "### Summary\nStaticFileHandler allows an unauthenticated attacker to read arbitrary files from the server's filesystem by requesting a path that resolves to a symbolic link placed inside the static root directory. Any application that serves user-uploadable content, or whose static directory is populated by a build/deploy pipeline that creates symlinks (e.g. npm link, webpack, Docker volume mounts, CDN sync tools), is affected. An attacker who can trigger the creation of a symlink pointing outside the static root\u2014or exploit one that already exists\u2014can retrieve sensitive files such as /etc/passwd, private keys, configuration files, or application secrets.\n\n\n\n### Details\nThe vulnerability is in tornado.web.StaticFileHandler, specifically in the interaction between two methods in [tornado/web.py](vscode-webview://1grdaaa6v64itrol06qu70pq3d1b9h9im5c3npvvc9snaprc1q9f/tornado/web.py):\n- [get_absolute_path](https://github.com/tornadoweb/tornado/blob/0ca3c5f8279d402b245718d16522bc18a8f5d958/tornado/web.py#L2932) uses `os.path.abspath()` to resolve the requested path:\n- [validate_absolute_path](https://github.com/tornadoweb/tornado/blob/0ca3c5f8279d402b245718d16522bc18a8f5d958/tornado/web.py",
+   "id": "GHSA-c2m8-h5v5-343r",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-30T23:48:55Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.9"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado: StaticFileHandler follows symlinks outside static root (path traversal)"
+  },
+  {
+   "aliases": [
+    "CVE-2025-67725",
+    "PYSEC-2025-266"
+   ],
+   "details": "## Summary\n\nThe `HTTPHeaders.add` method in Tornado accumulates values using string concatenation when the same header name is repeated. Due to Python string immutability, each concatenation copies the entire string, resulting in O(n\u00b2) time complexity.\n\nGiven Tornado's single event loop architecture, a single maliciously crafted HTTP request can block the server's event loop for an extended period, causing a Denial of Service (DoS).\n\n**Severity:**  **High** if `max_header_size` has been increased from its default, **low** if it has its default value of 64KB.",
+   "id": "GHSA-c98p-7wgm-6p64",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-20T18:57:34Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.3"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado: Quadratic DoS via Repeated Header Coalescing"
+  },
+  {
+   "aliases": [
+    "CVE-2026-103262"
+   ],
+   "details": "An unbounded memory accumulation (decompression bomb) in `tornado.curl_httpclient.CurlAsyncHTTPClient` \u2014 the client-side sibling gap of CVE-2026-49855 \u2014 verified end-to-end on the 2026-08-15 master snapshot (`6.6.dev1`) and present unchanged in the latest release tag `v6.5.8` and on master (checked 2026-08-17). When a Tornado application configures the curl client (the documented deployment for proxy support / advanced TLS options) and `fetch()`es an attacker-chosen or attacker-compromised URL with default `decompress_response=True`, a malicious server replying `Content-Encoding: gzip` with a ~2.8 MB wire bomb drove the client's RSS from 30,884 kB to **1,032,100 kB (~1008 MB) in 3.18 s** (~350 MB/s, monotonic, no plateau) until the kernel OOM-killed the process (exit 137, cgroup `OOMKilled=true`) \u2014 with the transfer only 67% complete and **no client-side size check ever intervening**: `curl_httpclient.py` contains zero occurrences of `max_body_size`/`MAXFILESIZE`. The identical bomb against the default `SimpleAsyncHTTPClient` fails cleanly at ~65 MB, because every size gate CVE-2026-49855 added (compressed CL, chunked total, cumulative decompressed size \u2014 `http1connection.py:620,67",
+   "id": "GHSA-chx6-46f5-w4vp",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-30T23:49:13Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.9"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "tornado: CurlAsyncHTTPClient enforces no response-size limit \u2014 decompression bomb drives unbounded memory accumulation to OOM"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49854",
+    "PYSEC-2026-3388"
+   ],
+   "details": "### Summary\n\nTornado's optional native extension `tornado.speedups` implements `websocket_mask` without validating that the `mask` argument is exactly four bytes long. The C function reads four bytes from `mask` unconditionally, even when Python passes a shorter byte string. This can read beyond the provided buffer, exposing up to 3 bytes of uninitialized memory.\n\nThe behavior is reachable from Tornado's XSRF token decoder when `xsrf_cookies=True` and the native extension is active. \n\n### Mitigations\n\nThis bug is fixed in Tornado 6.5.6. Prior to upgrading to this version, setting the environment variable TORNADO_EXTENSION=0 will disable the vulnerable code (at the expense of reducing websocket performance).",
+   "id": "GHSA-cx3h-4qpv-8hc9",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-06-12T18:30:19Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.6"
+     }
+    ]
+   ],
+   "severity": "LOW",
+   "summary": "Tornado has out-of-bounds memory access via C extension"
+  },
+  {
+   "aliases": [
+    "CVE-2012-2374",
+    "PYSEC-2012-5"
+   ],
+   "details": "CRLF injection vulnerability in the `tornado.web.RequestHandler.set_header` function in Tornado before 2.2.1 allows remote attackers to inject arbitrary HTTP headers and conduct HTTP response splitting attacks via crafted input.",
+   "id": "GHSA-f7fv-v9rh-prvc",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-17T05:23:55Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.2.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado CRLF injection vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35536",
+    "GHSA-78cv-mqj4-43f7",
+    "PYSEC-2026-2287"
+   ],
+   "details": "In Tornado before 6.5.5, cookie attribute injection could occur because the domain, path, and samesite arguments to `.RequestHandler.set_cookie` were not checked for crafted characters.",
+   "id": "GHSA-fqwm-6jpj-5wxc",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-04-03T06:31:31Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.5"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado has cookie attribute injection via .RequestHandler.set_cookie"
+  },
+  {
+   "aliases": [
+    "CVE-2023-28370",
+    "PYSEC-2023-75"
+   ],
+   "details": "Open redirect vulnerability in Tornado versions 6.3.1 and earlier allows a remote unauthenticated attacker to redirect a user to an arbitrary web site and conduct a phishing attack by having user access a specially crafted URL.",
+   "id": "GHSA-hj3f-6gcp-jg8j",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-05-25T12:30:16Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.3.2"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Open redirect in Tornado"
+  },
+  {
+   "aliases": [
+    "CVE-2025-67726",
+    "PYSEC-2025-267"
+   ],
+   "details": "## Summary\n\nThe `_parseparam` function in Tornado's `httputil.py` is used to parse specific HTTP header values, such as those in `multipart/form-data`. This function uses an inefficient algorithm that repeatedly calls `string.count()` within a nested loop while processing quoted semicolons (e.g., `param=\";\"`).\n\nAs a result, if an attacker sends a request with a large number of maliciously crafted parameters in a `Content-Disposition` header, the server's CPU usage increases quadratically (O(n\u00b2)) during parsing. Due to Tornado's single event loop architecture, a single malicious request can cause the entire server to become unresponsive for an extended period, leading to a Denial of Service (DoS).\n\n**Severity: High**",
+   "id": "GHSA-jhmp-mqwm-3gq8",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-20T18:57:54Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.3"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado: Quadratic DoS via Crafted Multipart Parameters"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49855",
+    "PYSEC-2026-3389"
+   ],
+   "details": "Tornado's gzip decompression routines work in limited-size chunks, but have no overall limit for the total size of decompressed chunks that they will accumulate (There has always been a limit for the total *compressed* size). This allows a malicious server to consume effectively unlimited amounts of memory if it is accessed via SimpleAsyncHTTPClient in its default configuration. `HTTPServer` is not affected in its default configuration, but it is if `decompress_request=True` is set.\n\nThis bug is fixed in Tornado 6.5.6. `max_body_size` is now checked both for the compressed and cumulative decompressed size of the response.\n\nPrior to upgrading, this issue can be mitigated by setting `decompress_response=False` or using `CurlAsyncHTTPClient`.",
+   "id": "GHSA-mgf9-4vpg-hj56",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-06-15T20:19:28Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.6"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "tornado AsyncHTTPClient accumulates decompressed chunks without size limit (gzip bomb)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-82397",
+    "PYSEC-2026-3928"
+   ],
+   "details": "## Summary\n\nTornado parses `application/x-www-form-urlencoded` bodies with `urllib.parse.parse_qs` and does not pass `max_num_fields`. A body made almost entirely of separators produces tens of millions of fields, and the parse happens on the event loop before the handler runs, so a single request stalls the whole server.\n\n## Where it is\n\n`tornado/escape.py`, at HEAD `e530031405e2154654dedc4c84d5656b557ea310`:\n\n```python\nresult = urllib.parse.parse_qs(\n    qs, keep_blank_values, strict_parsing, encoding=\"latin1\", errors=\"strict\"\n)\n```\n\n`max_num_fields` is the parameter CPython added for exactly this, and it is absent.\n\nThe path to it is entirely server-side and pre-dispatch. `RequestHandler._execute` parses the body at `tornado/web.py:1821`, which reaches `HTTPServerRequest._parse_body` at `tornado/httputil.py:636`, and the urlencoded branch of `parse_body_arguments` calls `parse_qs_bytes` at `tornado/httputil.py:1030`.\n\nThe size that reaches it is bounded only by the body cap, which defaults to the stream's `max_buffer_size` of 104857600 at `tornado/iostream.py:239`, applied as the request body default at `tornado/http1connection.py:136-140`. A 100 MB body of separators is around ",
+   "id": "GHSA-mpf4-983q-p7j4",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-02T14:38:43Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.8"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": " Tornado: Urlencoded body parsing omits max_num_fields, so one request can stall the event loop"
+  },
+  {
+   "aliases": [
+    "CVE-2026-116577"
+   ],
+   "details": "### Summary\n\nTornado's HTTP header parser takes quadratic time (O(n\u00b2)) when a header value is continued across many \"obsolete line folding\" (obs-fold) lines. An unauthenticated attacker can send a request whose header block is mostly short continuation lines. Parsing it uses a large amount of CPU on the IOLoop thread and blocks every other connection that process is serving.\n\nThis issue is closely related to CVE-2025-67725 (GHSA-c98p-7wgm-6p64). The fix for that advisory covered repeated headers but not line-folded continuations.\n\n### Impact\n\nAll Tornado HTTP servers are affected. Header parsing runs before any application code, so no authentication or particular handler is required.\n\nHow bad it gets depends on `max_header_size`:\n\n- **Default (64 KB):** each malicious request blocks the event loop for tens of milliseconds. Repeated requests can degrade service.\n- **Raised `max_header_size`:** the cost grows with the square of the header size. A single 1 MB request can block the process for several seconds.\n\nOnly availability is affected. Confidentiality and integrity are not.\n\n### Patches\n\nFixed in Tornado 6.6 by removing support for obsolete line folding completely; header lines t",
+   "id": "GHSA-pcg2-g6cj-q92c",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-28T22:43:41Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.6"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Tornado: Quadratic CPU usage when parsing HTTP headers with line folding"
+  },
+  {
+   "aliases": [
+    "CVE-2025-67724",
+    "PYSEC-2025-265"
+   ],
+   "details": "# Header injection and XSS via `reason` argument\n\n## Summary\n\nThe `reason` argument (used by both `RequestHandler.set_status` and `tornado.web.HTTPError` is designed to allow applications to pass custom \"reason\" phrases (the \"Not Found\" in `HTTP/1.1 404 Not Found`) to the HTTP status line (mainly for non-standard status codes). Vulnerabilities exist in Tornado versions prior to 6.5.3 if untrusted data is passed as the `reason` argument.\n\n## Details\n\nIn vulnerable versions, the supplied `reason` phrase is used unescaped in HTTP headers (where it could be used for header injection) or in HTML in the default error page (where it could be used for XSS).\n\n## Impact\n\n* **Type:** Reflected Cross-Site Scripting (CWE-79) in default error page, or header injection (CWE-644)\n* **Actors:** Remote attacker who can cause the application to raise `HTTPError`/`set_status` with an attacker-controlled `reason` (e.g., via query parameter used by developer).\n* **Effect:** Execution of arbitrary JavaScript in victims' browsers when they view the error page \u2014 possible session token theft, CSRF escalation, UI spoofing, or other client-side attacks depending on context.\n* **Scope:** Only applications that",
+   "id": "GHSA-pr2v-jx2c-wg9f",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-20T18:55:11Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.3"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Tornado vulnerable to Header Injection and XSS via reason argument"
+  },
+  {
+   "aliases": [
+    "CVE-2026-91992"
+   ],
+   "details": "# CurlAsyncHTTPClient leaks per-request credentials on handle reuse\n\n## Summary\n\n`CurlAsyncHTTPClient` pools and reuses `pycurl` handles across requests but does\nnot reset them between requests, and several per-request options are applied with\nno clearing branch. As a result, sensitive state set by one request persists onto\na later request on the same client that does not set it. Two credential vectors\nare demonstrated below \u2014 a client TLS certificate (`SSLCERT`/`SSLKEY`) and proxy\nbasic-auth credentials (`PROXYUSERPWD`) \u2014 both leaking to a different,\nunintended host. This affects all released versions through 6.5.6.\n\n## Details\n\nIn `tornado/curl_httpclient.py`, handles are created once and returned to a free\nlist for reuse (`_process_queue` pops the handle at line 200, `_finish`\nre-appends it at line 245), and `_curl_setup_request` is never preceded by\n`curl.reset()`. The function clears *some* carried-over state on the reused handle\n\u2014 `unsetopt(PROXYUSERPWD)` in the no-proxy branch (line 394), `unsetopt(USERPWD)`\nwhen no auth is set (line 495), and the HTTP-method flag reset (lines 428-432) \u2014\nbut other options have no equivalent clearing path and persist until a later\nrequest set",
+   "id": "GHSA-pw6j-qg29-8w7f",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-06-15T20:37:24Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.7"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Tornado: CurlAsyncHTTPClient leaks per-request credentials on handle reuse"
+  },
+  {
+   "aliases": [
+    "CVE-2026-116578"
+   ],
+   "details": "### Summary\n\n`tornado.web.RedirectHandler` builds its target URL by substituting parts of the request path into a template. Depending on where those substitutions appear in the template, an attacker can craft a request that redirects to a host of their choosing. This creates an open redirect on the application's domain, which can be used in phishing.\n\n### Impact\n\nApplications are affected if they use `RedirectHandler` with a URL template where a regex capture group can influence the scheme or host of the redirect. This includes:\n\n- **A substitution at the start of the path**, for example `(r\"/(.*)/target\", RedirectHandler, {\"url\": \"/{0}/destination\"})`. A request to `https://example.com//evil.com/target` redirects to `//evil.com/destination`, a protocol-relative URL pointing to evil.com. Variants using backslashes or encoded characters have the same effect, because browsers treat them as equivalent to `//`.\n- **A substitution directly after the host**, for example `(r\"/old(.*)\", RedirectHandler, {\"url\": \"https://new.example.com{0}\"})`. A request to `/old.evil.com/` or `/old@evil.com/` redirects to evil.com.\n- **A template that begins with a substitution** (such as `\"{0}\"`), which c",
+   "id": "GHSA-pw9p-v7r6-gx4p",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-28T22:43:45Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.6"
+     }
+    ]
+   ],
+   "severity": "LOW",
+   "summary": "Tornado: Open redirect in RedirectHandler via protocol-relative URLs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-31958",
+    "PYSEC-2026-140"
+   ],
+   "details": "In versions of Tornado prior to 6.5.5, the only limit on the number of parts in `multipart/form-data` is the `max_body_size` setting (default 100MB). Since parsing occurs synchronously on the main thread, this creates the possibility of denial-of-service due to the cost of parsing very large multipart bodies with many parts. \n\nTornado 6.5.5 introduces new limits on the size and complexity of multipart bodies, including a default limit of 100 parts per request. These limits are configurable if needed; see `tornado.httputil.ParseMultipartConfig`. It is also now possible to disable `multipart/form-data` parsing entirely if it is not required for the application.",
+   "id": "GHSA-qjxf-f2mg-c6mc",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-03-12T14:19:52Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.5"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Tornado is vulnerable to DoS due to too many multipart parts"
+  },
+  {
+   "aliases": [
+    "CVE-2023-54397"
+   ],
+   "details": "## Summary\nTornado interprets `-`, `+`, and `_` in chunk length and `Content-Length` values, which are not allowed by the HTTP RFCs. This can result in request smuggling when Tornado is deployed behind certain proxies that interpret those non-standard characters differently. This is known to apply to older versions of haproxy, although the current release is not affected.\n\n## Details\nTornado uses the `int` constructor to parse the values of `Content-Length` headers and chunk lengths in the following locations:\n### `tornado/http1connection.py:445`\n```python3\n            self._expected_content_remaining = int(headers[\"Content-Length\"])\n```\n### `tornado/http1connection.py:621`\n```python3\n                content_length = int(headers[\"Content-Length\"])  # type: Optional[int]\n```\n### `tornado/http1connection.py:671`\n```python3\n            chunk_len = int(chunk_len_str.strip(), 16)\n```\nBecause `int(\"0_0\") == int(\"+0\") == int(\"-0\") == int(\"0\")`, using the `int` constructor to parse and validate strings that should contain only ASCII digits is not a good strategy. \n\n",
+   "id": "GHSA-qppv-j76h-2rpx",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-08-14T21:34:17Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.3.3"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Tornado vulnerable to HTTP request smuggling via improper parsing of `Content-Length` fields and chunk lengths"
+  },
+  {
+   "aliases": [
+    "CVE-2026-115927"
+   ],
+   "details": "### Summary\n\nWhen Tornado reads an HTTP/1.1 body that uses chunked transfer encoding, it processes all chunks that have already arrived without yielding to the event loop. A client can send a body made of millions of 1-byte chunks, which blocks the event loop (and therefore every other connection served by that process) for the entire time it takes to parse the body. A body near the default `max_body_size` of 100 MB can block the process for close to a minute, and the attacker can repeat or parallelize these requests.\n\nBodies made of tiny chunks also consumed far more memory than their size: a handler that does not use `@stream_request_body` stored each chunk as a separate object, using roughly 20 times as much memory as the bytes received.\n\n### Impact\n\nAll Tornado HTTP servers are affected when they receive a request body for a handler that reads it, which includes any handler that does not reject the request before the body is read. No authentication is required. Lowering `max_body_size` reduces the maximum blocking time and memory use for each request but does not remove the issue.\n\n`SimpleAsyncHTTPClient` is affected in the same way when it reads a response from a malicious ser",
+   "id": "GHSA-r4j5-9xpp-3985",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-28T22:43:50Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.6"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Tornado: Event loop blocking and excess memory use from chunked bodies with many small chunks"
+  },
+  {
+   "aliases": [
+    "CVE-2024-58384"
+   ],
+   "details": "### Summary\nTornado\u2019s `curl_httpclient.CurlAsyncHTTPClient` class is vulnerable to CRLF (carriage return/line feed) injection in the request headers.\n\n### Details\nWhen an HTTP request is sent using `CurlAsyncHTTPClient`, Tornado does not reject carriage return (\\r) or line feed (\\n) characters in the request headers. As a result, if an application includes an attacker-controlled header value in a request sent using `CurlAsyncHTTPClient`, the attacker can inject arbitrary headers into the request or cause the application to send arbitrary requests to the specified server.\n\nThis behavior differs from that of the standard `AsyncHTTPClient` class, which does reject CRLF characters.\n\nThis issue appears to stem from libcurl's (as well as pycurl's) lack of validation for the [`HTTPHEADER`](https://curl.se/libcurl/c/CURLOPT_HTTPHEADER.html) option. libcurl\u2019s documentation states:\n\n> The headers included in the linked list must not be CRLF-terminated, because libcurl adds CRLF after each header item itself. Failure to comply with this might result in strange behavior. libcurl passes on the verbatim strings you give it, without any filter or other safe guards. That includes white space and c",
+   "id": "GHSA-w235-7p84-xx57",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-06-06T21:46:31Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.4.1"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Tornado has a CRLF injection in CurlAsyncHTTPClient headers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-91991"
+   ],
+   "details": "## Summary\nThe CVE-2026-35536 fix added a validation loop that rejects `[\\x00-\\x20\\x3b\\x7f]`, but only for the\nhardcoded **lowercase** keys `name`/`domain`/`path`/`samesite`. The still-live deprecated `**kwargs` path\nwrites attacker-supplied attribute values straight into the `Morsel` with no validation, and because\n`Morsel.__setitem__` is case-insensitive, a capitalized kwarg (`Domain=`, `Path=`, `SameSite=`, `Max-Age=`)\nroutes to the same reserved attribute while bypassing the loop \u2014 re-opening `;`-delimited attribute injection.\n\n```python\nself.set_cookie(\"sid\", \"abc\", Domain=\"evil.com; Secure; SameSite=None\")\n#  -> Set-Cookie: sid=abc; Domain=evil.com; Secure; SameSite=None; Path=/\n# Sanity (the canonical lowercase named arg IS blocked):\nself.set_cookie(\"sid\", \"abc\", domain=\"evil.com; Secure\")   # -> http.cookies.CookieError\n```\n\nThe patch's regression test (`SetCookieForbiddenCharHandler`) only exercises the four named params, never the\n`**kwargs` path, so the gap is not regression-covered.\n\n## Affected code\n- `tornado/web.py` \u2192 `RequestHandler.set_cookie`: the validation loop covers only the lowercase named args;\n  the trailing `if kwargs:` loop does `morsel[k] = v` with no ch",
+   "id": "GHSA-wwv5-g3v4-889x",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-01T20:17:23Z",
+   "ranges": [
+    [
+     {
+      "introduced": "6.5.5"
+     },
+     {
+      "fixed": "6.5.8"
+     }
+    ]
+   ],
+   "severity": "LOW",
+   "summary": "Tornado: Incomplete fix for CVE-2026-35536: cookie attribute injection re-opened via the legacy case-insensitive `**kwargs` path in `set_cookie`"
+  },
+  {
+   "aliases": [
+    "CVE-2012-2374",
+    "GHSA-f7fv-v9rh-prvc"
+   ],
+   "details": "CRLF injection vulnerability in the tornado.web.RequestHandler.set_header function in Tornado before 2.2.1 allows remote attackers to inject arbitrary HTTP headers and conduct HTTP response splitting attacks via crafted input.",
+   "id": "PYSEC-2012-5",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2012-05-23T20:55:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.2.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2014-9720",
+    "GHSA-8vpw-mgpf-mpvv"
+   ],
+   "details": "Tornado before 3.2.2 sends arbitrary responses that contain a fixed CSRF token and may be sent with HTTP compression, which makes it easier for remote attackers to conduct a BREACH attack and determine this token via a series of crafted requests.",
+   "id": "PYSEC-2020-213",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2020-01-24T18:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.2.2"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2023-28370",
+    "GHSA-hj3f-6gcp-jg8j"
+   ],
+   "details": "Open redirect vulnerability in Tornado versions 6.3.1 and earlier allows a remote unauthenticated attacker to redirect a user to an arbitrary web site and conduct a phishing attack by having user access a specially crafted URL.",
+   "id": "PYSEC-2023-75",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-05-25T10:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.3.2"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2025-67724",
+    "GHSA-pr2v-jx2c-wg9f"
+   ],
+   "details": "Tornado is a Python web framework and asynchronous networking library. In versions 6.5.2 and below, the supplied reason phrase is used unescaped in HTTP headers (where it could be used for header injection) or in HTML in the default error page (where it could be used for XSS) and can be exploited by passing untrusted or malicious data into the reason argument. Used by both RequestHandler.set_status and tornado.web.HTTPError, the argument is designed to allow applications to pass custom \"reason\" phrases (the \"Not Found\" in HTTP/1.1 404 Not Found) to the HTTP status line (mainly for non-standard status codes). This issue is fixed in version 6.5.3.",
+   "id": "PYSEC-2025-265",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-12-12T06:15:41.213Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2025-67725",
+    "GHSA-c98p-7wgm-6p64"
+   ],
+   "details": "Tornado is a Python web framework and asynchronous networking library. In versions 6.5.2 and below, a single maliciously crafted HTTP request can block the server's event loop for an extended period, caused by the HTTPHeaders.add method. The function accumulates values using string concatenation when the same header name is repeated, causing a Denial of Service (DoS).  Due to Python string immutability, each concatenation copies the entire string, resulting in O(n\u00b2) time complexity. The severity can vary from high if max_header_size has been increased from its default, to low if it has its default value of 64KB. This issue is fixed in version 6.5.3.",
+   "id": "PYSEC-2025-266",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-12-12T06:15:41.380Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2025-67726",
+    "GHSA-jhmp-mqwm-3gq8"
+   ],
+   "details": "Tornado is a Python web framework and asynchronous networking library. Versions 6.5.2 and below use an inefficient algorithm when parsing parameters for HTTP header values, potentially causing a DoS. The _parseparam function in httputil.py is used to parse specific HTTP header values, such as those in multipart/form-data and repeatedly calls string.count() within a nested loop while processing quoted semicolons. If an attacker sends a request with a large number of maliciously crafted parameters in a Content-Disposition header, the server's CPU usage increases quadratically (O(n\u00b2)) during parsing. Due to Tornado's single event loop architecture, a single malicious request can cause the entire server to become unresponsive for an extended period. This issue is fixed in version 6.5.3.",
+   "id": "PYSEC-2025-267",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-12-12T07:15:44.920Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2026-31958",
+    "GHSA-qjxf-f2mg-c6mc"
+   ],
+   "details": "Tornado is a Python web framework and asynchronous networking library. In versions of Tornado prior to 6.5.5, the only limit on the number of parts in multipart/form-data is the max_body_size setting (default 100MB). Since parsing occurs synchronously on the main thread, this creates the possibility of denial-of-service due to the cost of parsing very large multipart bodies with many parts. This vulnerability is fixed in 6.5.5.",
+   "id": "PYSEC-2026-140",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-03-11T20:16:16.617Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.5"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2025-47287",
+    "GHSA-7cx3-6m66-7c5m"
+   ],
+   "details": "### Summary\n\nWhen Tornado's ``multipart/form-data`` parser encounters certain errors, it logs a warning but continues trying to parse the remainder of the data. This allows remote attackers to generate an extremely high volume of logs, constituting a DoS attack. This DoS is compounded by the fact that the logging subsystem is synchronous.\n\n### Affected versions\n\nAll versions of Tornado prior to 6.5 are affected. The vulnerable parser is enabled by default.\n\n### Solution\n\nUpgrade to Tornado version 6.5. In the meantime, risk can be mitigated by blocking `Content-Type: multipart/form-data` in a proxy.",
+   "id": "PYSEC-2026-1974",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:02:52.554242Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Tornado vulnerable to excessive logging caused by malformed multipart form data"
+  },
+  {
+   "aliases": [
+    "CVE-2024-52804",
+    "GHSA-8w49-h785-mj3c"
+   ],
+   "details": "The algorithm used for parsing HTTP cookies in Tornado versions prior to 6.4.2 sometimes has quadratic complexity, leading to excessive CPU consumption when parsing maliciously-crafted cookie headers. This parsing occurs in the event loop thread and may block the processing of other requests.\n\nSee also CVE-2024-7592 for a similar vulnerability in cpython.",
+   "id": "PYSEC-2026-1975",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T14:34:45.585102Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.4.2"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Tornado has an HTTP cookie parsing DoS vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35536",
+    "GHSA-78cv-mqj4-43f7",
+    "GHSA-fqwm-6jpj-5wxc"
+   ],
+   "details": "In Tornado before 6.5.5, cookie attribute injection could occur because the domain, path, and samesite arguments to .RequestHandler.set_cookie were not checked for crafted characters.",
+   "id": "PYSEC-2026-2287",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-04-03T04:16:53.550Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.5"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2026-49853",
+    "GHSA-3x9g-8vmp-wqvf"
+   ],
+   "details": "## Summary\n\nWhen SimpleAsyncHTTPClient follows a 3xx redirect, it shallow-copies the original HTTPRequest, rewrites the URL, decrements max_redirects, and removes only the Host header. It does not clear Authorization, auth_username, auth_password, or auth_mode when the redirect target changes origin.\n\nAs a result, credentials intended for one origin can be forwarded to a different origin when follow_redirects=True, which is the default.\n\nBeginning in Tornado 6.5.6, `SimpleAsyncHTTPClient` matches the default behavior of `libcurl` (and therefore `CurlAsyncHTTPClient`): When a redirect changes the scheme, host, or port of the url, the `Authorization` and `Cookie` headers will be removed when following the redirect.",
+   "id": "PYSEC-2026-3387",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-13T15:46:17.169568Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.6"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Tornado: Authorization header forwarded across cross-origin redirects in SimpleAsyncHTTPClient"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49854",
+    "GHSA-cx3h-4qpv-8hc9"
+   ],
+   "details": "### Summary\n\nTornado's optional native extension `tornado.speedups` implements `websocket_mask` without validating that the `mask` argument is exactly four bytes long. The C function reads four bytes from `mask` unconditionally, even when Python passes a shorter byte string. This can read beyond the provided buffer, exposing up to 3 bytes of uninitialized memory.\n\nThe behavior is reachable from Tornado's XSRF token decoder when `xsrf_cookies=True` and the native extension is active. \n\n### Mitigations\n\nThis bug is fixed in Tornado 6.5.6. Prior to upgrading to this version, setting the environment variable TORNADO_EXTENSION=0 will disable the vulnerable code (at the expense of reducing websocket performance).",
+   "id": "PYSEC-2026-3388",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-13T15:46:17.044501Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.6"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Tornado has out-of-bounds memory access via C extension"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49855",
+    "GHSA-mgf9-4vpg-hj56"
+   ],
+   "details": "Tornado's gzip decompression routines work in limited-size chunks, but have no overall limit for the total size of decompressed chunks that they will accumulate (There has always been a limit for the total *compressed* size). This allows a malicious server to consume effectively unlimited amounts of memory if it is accessed via SimpleAsyncHTTPClient in its default configuration. `HTTPServer` is not affected in its default configuration, but it is if `decompress_request=True` is set.\n\nThis bug is fixed in Tornado 6.5.6. `max_body_size` is now checked both for the compressed and cumulative decompressed size of the response.\n\nPrior to upgrading, this issue can be mitigated by setting `decompress_response=False` or using `CurlAsyncHTTPClient`.",
+   "id": "PYSEC-2026-3389",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-13T15:46:17.106405Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.6"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "tornado AsyncHTTPClient accumulates decompressed chunks without size limit (gzip bomb)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-82397",
+    "GHSA-mpf4-983q-p7j4"
+   ],
+   "details": "## Summary\n\nTornado parses `application/x-www-form-urlencoded` bodies with `urllib.parse.parse_qs` and does not pass `max_num_fields`. A body made almost entirely of separators produces tens of millions of fields, and the parse happens on the event loop before the handler runs, so a single request stalls the whole server.\n\n## Where it is\n\n`tornado/escape.py`, at HEAD `e530031405e2154654dedc4c84d5656b557ea310`:\n\n```python\nresult = urllib.parse.parse_qs(\n    qs, keep_blank_values, strict_parsing, encoding=\"latin1\", errors=\"strict\"\n)\n```\n\n`max_num_fields` is the parameter CPython added for exactly this, and it is absent.\n\nThe path to it is entirely server-side and pre-dispatch. `RequestHandler._execute` parses the body at `tornado/web.py:1821`, which reaches `HTTPServerRequest._parse_body` at `tornado/httputil.py:636`, and the urlencoded branch of `parse_body_arguments` calls `parse_qs_bytes` at `tornado/httputil.py:1030`.\n\nThe size that reaches it is bounded only by the body cap, which defaults to the stream's `max_buffer_size` of 104857600 at `tornado/iostream.py:239`, applied as the request body default at `tornado/http1connection.py:136-140`. A 100 MB body of separators is around ",
+   "id": "PYSEC-2026-3928",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-10T09:44:59.496635Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "6.5.8"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": " Tornado: Urlencoded body parsing omits max_num_fields, so one request can stall the event loop"
+  }
+ ]
+}

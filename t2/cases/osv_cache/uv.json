@@ -1,0 +1,254 @@
+{
+ "package": "uv",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2026-104843",
+    "PYSEC-2026-4305"
+   ],
+   "details": "### Impact\n\nIn versions of uv from 0.12.7 to 0.12.18 on Windows, uv could be induced into writing a file outside of the installation prefix during wheel installation.\n\nA malicious wheel could use this to place an executable outside of the intended environment, including in a directory already present on the user's PATH. \n\nThis vulnerability only affects Windows hosts; no other platforms are affected.\n\n### Patches\n\nuv 0.12.18 and newer address this vulnerability. Users are encouraged to upgrade to 0.12.18.\n\n### Workarounds\n\nThere is no workaround other than upgrading to uv 0.12.18.",
+   "id": "GHSA-2cv4-cqwr-gwf7",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-05T23:42:09Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0.12.7"
+     },
+     {
+      "fixed": "0.12.18"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "uv: Path traversal on Windows through wheel extraction"
+  },
+  {
+   "aliases": [
+    "CVE-2026-114109"
+   ],
+   "details": "### Impact\n\nIn versions of uv prior to 0.11.15, when installing a distribution containing an entry point specification (under `console_scripts` or `gui_scripts`), uv would place the generated entry point according to the given name even if doing so resulted in a path outside of the environment's scripts directory.\n\nA malicious wheel could use this to place an executable outside of the intended environment, including in a directory already present on the user's `PATH`. This could shadow or overwrite an existing executable and potentially result in unexpected code execution under the wheel's control, even if the wheel's installation environment was not explicitly added to `PATH` by the user.\n\nIn order to exploit this vulnerability, the attacker must induce their target into installing a malicious wheel.\n\n### Patches\n\nuv 0.11.15 and newer address this vulnerability. Users are encouraged to upgrade to 0.11.15.\n\n### Workarounds\n\nThere is no workaround other than upgrading to uv 0.11.15.",
+   "id": "GHSA-4gg8-gxpx-9rph",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-05-29T19:26:33Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.15"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "uv is vulnerable to arbitrary file write through entry point names"
+  },
+  {
+   "aliases": [
+    "CVE-2025-54368",
+    "PYSEC-2026-2001"
+   ],
+   "details": "## Impact\n\nIn versions 0.8.5 and earlier of uv, remote ZIP archives were handled in a streamwise fashion, and file entries were not reconciled against the archive's central directory. This enabled two parser differentials against other Python package installers:\n\n1. An attacker could contrive a ZIP archive that would extract with legitimate contents on some package installers, and malicious contents on others due to multiple local file entries. The attacker could choose which installer to target.\n2. An attacker could contrive a \"stacked\" ZIP input with multiple internal ZIPs, which would be handled differently by different package installers. The attacker could choose which installer to target.\n\nIn both cases, the outcome is that an attacker can produce a ZIP with a consistent digest that expands differently with different installers.\n\nThe [ZIP standard](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) is ambiguous with respect to these behavior differentials. Consequently, these same differentials may be accepted ZIP parsers other than those used in uv. This advisory is for uv in particular, but all consumers of ZIP-based Python package distributions, e.g., pip, are po",
+   "id": "GHSA-8qf3-x8v5-2pj8",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-08-07T20:52:44Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.8.6"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "uv allows ZIP payload obfuscation through parsing differentials"
+  },
+  {
+   "aliases": [
+    "PYSEC-2026-4321"
+   ],
+   "details": "By default, uv verifies TLS connections against a vendored copy of the `webpki-root-certs` bundle. Versions before 0.13.4 include the `emSign ECC Root CA - G3` root. Eight eMudhra intermediate CA certificates that chain to that root have compromised private keys, and the CA has revoked them.\n\nAn attacker with one of the compromised keys can issue certificates that uv accepts for any hostname, and can be used to issue certificates to enable MITM attacks.\n\nuv 0.13.4 removes the root from its vendored bundle, following `webpki-root-certs` 1.0.10. Upgrade to 0.13.4 or later.",
+   "id": "GHSA-hq85-5cpj-mr62",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-20T19:37:52Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.13.4"
+     }
+    ]
+   ],
+   "severity": "CRITICAL",
+   "summary": "uv's bundled CA store trusts an emSign root whose intermediate CA keys are compromised"
+  },
+  {
+   "aliases": [
+    "CVE-2026-114110"
+   ],
+   "details": "## Impact\n\nWheel RECORD entries can contain relative paths that traverse outside of the wheel\u2019s installation prefix. In versions 0.11.5 and earlier of uv, these wheels were not rejected on installation and the RECORD was respected without validation on uninstall.\n\nuv uses the RECORD to determine files to remove on uninstall. Consequently, a malicious or malformed wheel could induce deletion of arbitrary files outside of the wheel\u2019s installation prefix on uninstall.\n\nuv does not use the RECORD file to determine wheel file paths. Invalid RECORD entries cannot be used to create or modify files in arbitrary locations.\n\nStandards-compliant Python packaging tooling does not produce RECORD files that exhibit this behavior; an attacker must manually manipulate the RECORD. A user must install *and* uninstall the malformed wheel to be affected. An attack must guess the depth of the installation prefix path in order to target system files.\n\nAbsolute paths in RECORD files are not allowed by the specification and, when present, uv always treats them as rooted in the wheel\u2019s installation prefix. Absolute paths cannot be used to delete arbitrary files.\n\nOnly files can be deleted, attempts to dele",
+   "id": "GHSA-pjjw-68hj-v9mw",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-04-10T19:39:15Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.6"
+     }
+    ]
+   ],
+   "severity": "LOW",
+   "summary": "uv vulnerable to arbitrary file deletion through RECORD entries"
+  },
+  {
+   "aliases": [
+    "CVE-2025-13327",
+    "GHSA-v653-r55g-hcmg",
+    "PYSEC-2026-2295"
+   ],
+   "details": "### Impact\n\nIn versions 0.9.5 and earlier of uv, ZIP archives were handled in a manner that enabled two parsing differentials against other components of the Python packaging ecosystem:\n\n1. Central directory entries in a ZIP archive can contain comment fields. However, uv would assume that these fields were not present, since they aren't widely used. Consequently, a ZIP archive could be constructed where uv would interpret the contents of a central directory comment field as ZIP control structures (such as a new central directory entry), rather than skipping over them.\n2. Both local file entries and central directory entries contain filename fields, which are used to place archive members on disk. These fields are arbitrary sequences of bytes, and may therefore be invalid or ambiguous. For example, they may contain ASCII null bytes, in which case different ZIP extractors behave differently: Python's `zipfile` module truncates the filename at the first null, while uv would skip (not extract) any archive members whose filenames contained nulls. Because of this difference, a ZIP archive could be constructed that would extract differently across different Python package installers.\n\nIn",
+   "id": "GHSA-pqhf-p39g-3x64",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-10-29T22:12:57Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.9.6"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "uv allows ZIP payload obfuscation through parsing differentials"
+  },
+  {
+   "aliases": [],
+   "details": "### Impact\n\nIn versions 0.9.4 and earlier of uv, tar archives containing PAX headers with file size overrides were not handled properly. As a result, an attacker could contrive a source distribution (as a tar archive) that would extract differently when installed via uv versus other Python package installers.\n\nThe underlying parsing differential here originates with astral-tokio-tar, which disclosed this vulnerability as CVE-2025-62518.\n\nIn practice, the impact of this vulnerability is **low**: only source distributions can be formatted as tar archives, and source distributions execute arbitrary code at build/installation time by definition. Consequently, a parser differential in tar extraction is strictly less powerful than the capabilities already exposed to an attacker who has the ability to control source distributions. \n\nHowever, this particular source of malleability in source distributions is unintentional and not operating by design, and therefore we consider it a vulnerability despite its overlap in capabilities with intended behavior.\n\n### Patches\n\nVersions 0.9.5 and newer of uv address the vulnerability above. Users should upgrade to 0.9.5 or newer.\n\n### Workarounds\n\nUse",
+   "id": "GHSA-w476-p2h3-79g9",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-10-21T18:53:27Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.9.5"
+     }
+    ]
+   ],
+   "severity": "LOW",
+   "summary": "uv has differential in tar extraction with PAX headers"
+  },
+  {
+   "aliases": [
+    "CVE-2025-54368",
+    "GHSA-8qf3-x8v5-2pj8"
+   ],
+   "details": "## Impact\n\nIn versions 0.8.5 and earlier of uv, remote ZIP archives were handled in a streamwise fashion, and file entries were not reconciled against the archive's central directory. This enabled two parser differentials against other Python package installers:\n\n1. An attacker could contrive a ZIP archive that would extract with legitimate contents on some package installers, and malicious contents on others due to multiple local file entries. The attacker could choose which installer to target.\n2. An attacker could contrive a \"stacked\" ZIP input with multiple internal ZIPs, which would be handled differently by different package installers. The attacker could choose which installer to target.\n\nIn both cases, the outcome is that an attacker can produce a ZIP with a consistent digest that expands differently with different installers.\n\nThe [ZIP standard](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) is ambiguous with respect to these behavior differentials. Consequently, these same differentials may be accepted ZIP parsers other than those used in uv. This advisory is for uv in particular, but all consumers of ZIP-based Python package distributions, e.g., pip, are po",
+   "id": "PYSEC-2026-2001",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:03:00.566998Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.8.6"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "uv allows ZIP payload obfuscation through parsing differentials"
+  },
+  {
+   "aliases": [
+    "CVE-2025-13327",
+    "GHSA-pqhf-p39g-3x64",
+    "GHSA-v653-r55g-hcmg"
+   ],
+   "details": "A flaw was found in uv. This vulnerability allows an attacker to execute malicious code during package resolution or installation via specially crafted ZIP (Zipped Information Package) archives that exploit parsing differentials, requiring user interaction to install an attacker-controlled package.",
+   "id": "PYSEC-2026-2295",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-02-27T08:17:04.043Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.9.6"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2026-104843",
+    "GHSA-2cv4-cqwr-gwf7"
+   ],
+   "details": "### Impact\n\nIn versions of uv from 0.12.7 to 0.12.18 on Windows, uv could be induced into writing a file outside of the installation prefix during wheel installation.\n\nA malicious wheel could use this to place an executable outside of the intended environment, including in a directory already present on the user's PATH. \n\nThis vulnerability only affects Windows hosts; no other platforms are affected.\n\n### Patches\n\nuv 0.12.18 and newer address this vulnerability. Users are encouraged to upgrade to 0.12.18.\n\n### Workarounds\n\nThere is no workaround other than upgrading to uv 0.12.18.",
+   "id": "PYSEC-2026-4305",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-15T10:22:45.276429Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0.12.7"
+     },
+     {
+      "fixed": "0.12.18"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "uv: Path traversal on Windows through wheel extraction"
+  },
+  {
+   "aliases": [
+    "GHSA-hq85-5cpj-mr62"
+   ],
+   "details": "By default, uv verifies TLS connections against a vendored copy of the `webpki-root-certs` bundle. Versions before 0.13.4 include the `emSign ECC Root CA - G3` root. Eight eMudhra intermediate CA certificates that chain to that root have compromised private keys, and the CA has revoked them.\n\nAn attacker with one of the compromised keys can issue certificates that uv accepts for any hostname, and can be used to issue certificates to enable MITM attacks.\n\nuv 0.13.4 removes the root from its vendored bundle, following `webpki-root-certs` 1.0.10. Upgrade to 0.13.4 or later.",
+   "id": "PYSEC-2026-4321",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-20T21:49:27.535265Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.13.4"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "uv's bundled CA store trusts an emSign root whose intermediate CA keys are compromised"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-cfp4-m43r-v9q4"
+ ],
+ "author": "prefect-renovate[bot]",
+ "base_ref": "main",
+ "head_ref": "renovate/python-dependencies",
+ "merge_commit": "2b95707e76d52051e8ad8bd280ad6c8f50e36b5a",
+ "merged": true,
+ "merged_at": "2026-11-17T01:10:03Z",
+ "number": 23701,
+ "title": "chore(deps): Update python dependencies",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23701"
+}

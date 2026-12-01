@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/soupsieve-2.9",
+ "merge_commit": "1270775f9dd94a4a2d892e924a1e882eb1895b00",
+ "merged": true,
+ "merged_at": "2026-09-18T16:49:39Z",
+ "number": 23147,
+ "title": "Bump soupsieve from 2.8.4 to 2.9",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23147"
+}

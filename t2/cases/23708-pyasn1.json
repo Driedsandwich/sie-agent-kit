@@ -1,0 +1,131 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-119196"
+   ],
+   "details": "## Summary\n\nIn pyasn1 through 0.6.4, decoding a constructed BIT STRING with many fragments repeatedly shifts and copies the entire value accumulated so far. For fixed-size fragments, CPU time grows quadratically with the encoded input size. An application that passes sufficiently large, attacker-controlled ASN.1 data to an affected decoder can suffer CPU exhaustion during `decode()`; no conversion or formatting of the decoded value is required.\n\nThe BER and CER decoders reach this path for constructed BIT STRING values, with or without an `asn1Spec`. The DER decoder rejects constructed BIT STR",
+   "fixed_by_this_change": true,
+   "id": "GHSA-2qm8-x737-gmw5",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.6.5"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "pyasn1 has quadratic CPU consumption in constructed BIT STRING decoding"
+  },
+  {
+   "aliases": [
+    "CVE-2026-119195"
+   ],
+   "details": "## Summary\n\nIn pyasn1 0.6.4 and earlier, decoding a constructed OCTET STRING or character string made of many fragments can spend disproportionate CPU time repeatedly copying the accumulated value. A separate indefinite-length `ANY` path has the same problem while collecting the encoded components. The work grows roughly quadratically with the number of fixed-size fragments, although the input and decoded value grow linearly. An application that lets an attacker supply such ASN.1 input to an affected decoder can suffer CPU exhaustion.\n\nThe affected string paths are available in BER and CER. Th",
+   "fixed_by_this_change": true,
+   "id": "GHSA-9m75-vc3g-4x39",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.6.5"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "pyasn1 has quadratic-time denial of service in constructed string and indefinite-length ANY decoding"
+  },
+  {
+   "aliases": [
+    "CVE-2026-119194"
+   ],
+   "details": "### Summary\n\nWhen an application decodes attacker-controlled BER, CER, or DER data without an ASN.1 schema, a container with many distinct long tag IDs can cause quadratic CPU use. Repeated inputs can exhaust CPU and reduce service availability.\n\n### Details\n\nConstructedPayloadDecoderBase._decodeComponentsSchemaless inserts every decoded component\u2019s TagSet into a growing set, although it only needs to distinguish one tag set from two or more. Attacker-chosen tag IDs can have colliding TagSet hashes, making each later insertion compare against an increasing number of earlier tags. This path is ",
+   "fixed_by_this_change": true,
+   "id": "GHSA-fm9c-5rcf-2q5p",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0.3.3"
+     },
+     {
+      "fixed": "0.6.5"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "pyasn1 has quadratic CPU use in schemaless BER/CER/DER container decoding"
+  },
+  {
+   "aliases": [
+    "CVE-2026-119197"
+   ],
+   "details": "## Summary\n\nIn pyasn1 0.6.4 and earlier, decoding a binary-encoded ASN.1 REAL with a large mantissa can consume CPU time quadratic in the mantissa length. The BER, CER, and DER decoders all use the affected `RealPayloadDecoder`. An application is exposed when it passes attacker-controlled ASN.1 containing a REAL value to one of these decoders, either without an `asn1Spec` or with a schema that includes REAL. The work occurs inside `decode()`; the application does not need to convert, print, or otherwise use the resulting REAL object.\n\nThis is distinct from [CVE-2026-59886](https://github.com/a",
+   "fixed_by_this_change": true,
+   "id": "GHSA-mm57-4v3p-rchx",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.6.5"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "pyasn1 has quadratic-complexity denial of service in binary REAL decoding"
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "pyasn1"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1940,
+  "symbol_files": []
+ },
+ "case_id": "prefect-23708-pyasn1",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "0.6.4",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "0.6.5",
+  "pinned_before": "0.6.4"
+ },
+ "package": "pyasn1",
+ "pr": {
+  "head_ref": "dependabot/uv/pyasn1-0.6.5",
+  "merge_commit": "d672b5e920650a8c75f4f868f17baea45ac5df45",
+  "merged_at": "2026-11-02T18:09:00Z",
+  "number": 23708,
+  "parent_commit": "55b3bb8c11d7a2bfa290ac24a1e5d27b7cddcb2a",
+  "title": "Bump pyasn1 from 0.6.4 to 0.6.5",
+  "url": "https://github.com/PrefectHQ/prefect/pull/23708"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "0.6.5"
+}

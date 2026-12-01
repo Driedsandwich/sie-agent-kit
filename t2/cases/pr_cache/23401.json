@@ -1,0 +1,15 @@
+{
+ "advisory_ids_in_body": [
+  "CVE-2026-107378",
+  "GHSA-c3jg-qh8m-j3h2"
+ ],
+ "author": "prefect-renovate[bot]",
+ "base_ref": "main",
+ "head_ref": "renovate/pypi-cairosvg-vulnerability",
+ "merge_commit": "e29ee8a50c54aa3b41c1566827f6223997e7153c",
+ "merged": true,
+ "merged_at": "2026-10-16T20:13:01Z",
+ "number": 23401,
+ "title": "chore(deps): Update dependency cairosvg to v2.9.1 [SECURITY]",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23401"
+}

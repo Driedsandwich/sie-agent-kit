@@ -1,0 +1,17 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-2qm8-x737-gmw5",
+  "GHSA-9m75-vc3g-4x39",
+  "GHSA-fm9c-5rcf-2q5p",
+  "GHSA-mm57-4v3p-rchx"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/pyasn1-0.6.5",
+ "merge_commit": "d672b5e920650a8c75f4f868f17baea45ac5df45",
+ "merged": true,
+ "merged_at": "2026-11-02T18:09:00Z",
+ "number": 23708,
+ "title": "Bump pyasn1 from 0.6.4 to 0.6.5",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23708"
+}

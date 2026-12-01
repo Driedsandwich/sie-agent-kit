@@ -1,0 +1,688 @@
+{
+ "package": "werkzeug",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2026-27199",
+    "PYSEC-2026-2320"
+   ],
+   "details": "Werkzeug's `safe_join` function allows Windows device names as filenames if when preceded by other path segments.\n\nThis was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact that `safe_join` accepts paths with multiple segments, such as `example/NUL`.\n\n`send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+   "id": "GHSA-29vq-49wr-vm6x",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-02-19T20:32:45Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.6"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": " Werkzeug safe_join() allows Windows special device names"
+  },
+  {
+   "aliases": [
+    "CVE-2024-34069",
+    "PYSEC-2026-2043"
+   ],
+   "details": "The debugger in affected versions of Werkzeug can allow an attacker to execute code on a developer's machine under some circumstances. This requires the attacker to get the developer to interact with a domain and subdomain they control, and enter the debugger PIN, but if they are successful it allows access to the debugger even if it is only running on localhost. This also requires the attacker to guess a URL in the developer's application that will trigger the debugger.",
+   "id": "GHSA-2g68-c3qc-8985",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-05-06T14:21:27Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.0.3"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Werkzeug debugger vulnerable to remote execution when interacting with attacker controlled domain"
+  },
+  {
+   "aliases": [
+    "CVE-2020-28724",
+    "PYSEC-2020-157"
+   ],
+   "details": "Open redirect vulnerability in werkzeug before 0.11.6 via a double slash in the URL.",
+   "id": "GHSA-3p3h-qghp-hvh2",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-04-20T16:30:26Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.6"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Open Redirect in werkzeug"
+  },
+  {
+   "aliases": [
+    "CVE-2026-21860",
+    "PYSEC-2026-2044"
+   ],
+   "details": "Werkzeug's `safe_join` function allows path segments with Windows device names that have file extensions or trailing spaces. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. Windows still accepts them with any file extension, such as `CON.txt`, or trailing spaces such as `CON `.\n\nThis was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the fix failed to account for compound extensions such as `CON.txt.html` or trailing spaces. It also missed some additional special names.\n\n`send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+   "id": "GHSA-87hc-h4r5-73f7",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-01-08T19:51:21Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.5"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": " Werkzeug safe_join() allows Windows special device names with compound extensions"
+  },
+  {
+   "aliases": [
+    "CVE-2024-49766",
+    "PYSEC-2026-2045"
+   ],
+   "details": "On Python < 3.11 on Windows, `os.path.isabs()` does not catch UNC paths like `//server/share`. Werkzeug's `safe_join()` relies on this check, and so can produce a path that is not safe, potentially allowing unintended access to data. Applications using Python >= 3.11, or not using Windows, are not vulnerable.",
+   "id": "GHSA-f9vj-2wh5-fj8j",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-10-25T19:43:41Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.0.6"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Werkzeug safe_join not safe on Windows"
+  },
+  {
+   "aliases": [
+    "CVE-2026-102598",
+    "PYSEC-2026-4312"
+   ],
+   "details": "Werkzeug's `safe_join` function allows Windows device names as filenames when they have an empty ADS marker on NTFS.\n\nThis was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact Windows allows special device names with an empty ADS marker, such as `NUL:`.\n\n`send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows and NTFS, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+   "id": "GHSA-g6x2-hccm-hh4m",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-05T23:48:39Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.9"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Werkzeug safe_join() allows Windows special device names"
+  },
+  {
+   "aliases": [
+    "CVE-2019-14806",
+    "PYSEC-2019-140"
+   ],
+   "details": "Pallets Werkzeug before 0.15.3, when used with Docker, has insufficient debugger PIN randomness because Docker containers share the same machine id.",
+   "id": "GHSA-gq9m-qvpx-68hc",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2019-08-21T16:15:24Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.15.3"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Pallets Werkzeug Insufficient Entropy"
+  },
+  {
+   "aliases": [
+    "CVE-2016-10516",
+    "PYSEC-2017-43"
+   ],
+   "details": "Cross-site scripting (XSS) vulnerability in the render_full function in debug/tbtools.py in the debugger in Pallets Werkzeug before 0.11.11 (as used in Pallets Flask and other products) allows remote attackers to inject arbitrary web script or HTML via a field that contains an exception message.",
+   "id": "GHSA-h2fp-xgx6-xh6f",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-14T03:46:35Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.11"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Pallets Werkzeug cross-site scripting vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2025-66221",
+    "PYSEC-2026-2046"
+   ],
+   "details": "Werkzeug's `safe_join` function allows path segments with Windows device names. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+   "id": "GHSA-hgf8-39gv-g3f2",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-12-02T00:27:38Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.4"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Werkzeug safe_join() allows Windows special device names"
+  },
+  {
+   "aliases": [
+    "CVE-2023-46136",
+    "PYSEC-2023-221"
+   ],
+   "details": "Werkzeug multipart data parser needs to find a boundary that may be between consecutive chunks. That's why parsing is based on looking for newline characters. Unfortunately, code looking for partial boundary in the buffer is written inefficiently, so if we upload a file that starts with CR or LF and then is followed by megabytes of data without these characters: all of these bytes are appended chunk by chunk into internal bytearray and lookup for boundary is performed on growing buffer.\n\nThis allows an attacker to cause a denial of service by sending crafted multipart data to an endpoint that will parse it. The amount of CPU time required can block worker processes from handling legitimate requests. The amount of RAM required can trigger an out of memory kill of the process. If many concurrent requests are sent continuously, this can exhaust or kill all available workers.",
+   "id": "GHSA-hrfv-mqp8-q5rw",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-10-25T14:22:59Z",
+   "ranges": [
+    [
+     {
+      "introduced": "3.0.0"
+     },
+     {
+      "fixed": "3.0.1"
+     }
+    ],
+    [
+     {
+      "introduced": "2.0.0rc1"
+     },
+     {
+      "fixed": "2.3.8"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Werkzeug DoS: High resource usage when parsing multipart/form-data containing a large part with CR/LF character at the beginning"
+  },
+  {
+   "aliases": [
+    "CVE-2019-14322",
+    "PYSEC-2026-1065"
+   ],
+   "details": "In Pallets Werkzeug before 0.15.5, SharedDataMiddleware mishandles drive names (such as C:) in Windows pathnames.",
+   "id": "GHSA-j544-7q9p-6xp8",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-24T16:51:33Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.15.5"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Pallets Werkzeug vulnerable to Path Traversal"
+  },
+  {
+   "aliases": [
+    "CVE-2023-23934",
+    "PYSEC-2023-57"
+   ],
+   "details": "Browsers may allow \"nameless\" cookies that look like `=value` instead of `key=value`. A vulnerable browser may allow a compromised application on an adjacent subdomain to exploit this to set a cookie like `=__Host-test=bad` for another subdomain.\n\nWerkzeug <= 2.2.2 will parse the cookie `=__Host-test=bad` as `__Host-test=bad`. If a Werkzeug application is running next to a vulnerable or malicious subdomain which sets such a cookie using a vulnerable browser, the Werkzeug application will see the bad cookie value but the valid cookie key.",
+   "id": "GHSA-px8h-6qxv-m22q",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-02-15T15:37:03Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.2.3"
+     }
+    ]
+   ],
+   "severity": "LOW",
+   "summary": "Incorrect parsing of nameless cookies leads to __Host- cookies bypass"
+  },
+  {
+   "aliases": [
+    "CVE-2024-49767",
+    "PYSEC-2026-1860",
+    "PYSEC-2026-3417"
+   ],
+   "details": "Applications using Werkzeug to parse `multipart/form-data` requests are vulnerable to resource exhaustion. A specially crafted form body can bypass the `Request.max_form_memory_size` setting.\n\n\nThe `Request.max_content_length` setting, as well as resource limits provided by deployment software and platforms, are also available to limit the resources used during a request. This vulnerability does not affect those settings. All three types of limits should be considered and set appropriately when deploying an application.",
+   "id": "GHSA-q34m-jh98-gwm2",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-10-25T19:44:43Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.0.0rc1"
+     },
+     {
+      "fixed": "3.0.6"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Werkzeug possible resource exhaustion when parsing file data in forms"
+  },
+  {
+   "aliases": [
+    "CVE-2023-25577",
+    "PYSEC-2023-58"
+   ],
+   "details": "Werkzeug's multipart form data parser will parse an unlimited number of parts, including file parts. Parts can be a small amount of bytes, but each requires CPU time to parse and may use more memory as Python data. If a request can be made to an endpoint that accesses `request.data`, `request.form`, `request.files`, or `request.get_data(parse_form_data=False)`, it can cause unexpectedly high resource usage.\n\nThis allows an attacker to cause a denial of service by sending crafted multipart data to an endpoint that will parse it. The amount of CPU time required can block worker processes from handling legitimate requests. The amount of RAM required can trigger an out of memory kill of the process. Unlimited file parts can use up memory and file handles. If many concurrent requests are sent continuously, this can exhaust or kill all available workers.",
+   "id": "GHSA-xg9f-g7g7-2323",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-02-15T15:36:26Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.2.3"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "High resource usage when parsing multipart form data with many fields"
+  },
+  {
+   "aliases": [
+    "CVE-2016-10516",
+    "GHSA-h2fp-xgx6-xh6f"
+   ],
+   "details": "Cross-site scripting (XSS) vulnerability in the render_full function in debug/tbtools.py in the debugger in Pallets Werkzeug before 0.11.11 (as used in Pallets Flask and other products) allows remote attackers to inject arbitrary web script or HTML via a field that contains an exception message.",
+   "id": "PYSEC-2017-43",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2017-10-23T16:29:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.11"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2019-14806",
+    "GHSA-gq9m-qvpx-68hc"
+   ],
+   "details": "Pallets Werkzeug before 0.15.3, when used with Docker, has insufficient debugger PIN randomness because Docker containers share the same machine id.",
+   "id": "PYSEC-2019-140",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2019-08-09T15:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.15.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2020-28724",
+    "GHSA-3p3h-qghp-hvh2"
+   ],
+   "details": "Open redirect vulnerability in werkzeug before 0.11.6 via a double slash in the URL.",
+   "id": "PYSEC-2020-157",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2020-11-18T15:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.11.6"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2022-29361"
+   ],
+   "details": "** DISPUTED ** Improper parsing of HTTP requests in Pallets Werkzeug v2.1.0 and below allows attackers to perform HTTP Request Smuggling using a crafted HTTP request with multiple requests included inside the body. NOTE: the vendor's position is that this behavior can only occur in unsupported configurations involving development mode and an HTTP server from outside the Werkzeug project.",
+   "id": "PYSEC-2022-203",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-25T01:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.1.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2023-46136",
+    "GHSA-hrfv-mqp8-q5rw"
+   ],
+   "details": "Werkzeug is a comprehensive WSGI web application library. If an upload of a file that starts with CR or LF and then is followed by megabytes of data without these characters: all of these bytes are appended chunk by chunk into internal bytearray and lookup for boundary is performed on growing buffer. This allows an attacker to cause a denial of service by sending crafted multipart data to an endpoint that will parse it. The amount of CPU time required can block worker processes from handling legitimate requests. This vulnerability has been patched in version 3.0.1.",
+   "id": "PYSEC-2023-221",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-10-25T18:17:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.3.8"
+     },
+     {
+      "introduced": "3.0.0"
+     },
+     {
+      "fixed": "3.0.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2023-23934",
+    "GHSA-px8h-6qxv-m22q"
+   ],
+   "details": "Werkzeug is a comprehensive WSGI web application library. Browsers may allow \"nameless\" cookies that look like `=value` instead of `key=value`. A vulnerable browser may allow a compromised application on an adjacent subdomain to exploit this to set a cookie like `=__Host-test=bad` for another subdomain. Werkzeug prior to 2.2.3 will parse the cookie `=__Host-test=bad` as __Host-test=bad`. If a Werkzeug application is running next to a vulnerable or malicious subdomain which sets such a cookie using a vulnerable browser, the Werkzeug application will see the bad cookie value but the valid cookie key. The issue is fixed in Werkzeug 2.2.3.",
+   "id": "PYSEC-2023-57",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-02-14T20:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.2.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2023-25577",
+    "GHSA-xg9f-g7g7-2323"
+   ],
+   "details": "Werkzeug is a comprehensive WSGI web application library. Prior to version 2.2.3, Werkzeug's multipart form data parser will parse an unlimited number of parts, including file parts. Parts can be a small amount of bytes, but each requires CPU time to parse and may use more memory as Python data. If a request can be made to an endpoint that accesses `request.data`, `request.form`, `request.files`, or `request.get_data(parse_form_data=False)`, it can cause unexpectedly high resource usage. This allows an attacker to cause a denial of service by sending crafted multipart data to an endpoint that will parse it. The amount of CPU time required can block worker processes from handling legitimate requests. The amount of RAM required can trigger an out of memory kill of the process. Unlimited file parts can use up memory and file handles. If many concurrent requests are sent continuously, this can exhaust or kill all available workers. Version 2.2.3 contains a patch for this issue.",
+   "id": "PYSEC-2023-58",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-02-14T20:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.2.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2019-14322",
+    "GHSA-j544-7q9p-6xp8"
+   ],
+   "details": "In Pallets Werkzeug before 0.15.5, SharedDataMiddleware mishandles drive names (such as C:) in Windows pathnames.",
+   "id": "PYSEC-2026-1065",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-06T08:03:28.302032Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "0.15.5"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Pallets Werkzeug vulnerable to Path Traversal"
+  },
+  {
+   "aliases": [
+    "CVE-2024-34069",
+    "GHSA-2g68-c3qc-8985"
+   ],
+   "details": "The debugger in affected versions of Werkzeug can allow an attacker to execute code on a developer's machine under some circumstances. This requires the attacker to get the developer to interact with a domain and subdomain they control, and enter the debugger PIN, but if they are successful it allows access to the debugger even if it is only running on localhost. This also requires the attacker to guess a URL in the developer's application that will trigger the debugger.",
+   "id": "PYSEC-2026-2043",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T11:45:41.944642Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.0.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Werkzeug debugger vulnerable to remote execution when interacting with attacker controlled domain"
+  },
+  {
+   "aliases": [
+    "CVE-2026-21860",
+    "GHSA-87hc-h4r5-73f7"
+   ],
+   "details": "Werkzeug's `safe_join` function allows path segments with Windows device names that have file extensions or trailing spaces. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. Windows still accepts them with any file extension, such as `CON.txt`, or trailing spaces such as `CON `.\n\nThis was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the fix failed to account for compound extensions such as `CON.txt.html` or trailing spaces. It also missed some additional special names.\n\n`send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+   "id": "PYSEC-2026-2044",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:03:17.057343Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.5"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": " Werkzeug safe_join() allows Windows special device names with compound extensions"
+  },
+  {
+   "aliases": [
+    "CVE-2024-49766",
+    "GHSA-f9vj-2wh5-fj8j"
+   ],
+   "details": "On Python < 3.11 on Windows, `os.path.isabs()` does not catch UNC paths like `//server/share`. Werkzeug's `safe_join()` relies on this check, and so can produce a path that is not safe, potentially allowing unintended access to data. Applications using Python >= 3.11, or not using Windows, are not vulnerable.",
+   "id": "PYSEC-2026-2045",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T14:34:43.390514Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.0.6"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Werkzeug safe_join not safe on Windows"
+  },
+  {
+   "aliases": [
+    "CVE-2025-66221",
+    "GHSA-hgf8-39gv-g3f2"
+   ],
+   "details": "Werkzeug's `safe_join` function allows path segments with Windows device names. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+   "id": "PYSEC-2026-2046",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:03:11.673679Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.4"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Werkzeug safe_join() allows Windows special device names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-27199",
+    "GHSA-29vq-49wr-vm6x"
+   ],
+   "details": "Werkzeug is a comprehensive WSGI web application library. Versions 3.1.5 and below, the safe_join function allows Windows device names as filenames if preceded by other path segments. This was previously reported as GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact that safe_join accepts paths with multiple segments, such as example/NUL. The function send_from_directory uses safe_join to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely. This issue has been fixed in version 3.1.6.",
+   "id": "PYSEC-2026-2320",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-02-21T06:17:00.710Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.6"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2024-49767",
+    "GHSA-q34m-jh98-gwm2",
+    "PYSEC-2026-1860"
+   ],
+   "details": "Applications using Werkzeug to parse `multipart/form-data` requests are vulnerable to resource exhaustion. A specially crafted form body can bypass the `Request.max_form_memory_size` setting.\n\n\nThe `Request.max_content_length` setting, as well as resource limits provided by deployment software and platforms, are also available to limit the resources used during a request. This vulnerability does not affect those settings. All three types of limits should be considered and set appropriately when deploying an application.",
+   "id": "PYSEC-2026-3417",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-13T14:36:32.817473Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.0.0rc1"
+     },
+     {
+      "fixed": "3.0.6"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Werkzeug possible resource exhaustion when parsing file data in forms"
+  },
+  {
+   "aliases": [
+    "CVE-2026-102598",
+    "GHSA-g6x2-hccm-hh4m"
+   ],
+   "details": "Werkzeug's `safe_join` function allows Windows device names as filenames when they have an empty ADS marker on NTFS.\n\nThis was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact Windows allows special device names with an empty ADS marker, such as `NUL:`.\n\n`send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows and NTFS, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+   "id": "PYSEC-2026-4312",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-15T10:22:46.332690Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.9"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Werkzeug safe_join() allows Windows special device names"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "advisory_ids_in_body": [
+  "CVE-2026-126190",
+  "CVE-2026-126191",
+  "CVE-2026-126192",
+  "CVE-2026-126193",
+  "GHSA-4j63-6c4x-wfg4",
+  "GHSA-6655-6qjp-jx7x",
+  "GHSA-7g44-g9rc-x53w",
+  "GHSA-mmhr-3c5m-f64f"
+ ],
+ "author": "prefect-renovate[bot]",
+ "base_ref": "main",
+ "head_ref": "renovate/pypi-soupsieve-vulnerability",
+ "merge_commit": "543767a6e08de426012b6497f54261bddc0afb53",
+ "merged": true,
+ "merged_at": "2026-11-17T00:53:38Z",
+ "number": 23932,
+ "title": "chore(deps): Update dependency soupsieve to v4 [SECURITY]",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23932"
+}

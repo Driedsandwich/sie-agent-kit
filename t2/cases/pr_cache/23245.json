@@ -1,0 +1,16 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-8988-9cw3-xx77",
+  "GHSA-gh4c-6fx4-qh6g",
+  "GHSA-vxq7-64xx-v4gw"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/urllib3-2.8.0",
+ "merge_commit": "e8c80b22d352f7cf9e6d99a95ad49365ec7ae1d0",
+ "merged": true,
+ "merged_at": "2026-09-30T19:01:08Z",
+ "number": 23245,
+ "title": "Bump urllib3 from 2.7.0 to 2.8.0",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23245"
+}

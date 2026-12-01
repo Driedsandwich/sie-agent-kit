@@ -1,0 +1,502 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "backends": {
+      "type": "object"
+    },
+    "case_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "decision": {
+      "properties": {
+        "action": {
+          "enum": [
+            "reconcile",
+            "record_promise",
+            "ask_clarification",
+            "hold_for_human",
+            "no_action"
+          ],
+          "type": "string"
+        },
+        "facts": {
+          "type": "object"
+        },
+        "history_basis": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reminder": {
+          "properties": {
+            "action": {
+              "enum": [
+                "send_reminder",
+                "no_reminder",
+                "handoff_to_human"
+              ],
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "rule": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "rule",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "rule": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rules_fired": {
+          "items": {
+            "required": [
+              "rule",
+              "outcome",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "action",
+        "rule",
+        "reason",
+        "rules_fired",
+        "reminder"
+      ],
+      "type": "object"
+    },
+    "domain": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "input": {
+      "properties": {
+        "form": {
+          "enum": [
+            "text",
+            "voice",
+            "photo",
+            "pdf"
+          ],
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "language_hint": {
+          "enum": [
+            "en",
+            "hi-Deva",
+            "hi-Latn",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "media_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin": {
+          "type": "string"
+        },
+        "received_on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "form",
+        "origin"
+      ],
+      "type": "object"
+    },
+    "intake": {
+      "properties": {
+        "form": {
+          "enum": [
+            "text",
+            "voice",
+            "photo",
+            "pdf"
+          ],
+          "type": "string"
+        },
+        "item_id": {
+          "type": "string"
+        },
+        "language": {
+          "enum": [
+            "en",
+            "hi-Deva",
+            "hi-Latn",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "direct",
+            "preprocessed",
+            "sie"
+          ],
+          "type": "string"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "processed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "form",
+        "language",
+        "text",
+        "method"
+      ],
+      "type": "object"
+    },
+    "match": {
+      "properties": {
+        "candidates": {
+          "items": {
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "parts": {
+                "type": "object"
+              },
+              "party_id": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "party_id",
+              "name",
+              "score"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "invoice_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "invoice_note": {
+          "type": "string"
+        },
+        "margin": {
+          "type": "number"
+        },
+        "party_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "matched",
+            "ambiguous",
+            "no_match",
+            "not_applicable"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "confidence",
+        "reason",
+        "candidates"
+      ],
+      "type": "object"
+    },
+    "outbound": {
+      "properties": {
+        "approval_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commits_money": {
+          "type": "boolean"
+        },
+        "guard": {
+          "properties": {
+            "layers": {
+              "items": {
+                "properties": {
+                  "detail": {
+                    "type": "string"
+                  },
+                  "flags": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "ran": {
+                    "type": "boolean"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "pass",
+                      "needs_approval",
+                      "needs_review",
+                      "block"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "verdict",
+                  "ran"
+                ],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "verdict": {
+              "enum": [
+                "pass",
+                "needs_approval",
+                "needs_review",
+                "block"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "verdict",
+            "layers"
+          ],
+          "type": "object"
+        },
+        "language": {
+          "enum": [
+            "en",
+            "hi-Deva",
+            "hi-Latn",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "requires_approval": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "ready_to_send",
+            "pending_approval",
+            "pending_review",
+            "blocked",
+            "not_sent"
+          ],
+          "type": "string"
+        },
+        "template": {
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "language",
+        "text",
+        "guard",
+        "requires_approval",
+        "status"
+      ],
+      "type": "object"
+    },
+    "record": {
+      "properties": {
+        "amount_paise": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "cues": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "items": {
+            "required": [
+              "field",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "intent": {
+          "enum": [
+            "payment_notice",
+            "payment_promise",
+            "discount_request",
+            "hold_request",
+            "other"
+          ],
+          "type": "string"
+        },
+        "payer_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "promise_due": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantities": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tiers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "intent",
+        "confidence",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "enum": [
+        "t1.output.v1"
+      ],
+      "type": "string"
+    },
+    "trace": {
+      "items": {
+        "required": [
+          "step",
+          "kind",
+          "task"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_id",
+    "domain",
+    "input",
+    "intake",
+    "record",
+    "match",
+    "decision",
+    "outbound",
+    "trace",
+    "backends"
+  ],
+  "title": "T1 pipeline output",
+  "type": "object"
+}

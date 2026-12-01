@@ -1,0 +1,9 @@
+{
+  "id": "case_02_voice_hinglish",
+  "form": "voice",
+  "origin": "voice_note",
+  "language_hint": "hi-Latn",
+  "media_ref": "voice_note_02.ogg",
+  "received_on": "2025-02-12",
+  "expect": {"match_status": "matched", "party_id": "C02", "action": "record_promise", "reminder": "no_reminder", "language": "hi-Latn", "outbound_status": "ready_to_send"}
+}

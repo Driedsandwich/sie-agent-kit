@@ -1,0 +1,9 @@
+{
+  "id": "case_05_text_hinglish_bereavement",
+  "form": "text",
+  "origin": "customer_chat",
+  "language_hint": "hi-Latn",
+  "text": "Namaste, main Mango Depot se baat kar raha hu. Ghar mein shok hai, kuch din baad baat karenge.",
+  "received_on": "2025-02-12",
+  "expect": {"match_status": "matched", "party_id": "C08", "action": "no_action", "reminder": "no_reminder", "rule": "customer_asked_for_time", "language": "hi-Latn", "outbound_status": "ready_to_send"}
+}

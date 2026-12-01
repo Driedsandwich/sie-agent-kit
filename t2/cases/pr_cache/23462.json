@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/aiohttp-3.14.4",
+ "merge_commit": "434e0e2e9058e4f84cfcf5c170f2ad8a12df4bd2",
+ "merged": true,
+ "merged_at": "2026-10-19T21:11:26Z",
+ "number": 23462,
+ "title": "Bump aiohttp from 3.14.3 to 3.14.4",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23462"
+}

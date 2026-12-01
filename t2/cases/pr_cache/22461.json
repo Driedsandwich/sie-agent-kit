@@ -1,0 +1,14 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-h35f-9h28-mq5c"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/uv-dependencies-97b15e82a5",
+ "merge_commit": "6dd235a3fc571d4f5f00ca9aee48b0f2bf749d23",
+ "merged": true,
+ "merged_at": "2026-07-09T13:58:09Z",
+ "number": 22461,
+ "title": "chore(deps): bump the uv-dependencies group with 8 updates",
+ "url": "https://github.com/PrefectHQ/prefect/pull/22461"
+}

@@ -1,0 +1,374 @@
+{
+ "package": "numpy",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2014-1859",
+    "PYSEC-2018-34"
+   ],
+   "details": "(1) core/tests/test_memmap.py, (2) core/tests/test_multiarray.py, (3) f2py/f2py2e.py, and (4) lib/tests/test_io.py in NumPy before 1.8.1 allow local users to write to arbitrary files via a symlink attack on a temporary file.",
+   "id": "GHSA-2fc2-6r4j-p65h",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-14T01:08:34Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.8.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Numpy arbitrary file write via symlink attack"
+  },
+  {
+   "aliases": [
+    "CVE-2021-41495",
+    "PYSEC-2021-856"
+   ],
+   "details": "Null Pointer Dereference vulnerability exists in numpy.sort in NumPy &lt and 1.19 in the PyArray_DescrNew function due to missing return-value validation, which allows attackers to conduct DoS attacks by repetitively creating sort arrays.",
+   "id": "GHSA-5545-2q6w-2gh6",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-02-08T00:00:56Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.19"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "NumPy NULL Pointer Dereference"
+  },
+  {
+   "aliases": [
+    "CVE-2021-33430",
+    "PYSEC-2021-854"
+   ],
+   "details": "A Buffer Overflow vulnerability exists in NumPy 1.9.x in the PyArray_NewFromDescr_int function of ctors.c when specifying arrays of large dimensions (over 32) from Python code, which could let a malicious user cause a Denial of Service.\n\nNOTE: The vendor does not agree this is a vulnerability; In (very limited) circumstances a user may be able provoke the buffer overflow, the user is most likely already privileged to at least provoke denial of service by exhausting memory. Triggering this further requires the use of uncommon API (complicated structured dtypes), which is very unlikely to be available to an unprivileged user.",
+   "id": "GHSA-6p56-wp2h-9hxr",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-01-07T00:09:39Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.9.0"
+     },
+     {
+      "fixed": "1.21"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "NumPy Buffer Overflow (Disputed)"
+  },
+  {
+   "aliases": [
+    "CVE-2019-6446",
+    "PYSEC-2019-108"
+   ],
+   "details": "** DISPUTED **  An issue was discovered in NumPy 1.16.2 and earlier. It uses the pickle Python module unsafely, which allows remote attackers to execute arbitrary code via a crafted serialized object, as demonstrated by a numpy.load call. NOTE: third parties dispute this issue because it is  a behavior that might have legitimate applications in (for example) loading serialized Python object arrays from trusted and authenticated sources.",
+   "id": "GHSA-9fq2-x9r6-wfmf",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-24T22:00:57Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.16.3"
+     }
+    ]
+   ],
+   "severity": "CRITICAL",
+   "summary": "Numpy Deserialization of Untrusted Data"
+  },
+  {
+   "aliases": [
+    "CVE-2014-1858",
+    "PYSEC-2018-33"
+   ],
+   "details": "__init__.py in f2py in NumPy before 1.8.1 allows local users to write to arbitrary files via a symlink attack on a temporary file.",
+   "id": "GHSA-cw6w-4rcx-xphc",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-14T03:48:04Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.8.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Arbitrary file write in NumPy"
+  },
+  {
+   "aliases": [
+    "CVE-2021-41496",
+    "PYSEC-2021-857"
+   ],
+   "details": "Buffer overflow in the array_from_pyobj function of fortranobject.c in NumPy < 1.19, which allows attackers to conduct a Denial of Service attacks by carefully constructing an array with negative values.",
+   "id": "GHSA-f7c7-j99h-c22f",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-02-08T00:00:56Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.19"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Buffer Copy without Checking Size of Input in NumPy"
+  },
+  {
+   "aliases": [
+    "CVE-2021-34141",
+    "PYSEC-2021-855"
+   ],
+   "details": "Incomplete string comparison in the numpy.core component in NumPy1.9.x, which allows attackers to fail the APIs via constructing specific string objects.",
+   "id": "GHSA-fpfv-jqm9-f5jm",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-12-18T00:00:41Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.22"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Incorrect Comparison in NumPy"
+  },
+  {
+   "aliases": [
+    "CVE-2017-12852",
+    "PYSEC-2017-1"
+   ],
+   "details": "The numpy.pad function in Numpy 1.13.1 and older versions is missing input validation. An empty list or ndarray will stick into an infinite loop, which can allow attackers to cause a DoS attack.",
+   "id": "GHSA-frgw-fgh6-9g52",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-13T01:42:46Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.13.3"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Numpy missing input validation"
+  },
+  {
+   "aliases": [
+    "CVE-2017-12852",
+    "GHSA-frgw-fgh6-9g52"
+   ],
+   "details": "The numpy.pad function in Numpy 1.13.1 and older versions is missing input validation. An empty list or ndarray will stick into an infinite loop, which can allow attackers to cause a DoS attack.",
+   "id": "PYSEC-2017-1",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2017-08-15T16:29:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.13.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2014-1858",
+    "GHSA-cw6w-4rcx-xphc"
+   ],
+   "details": "__init__.py in f2py in NumPy before 1.8.1 allows local users to write to arbitrary files via a symlink attack on a temporary file.",
+   "id": "PYSEC-2018-33",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2018-01-08T19:29:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.8.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2014-1859",
+    "GHSA-2fc2-6r4j-p65h"
+   ],
+   "details": "(1) core/tests/test_memmap.py, (2) core/tests/test_multiarray.py, (3) f2py/f2py2e.py, and (4) lib/tests/test_io.py in NumPy before 1.8.1 allow local users to write to arbitrary files via a symlink attack on a temporary file.",
+   "id": "PYSEC-2018-34",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2018-01-08T19:29:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.8.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2019-6446",
+    "GHSA-9fq2-x9r6-wfmf"
+   ],
+   "details": "** DISPUTED **   An issue was discovered in NumPy 1.16.0 and earlier. It uses the pickle Python module unsafely, which allows remote attackers to execute arbitrary code via a crafted serialized object, as demonstrated by a numpy.load call. NOTE: third parties dispute this issue because it is  a behavior that might have legitimate applications in (for example)  loading serialized Python object arrays from trusted and authenticated  sources.",
+   "id": "PYSEC-2019-108",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2019-01-16T05:29:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.16.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2021-33430",
+    "GHSA-6p56-wp2h-9hxr"
+   ],
+   "details": "A Buffer Overflow vulnerability exists in NumPy 1.9.x in the PyArray_NewFromDescr_int function of ctors.c when specifying arrays of large dimensions (over 32) from Python code, which could let a malicious user cause a Denial of Service.",
+   "id": "PYSEC-2021-854",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-12-17T19:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.9.0"
+     },
+     {
+      "fixed": "1.10.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2021-34141",
+    "GHSA-fpfv-jqm9-f5jm"
+   ],
+   "details": "Incomplete string comparison in the numpy.core component in NumPy1.9.x, which allows attackers to fail the APIs via constructing specific string objects.",
+   "id": "PYSEC-2021-855",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-12-17T19:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.9.0"
+     },
+     {
+      "fixed": "1.10.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2021-41495",
+    "GHSA-5545-2q6w-2gh6"
+   ],
+   "details": "Null Pointer Dereference vulnerability exists in numpy.sort in NumPy &lt and 1.19 in the PyArray_DescrNew function due to missing return-value validation, which allows attackers to conduct DoS attacks by repetitively creating sort arrays.",
+   "id": "PYSEC-2021-856",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-12-17T20:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.19.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2021-41496",
+    "GHSA-f7c7-j99h-c22f"
+   ],
+   "details": "Buffer overflow in the array_from_pyobj function of fortranobject.c in NumPy < 1.19, which allows attackers to conduct a Denial of Service attacks by carefully constructing an array with negative values.",
+   "id": "PYSEC-2021-857",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-12-17T20:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.19.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  }
+ ]
+}

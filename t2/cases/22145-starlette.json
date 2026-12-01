@@ -1,0 +1,157 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-48710",
+    "PYSEC-2026-161",
+    "X41-2026-002"
+   ],
+   "details": "### Summary\nIn affected versions, the HTTP `Host` request header was not validated before being used to reconstruct `request.url`. Because the routing algorithm relies on the raw HTTP path while `request.url` is rebuilt from the `Host` header, a malformed header could make `request.url.path` differ from the path that was actually requested. Middleware and endpoints that apply security restrictions based on `request.url` (rather than the raw `scope` path) could therefore be bypassed.\n\n### Details\nWhen a client requests `http://example.com/foo`, it sends:\n\n```http\nGET /foo HTTP/1.1\nHost: example",
+   "fixed_by_this_change": true,
+   "id": "GHSA-86qp-5c8j-p5mr",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.0.1"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Starlette has missing Host header validation that poisons request.url.path, bypassing path-based security checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-48710",
+    "GHSA-86qp-5c8j-p5mr",
+    "X41-2026-002"
+   ],
+   "details": "Starlette reconstructs the requested URL based on the HTTP Host request header and requested path, but does not perform any validation of the Host header value. This allows attackers to inject paths into the host part, prepending the actual path. However, routing in Starlette is based on the actual request path. This inconsistent interpretation of HTTP requests may lead to issues such as authentication bypass when the authentication depends on the reconstructed URL\u2019s path.",
+   "fixed_by_this_change": true,
+   "id": "PYSEC-2026-161",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.0.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "BadHost: Missing Host header validation poisons request.url.path, bypassing path-based security checks"
+  }
+ ],
+ "answer": {
+  "import_files": [
+   "src/prefect/_internal/compatibility/starlette.py",
+   "src/prefect/cli/flow_run.py",
+   "src/prefect/client/cloud.py",
+   "src/prefect/client/orchestration/__init__.py",
+   "src/prefect/client/subscriptions.py",
+   "src/prefect/concurrency/services.py",
+   "src/prefect/concurrency/v1/services.py",
+   "src/prefect/server/api/clients.py",
+   "src/prefect/server/api/csrf_token.py",
+   "src/prefect/server/api/dependencies.py",
+   "src/prefect/server/api/events.py",
+   "src/prefect/server/api/logs.py",
+   "src/prefect/server/api/middleware.py",
+   "src/prefect/server/api/server.py",
+   "src/prefect/server/api/task_runs.py",
+   "src/prefect/server/utilities/server.py",
+   "src/prefect/server/utilities/subscriptions.py",
+   "src/prefect/server/utilities/worker_channel.py",
+   "src/prefect/testing/fixtures.py",
+   "tests/cli/cloud/test_asset.py",
+   "tests/cli/cloud/test_cloud.py",
+   "tests/cli/cloud/test_webhook.py",
+   "tests/concurrency/test_concurrency_asyncio.py",
+   "tests/concurrency/test_concurrency_sync.py",
+   "tests/concurrency/v1/test_concurrency_asyncio.py",
+   "tests/concurrency/v1/test_concurrency_sync.py",
+   "tests/events/server/gateway/test_gateway_in.py",
+   "tests/events/server/gateway/test_gateway_out.py",
+   "tests/logging/test_logs_subscriber.py",
+   "tests/runner/test_runner.py",
+   "tests/server/api/test_admin.py",
+   "tests/server/api/test_logs_websocket.py",
+   "tests/server/api/test_root.py",
+   "tests/server/api/test_saved_searches.py",
+   "tests/server/orchestration/api/test_artifacts.py",
+   "tests/server/orchestration/api/test_block_capabilites.py",
+   "tests/server/orchestration/api/test_block_schemas.py",
+   "tests/server/orchestration/api/test_bulk_operations.py",
+   "tests/server/orchestration/api/test_concurrency_limits.py",
+   "tests/server/orchestration/api/test_deployments.py",
+   "tests/server/orchestration/api/test_flow_run_states.py",
+   "tests/server/orchestration/api/test_flows.py",
+   "tests/server/orchestration/api/test_task_run_states.py",
+   "tests/server/orchestration/api/test_task_run_subscriptions.py",
+   "tests/server/orchestration/api/test_workers.py",
+   "tests/server/orchestration/api/ui/test_flow_runs.py",
+   "tests/workers/test_base_worker.py"
+  ],
+  "import_files_in_src": [
+   "src/prefect/_internal/compatibility/starlette.py",
+   "src/prefect/cli/flow_run.py",
+   "src/prefect/client/cloud.py",
+   "src/prefect/client/orchestration/__init__.py",
+   "src/prefect/client/subscriptions.py",
+   "src/prefect/concurrency/services.py",
+   "src/prefect/concurrency/v1/services.py",
+   "src/prefect/server/api/clients.py",
+   "src/prefect/server/api/csrf_token.py",
+   "src/prefect/server/api/dependencies.py",
+   "src/prefect/server/api/events.py",
+   "src/prefect/server/api/logs.py",
+   "src/prefect/server/api/middleware.py",
+   "src/prefect/server/api/server.py",
+   "src/prefect/server/api/task_runs.py",
+   "src/prefect/server/utilities/server.py",
+   "src/prefect/server/utilities/subscriptions.py",
+   "src/prefect/server/utilities/worker_channel.py",
+   "src/prefect/testing/fixtures.py"
+  ],
+  "import_names": [
+   "starlette"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1856,
+  "symbol_files": []
+ },
+ "case_id": "prefect-22145-starlette",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "0.50.0",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "1.2.0",
+  "pinned_before": "0.50.0"
+ },
+ "package": "starlette",
+ "pr": {
+  "head_ref": "codex/bump-starlette-cve-2026-48710",
+  "merge_commit": "2de37e458e60c148b88eed4ffdde17c129c923d0",
+  "merged_at": "2026-05-29T17:34:29Z",
+  "number": 22145,
+  "parent_commit": "4d7cecaad7e72f97c26fb791470271304b806d56",
+  "title": "Bump starlette to 1.2.0 for CVE-2026-48710",
+  "url": "https://github.com/PrefectHQ/prefect/pull/22145"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "1.2.0"
+}

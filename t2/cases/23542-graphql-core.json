@@ -1,0 +1,101 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-75508"
+   ],
+   "details": "### Summary\n\nThe parser's `max_tokens` limit \u2014 the documented defence against oversized GraphQL\ndocuments \u2014 did not count comment tokens. A document padded with comments could\ntherefore pass a `max_tokens` check of any size while still allocating one `Token`\nobject per comment, all of which stay reachable for the lifetime of the parsed\ndocument. A 38 MB comment-padded payload allocated roughly 92 MB of additional\nresident memory with `max_tokens=5` in force.\n\n### Details\n\n`Lexer.lookahead()` reads tokens one at a time and skips over comments, returning only\nthe first non-comment token. Each sk",
+   "fixed_by_this_change": true,
+   "id": "GHSA-r77w-qph3-7vf8",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "3.2.3"
+     },
+     {
+      "fixed": "3.2.12"
+     }
+    ],
+    [
+     {
+      "introduced": "3.3.0a3"
+     },
+     {
+      "fixed": "3.3.0rc1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "GraphQL-core: Denial of service via comment tokens bypassing the parser's max_tokens limit"
+  },
+  {
+   "aliases": [
+    "CVE-2026-75507"
+   ],
+   "details": "### Summary\n\nThe `OverlappingFieldsCanBeMerged` validation rule can be driven into quadratic \u2014 and\nin the worst case `O(n\u00b2\u00b7m\u00b2)` \u2014 running time by a small, highly compressible query. A\nsingle 364 KB document can occupy one CPU core for over five minutes during\n*validation*, before any resolver runs. Because the rule is part of `specified_rules`\nand therefore enabled by default, every GraphQL-core based server is affected at\ndefault settings.\n\n### Details\n\n`OverlappingFieldsCanBeMerged` compares every pair of fields that share a response\nname and recurses into their sub-selections. The memoizati",
+   "fixed_by_this_change": true,
+   "id": "GHSA-vj8h-fx38-h3vc",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "3.0.0"
+     },
+     {
+      "fixed": "3.2.12"
+     }
+    ],
+    [
+     {
+      "introduced": "3.3.0a1"
+     },
+     {
+      "fixed": "3.3.0rc1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "GraphQL-core: Denial of service via quadratic complexity in the OverlappingFieldsCanBeMerged validation rule"
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "graphql"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1924,
+  "symbol_files": []
+ },
+ "case_id": "prefect-23542-graphql-core",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "3.2.7",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "3.2.12",
+  "pinned_before": "3.2.7"
+ },
+ "package": "graphql-core",
+ "pr": {
+  "head_ref": "dependabot/uv/graphql-core-3.2.12",
+  "merge_commit": "4b3fb8b6491b7296e2b70e96e2113be6658c2c5a",
+  "merged_at": "2026-10-23T19:27:46Z",
+  "number": 23542,
+  "parent_commit": "66ed6dfc261598f74f4fd7520998806bf169e0f4",
+  "title": "Bump graphql-core from 3.2.7 to 3.2.12",
+  "url": "https://github.com/PrefectHQ/prefect/pull/23542"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "3.2.12"
+}

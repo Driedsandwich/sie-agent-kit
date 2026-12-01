@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/pillow-13.0.0",
+ "merge_commit": "1645c92e02238a26e9e4df89f5055383155b01d3",
+ "merged": true,
+ "merged_at": "2026-10-23T19:28:04Z",
+ "number": 23541,
+ "title": "Bump pillow from 12.3.0 to 13.0.0",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23541"
+}

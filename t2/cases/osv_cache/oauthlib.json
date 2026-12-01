@@ -1,0 +1,188 @@
+{
+ "package": "oauthlib",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2026-49272"
+   ],
+   "details": "### Summary\nA call to the token endpoint with a grant type of `\"urn:ietf:params:oauth:grant-type:device_code\"` and a bogus `device_code` is able to get a bearer token as long as they know a valid client ID enabled for the device workflow.\n\n### Details\n\n[Section 3.4 of the RFC 8628 spec](https://datatracker.ietf.org/doc/html/rfc8628#section-3.4) says that the token endpoint should take in `device_code` as a required parameter.`DeviceCodeGrant.validate_token_request` does not perform any validation of `device_code`. `DeviceCodeGrant.validate_token_request` should be validating that `device_code` was passed in as a parameter and that it is valid, similar to how `AuthorizationCodeGrant.validate_token_request` does the checks [here](https://github.com/oauthlib/oauthlib/blob/a015b446622f2b925517501fe484c10eff7a83c0/oauthlib/oauth2/rfc6749/grant_types/authorization_code.py#L446) and [here](https://github.com/oauthlib/oauthlib/blob/a015b446622f2b925517501fe484c10eff7a83c0/oauthlib/oauth2/rfc6749/grant_types/authorization_code.py#L483).\n\nI would like to propose a new method be added to `RequestValidator` called `validate_device_code` that is similar to the `validate_code` method and is call",
+   "id": "GHSA-3jp2-3mrg-2vxc",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-27T13:30:17Z",
+   "ranges": [
+    [
+     {
+      "introduced": "3.3.0"
+     },
+     {
+      "fixed": "4.0.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "OAuthLib: Bearer token can be retrieved as long as client knows a valid client ID for device workflow"
+  },
+  {
+   "aliases": [
+    "CVE-2022-36087",
+    "PYSEC-2022-269"
+   ],
+   "details": "### Impact\n- Attacker providing malicious redirect uri can cause DoS to oauthlib's web application.\n- Attacker can also leverage usage of `uri_validate` functions depending where it is used.\n\n_What kind of vulnerability is it? Who is impacted?_\n\nOauthlib applications using OAuth2.0 provider support or use directly `uri_validate` function.\n\n### Patches\n_Has the problem been patched? What versions should users upgrade to?_\n\nIssue fixed in 3.2.2 release.\n\n### Workarounds\n_Is there a way for users to fix or remediate the vulnerability without upgrading?_\n\nThe `redirect_uri` can be verified in web toolkit (i.e `bottle-oauthlib`, `django-oauth-toolkit`, ...) before oauthlib is called. A sample check if `:` is present to reject the request can prevent the DoS, assuming no port or IPv6 is fundamentally required.\n\n### References\nAttack Vector:\n- Attacker providing malicious redirect uri:\nhttps://github.com/oauthlib/oauthlib/blob/d4bafd9f1d0eba3766e933b1ac598cbbf37b8914/oauthlib/oauth2/rfc6749/grant_types/base.py#L232\n- Vulnerable `uri_validate` functions:\nhttps://github.com/oauthlib/oauthlib/blob/2b8a44855a51ad5a5b0c348a08c2564a2e197ea2/oauthlib/uri_validate.py\n\n### PoC\n```python\nis_absolut",
+   "id": "GHSA-3pgj-pg6c-r5p7",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-09-16T21:02:52Z",
+   "ranges": [
+    [
+     {
+      "introduced": "3.1.1"
+     },
+     {
+      "fixed": "3.2.2"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "OAuthLib vulnerable to DoS when attacker provides malicious IPV6 URI"
+  },
+  {
+   "aliases": [
+    "CVE-2026-118669"
+   ],
+   "details": "## Summary\n\nOAuthlib's token grant handlers can authenticate one client while authorizing the grant type and requested scopes using a different, attacker-supplied `client_id` from the request body.\n\nIn affected token grant flows, `authenticate_client(request)` sets `request.client` to the authenticated client object, but OAuthlib does not require `request.client_id` to match `request.client.client_id`. If the request body already contains `client_id=...`, OAuthlib keeps that value and passes it to `validate_grant_type()` and `validate_scopes()`.\n\nAs a result, an authenticated low-privilege confidential client can authenticate as itself, submit another client's `client_id` in the token request body, and cause grant and scope validation to run under that other client identity.\n\n## Affected Surface\n\nThe affected public surface is the OAuth2 token endpoint handling for:\n\n- `client_credentials`\n- `password` / Resource Owner Password Credentials\n\nThe issue is relevant to OAuthlib provider deployments where:\n\n- the attacker has credentials for one valid lower-privilege confidential client;\n- another client has broader grants or scopes;\n- the application validator uses the `client_id` argu",
+   "id": "GHSA-7984-qgvg-3j9c",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-30T22:58:16Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "4.0.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "OAuthLib: Token grants can use attacker-supplied client_id for authorization after authenticating a different client"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49264",
+    "PYSEC-2026-4113"
+   ],
+   "details": "### Summary\n\nWhen `enable_jsonp=True`, oauthlib's `RevocationEndpoint` reflects the user-supplied `callback` parameter directly into JavaScript response bodies on both success and error paths without validating that it is a legal JSONP callback name. This allows arbitrary JavaScript response generation instead of a restricted function call, making the documented JSONP revocation feature unsafe for browser-based JSONP consumption when attackers can influence `callback`.\n\n### Details\n\nThe issue is in `oauthlib/oauth2/rfc6749/endpoints/revocation.py`.\n\nWhen `enable_jsonp=True` is passed to the `RevocationEndpoint` constructor, two code paths wrap the response body using the user-supplied `request.callback` parameter:\n\n```python\n# Error response path (line 72-73):\nif self.enable_jsonp and request.callback:\n    response_body = '{}({});'.format(request.callback, response_body)\n\n# Success response path (line 81-82):\nif self.enable_jsonp and request.callback:\n    response_body = request.callback + '();'\n```\n\nThe `request.callback` value comes from HTTP request parameters, either the query string or POST body, via the `Request` class in `oauthlib/common.py` (lines 394-395), which merges que",
+   "id": "GHSA-hj66-6f7g-4r5v",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-29T17:53:41Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0.6.1"
+     },
+     {
+      "fixed": "4.0.0"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Oauthlib : Unsafe JSONP callback injection in RevocationEndpoint allows arbitrary JavaScript response generation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49265",
+    "PYSEC-2026-4114"
+   ],
+   "details": "## Summary\n\nA timing side-channel vulnerability exists in the PKCE (RFC 7636) implementation \nof the Authorization Code Grant flow. The `code_challenge_method_plain` function \nuses Python's standard `==` operator for string comparison instead of a \nconstant-time comparison function, potentially allowing timing-based attacks.\n\n## Affected Component\n\n- File: `oauthlib/oauth2/rfc6749/grant_types/authorization_code.py`\n- Functions: `code_challenge_method_plain`, `code_challenge_method_s256`\n- Vulnerability Type: CWE-208 (Observable Timing Discrepancy)\n\n## Technical Details\n\nPython's `==` operator uses short-circuit evaluation when comparing strings:\n1. Returns `False` immediately if lengths differ\n2. Compares characters left-to-right, stopping at first mismatch\n\nThis means comparison time varies linearly with the length of the common prefix \nbetween the attacker-supplied verifier and the stored challenge, creating a \nmeasurable timing oracle.\n\n## Proof of Concept\n\nTested locally against oauthlib source (network jitter eliminated to isolate \npure Python execution time):\n\n| Input | Result | Time (10M iterations) |\n|---|---|---|\n| Wrong first char (`B` + `A`*49) | Fast reject | 0.34106s |",
+   "id": "GHSA-xpv3-w29h-x7cv",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-29T17:56:31Z",
+   "ranges": [
+    [
+     {
+      "introduced": "3.0.0"
+     },
+     {
+      "fixed": "4.0.0"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Oauthlib: Timing Attack Vulnerability in PKCE code_verifier Comparison (CWE-208)"
+  },
+  {
+   "aliases": [
+    "CVE-2022-36087",
+    "GHSA-3pgj-pg6c-r5p7"
+   ],
+   "details": "OAuthLib is an implementation of the OAuth request-signing logic for Python 3.6+. In OAuthLib versions 3.1.1 until 3.2.1, an attacker providing malicious redirect uri can cause denial of service. An attacker can also leverage usage of `uri_validate` functions depending where it is used. OAuthLib applications using OAuth2.0 provider support or use directly `uri_validate` are affected by this issue. Version 3.2.1 contains a patch. There are no known workarounds.",
+   "id": "PYSEC-2022-269",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-09-09T21:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "3.1.1"
+     },
+     {
+      "fixed": "3.2.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2026-49264",
+    "GHSA-hj66-6f7g-4r5v"
+   ],
+   "details": "### Summary\n\nWhen `enable_jsonp=True`, oauthlib's `RevocationEndpoint` reflects the user-supplied `callback` parameter directly into JavaScript response bodies on both success and error paths without validating that it is a legal JSONP callback name. This allows arbitrary JavaScript response generation instead of a restricted function call, making the documented JSONP revocation feature unsafe for browser-based JSONP consumption when attackers can influence `callback`.\n\n### Details\n\nThe issue is in `oauthlib/oauth2/rfc6749/endpoints/revocation.py`.\n\nWhen `enable_jsonp=True` is passed to the `RevocationEndpoint` constructor, two code paths wrap the response body using the user-supplied `request.callback` parameter:\n\n```python\n# Error response path (line 72-73):\nif self.enable_jsonp and request.callback:\n    response_body = '{}({});'.format(request.callback, response_body)\n\n# Success response path (line 81-82):\nif self.enable_jsonp and request.callback:\n    response_body = request.callback + '();'\n```\n\nThe `request.callback` value comes from HTTP request parameters, either the query string or POST body, via the `Request` class in `oauthlib/common.py` (lines 394-395), which merges que",
+   "id": "PYSEC-2026-4113",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-01T16:38:39.971554Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0.6.1"
+     },
+     {
+      "fixed": "4.0.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Oauthlib : Unsafe JSONP callback injection in RevocationEndpoint allows arbitrary JavaScript response generation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49265",
+    "GHSA-xpv3-w29h-x7cv"
+   ],
+   "details": "## Summary\n\nA timing side-channel vulnerability exists in the PKCE (RFC 7636) implementation \nof the Authorization Code Grant flow. The `code_challenge_method_plain` function \nuses Python's standard `==` operator for string comparison instead of a \nconstant-time comparison function, potentially allowing timing-based attacks.\n\n## Affected Component\n\n- File: `oauthlib/oauth2/rfc6749/grant_types/authorization_code.py`\n- Functions: `code_challenge_method_plain`, `code_challenge_method_s256`\n- Vulnerability Type: CWE-208 (Observable Timing Discrepancy)\n\n## Technical Details\n\nPython's `==` operator uses short-circuit evaluation when comparing strings:\n1. Returns `False` immediately if lengths differ\n2. Compares characters left-to-right, stopping at first mismatch\n\nThis means comparison time varies linearly with the length of the common prefix \nbetween the attacker-supplied verifier and the stored challenge, creating a \nmeasurable timing oracle.\n\n## Proof of Concept\n\nTested locally against oauthlib source (network jitter eliminated to isolate \npure Python execution time):\n\n| Input | Result | Time (10M iterations) |\n|---|---|---|\n| Wrong first char (`B` + `A`*49) | Fast reject | 0.34106s |",
+   "id": "PYSEC-2026-4114",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-01T16:38:40.027560Z",
+   "ranges": [
+    [
+     {
+      "introduced": "3.0.0"
+     },
+     {
+      "fixed": "4.0.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Oauthlib: Timing Attack Vulnerability in PKCE code_verifier Comparison (CWE-208)"
+  }
+ ]
+}

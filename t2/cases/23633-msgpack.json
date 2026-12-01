@@ -1,0 +1,62 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-114613"
+   ],
+   "details": "### Impact\n\nThe msgpack-python C extension (`msgpack._cmsgpack`) leaks a decoded map value when deserialization rejects a key with `strict_map_key=True` (the default). Repeated malformed inputs can cause unbounded process memory growth and denial of service in applications that deserialize attacker-controlled MessagePack data. Both `unpackb()` and the streaming `Unpacker` API are affected. The pure-Python fallback does not exhibit this leak in the reported tests.\n\nThe report measured approximately 4 MiB retained per failed parse and 100 MiB after 25 failed parses on Windows with Python 3.14 an",
+   "fixed_by_this_change": true,
+   "id": "GHSA-j586-36cw-2gc2",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.2.3"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "MessagePack: Unbounded memory leak in msgpack C extension on strict_map_key validation failure"
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "msgpack"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1936,
+  "symbol_files": []
+ },
+ "case_id": "prefect-23633-msgpack",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "1.2.1",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "1.2.3",
+  "pinned_before": "1.2.1"
+ },
+ "package": "msgpack",
+ "pr": {
+  "head_ref": "dependabot/uv/msgpack-1.2.3",
+  "merge_commit": "611db127c6c0fd7cfdb1b8afd6365512ccb4f033",
+  "merged_at": "2026-10-28T14:22:44Z",
+  "number": 23633,
+  "parent_commit": "bdc282844dd7ad54b0734dcc48d0a597881591c0",
+  "title": "Bump msgpack from 1.2.1 to 1.2.3",
+  "url": "https://github.com/PrefectHQ/prefect/pull/23633"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "1.2.3"
+}

@@ -1,0 +1,1060 @@
+{
+ "package": "urllib3",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2025-66471",
+    "PYSEC-2026-1994"
+   ],
+   "details": "### Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.5.0/advanced-usage.html#streaming-and-i-o) is designed for the efficient handling of large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once.\n\nWhen streaming a compressed response, urllib3 can perform decoding or decompression based on the HTTP `Content-Encoding` header (e.g., `gzip`, `deflate`, `br`, or `zstd`). The library must read compressed data from the network and decompress it until the requested chunk size is met. Any resulting decompressed data that exceeds the requested amount is held in an internal buffer for the next read operation.\n\nThe decompression logic could cause urllib3 to fully decode a small amount of highly compressed data in a single operation. This can result in excessive resource consumption (high CPU usage and massive memory allocation for the decompressed data; CWE-409) on the client side, even if the application only requested a small chunk of data.\n\n\n### Affected usages\n\nApplications and libraries using urllib3 version 2.5.0 and earlier to stream large compressed responses or content from untrusted sources.\n\n`stream(",
+   "id": "GHSA-2xpw-w6gg-jr37",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-12-05T18:15:54Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.0"
+     },
+     {
+      "fixed": "2.6.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "urllib3 streaming API improperly handles highly compressed data"
+  },
+  {
+   "aliases": [
+    "CVE-2024-37891",
+    "PYSEC-2026-1995"
+   ],
+   "details": "When using urllib3's proxy support with `ProxyManager`, the `Proxy-Authorization` header is only sent to the configured proxy, as expected.\n\nHowever, when sending HTTP requests *without* using urllib3's proxy support, it's possible to accidentally configure the `Proxy-Authorization` header even though it won't have any effect as the request is not using a forwarding proxy or a tunneling proxy. In those cases, urllib3 doesn't treat the `Proxy-Authorization` HTTP header as one carrying authentication material and thus doesn't strip the header on cross-origin redirects.\n\nBecause this is a highly unlikely scenario, we believe the severity of this vulnerability is low for almost all users. Out of an abundance of caution urllib3 will automatically strip the `Proxy-Authorization` header during cross-origin redirects to avoid the small chance that users are doing this on accident.\n\nUsers should use urllib3's proxy support or disable automatic redirects to achieve safe processing of the `Proxy-Authorization` header, but we still decided to strip the header by default in order to further protect users who aren't using the correct approach.\n\n## Affected usages\n\nWe believe the number of usages",
+   "id": "GHSA-34jh-p97f-mpxf",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-06-17T21:37:20Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.26.19"
+     }
+    ],
+    [
+     {
+      "introduced": "2.0.0"
+     },
+     {
+      "fixed": "2.2.2"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "urllib3's Proxy-Authorization request header isn't stripped during cross-origin redirects"
+  },
+  {
+   "aliases": [
+    "CVE-2026-21441",
+    "PYSEC-2026-1996"
+   ],
+   "details": "### Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.6.2/advanced-usage.html#streaming-and-i-o) is designed for the efficient handling of large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once.\n\nurllib3 can perform decoding or decompression based on the HTTP `Content-Encoding` header (e.g., `gzip`, `deflate`, `br`, or `zstd`). When using the streaming API, the library decompresses only the necessary bytes, enabling partial content consumption.\n\nHowever, for HTTP redirect responses, the library would read the entire response body to drain the connection and decompress the content unnecessarily. This decompression occurred even before any read methods were called, and configured read limits did not restrict the amount of decompressed data. As a result, there was no safeguard against decompression bombs. A malicious server could exploit this to trigger excessive resource consumption on the client (high CPU usage and large memory allocations for decompressed data; CWE-409).\n\n### Affected usages\n\nApplications and libraries using urllib3 version 2.6.2 and earlier to stream content from untrusted sources",
+   "id": "GHSA-38jv-5279-wg99",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-01-07T19:18:14Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.22"
+     },
+     {
+      "fixed": "2.6.3"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Decompression-bomb safeguards bypassed when following HTTP redirects (streaming API)"
+  },
+  {
+   "aliases": [
+    "CVE-2025-50182",
+    "PYSEC-2026-1997"
+   ],
+   "details": "urllib3 [supports](https://urllib3.readthedocs.io/en/2.4.0/reference/contrib/emscripten.html) being used in a Pyodide runtime utilizing the [JavaScript Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) or falling back on [XMLHttpRequest](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest). This means you can use Python libraries to make HTTP requests from your browser or Node.js. Additionally, urllib3 provides [a mechanism](https://urllib3.readthedocs.io/en/2.4.0/user-guide.html#retrying-requests) to control redirects.\n\nHowever, the `retries` and `redirect` parameters are ignored with Pyodide; the runtime itself determines redirect behavior.\n\n\n## Affected usages\n\nAny code which relies on urllib3 to control the number of redirects for an HTTP request in a Pyodide runtime.\n\n\n## Impact\n\nRedirects are often used to exploit SSRF vulnerabilities. An application attempting to mitigate SSRF or open redirect vulnerabilities by disabling redirects may remain vulnerable if a Pyodide runtime redirect mechanism is unsuitable.\n\n\n## Remediation\n\nIf you use urllib3 in Node.js, upgrade to a patched version of urllib3.\n\nUnfortunately, browsers provide no suitable wa",
+   "id": "GHSA-48p4-8xcf-vxj5",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-06-18T17:50:11Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.2.0"
+     },
+     {
+      "fixed": "2.5.0"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "urllib3 does not control redirects in browsers and Node.js"
+  },
+  {
+   "aliases": [
+    "CVE-2021-28363",
+    "PYSEC-2021-59"
+   ],
+   "details": "### Impact\n\nUsers who are using an HTTPS proxy to issue HTTPS requests and haven't configured their own SSLContext via `proxy_config`.\nOnly the default SSLContext is impacted.\n\n### Patches\n\n[urllib3 >=1.26.4 has the issue resolved](https://github.com/urllib3/urllib3/releases/tag/1.26.4). urllib3<1.26 is not impacted due to not supporting HTTPS requests via HTTPS proxies.\n\n### Workarounds\n\nUpgrading is recommended as this is a minor release and not likely to break current usage.\n\nConfiguring an `SSLContext` with `check_hostname=True` and passing via `proxy_config` instead of relying on the default `SSLContext`\n\n### For more information\nIf you have any questions or comments about this advisory:\n* Email us at [sethmichaellarson@gmail.com](mailto:sethmichaellarson@gmail.com)",
+   "id": "GHSA-5phf-pp7p-vc2r",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-03-19T19:42:11Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.26.0"
+     },
+     {
+      "fixed": "1.26.4"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Using default SSLContext for HTTPS requests in an HTTPS proxy doesn't verify certificate hostname for proxy connection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97687",
+    "PYSEC-2026-4175"
+   ],
+   "details": "## Impact\n\nurllib3 supports configuring TLS independently for an HTTPS proxy and the target server.\n\n`proxy_ssl_context`, `proxy_assert_hostname`, and `proxy_assert_fingerprint` configure the TLS connection to the proxy. `ssl_context` and the other target-specific TLS parameters configure the connection to the target server.\n\nIn urllib3 versions 1.26.0 through 2.7.0, these configurations were not consistently separated. Depending on the proxy mode, urllib3 could:\n\n1. Ignore `proxy_ssl_context` and use the target server's SSL context for the TLS connection to an HTTPS forwarding proxy.\n2. Override the HTTPS proxy's certificate-verification policy with the target server's certificate-verification policy.\n3. Apply target-specific SNI, hostname assertions, certificate fingerprint assertions, or TLS client credentials to the TLS connection to an HTTPS forwarding proxy.\n\nIn particular, configuring `cert_reqs=\"CERT_NONE\"` for a target server could overwrite the `verify_mode` of the SSL context configured for the HTTPS proxy. This modification occurred in place and persisted on the context object, potentially disabling proxy certificate verification for later connections that reused the sa",
+   "id": "GHSA-8988-9cw3-xx77",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-30T14:46:04Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.26.0"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "urllib3: HTTPS proxy TLS configuration may be ignored or overridden"
+  },
+  {
+   "aliases": [
+    "CVE-2023-45803",
+    "PYSEC-2023-212"
+   ],
+   "details": "urllib3 previously wouldn't remove the HTTP request body when an HTTP redirect response using status 303 \"See Other\" after the request had its method changed from one that could accept a request body (like `POST`) to `GET` as is required by HTTP RFCs. Although the behavior of removing the request body is not specified in the section for redirects, it can be inferred by piecing together information from different sections and we have observed the behavior in other major HTTP client implementations like curl and web browsers.\n\nFrom [RFC 9110 Section 9.3.1](https://www.rfc-editor.org/rfc/rfc9110.html#name-get):\n\n> A client SHOULD NOT generate content in a GET request unless it is made directly to an origin server that has previously indicated, in or out of band, that such a request has a purpose and will be adequately supported.\n\n## Affected usages\n\nBecause the vulnerability requires a previously trusted service to become compromised in order to have an impact on confidentiality we believe the exploitability of this vulnerability is low. Additionally, many users aren't putting sensitive data in HTTP request bodies, if this is the case then this vulnerability isn't exploitable.\n\nBoth o",
+   "id": "GHSA-g4mx-q9vg-27p4",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-10-17T20:15:25Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.0.0"
+     },
+     {
+      "fixed": "2.0.7"
+     }
+    ],
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.26.18"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "urllib3's request body not stripped after redirect from 303 status changes request method to GET"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97688",
+    "PYSEC-2026-4176"
+   ],
+   "details": "### Impact\n\nurllib3's streaming API is designed for the efficient handling of large HTTP responses by reading content in chunks instead of loading the entire response body into memory at once.\n\nurllib3 can decompress response bodies according to the HTTP `Content-Encoding` header. When streaming a compressed, chunked response, urllib3 first consumes data already buffered by the decoder before reading the next HTTP chunk.\n\nHowever, urllib3 versions from 2.6.2 through 2.7.0 could enter an infinite loop when a chunked response contained bytes after the end of the Deflate stream. If the decompressed body exceeded the requested streaming chunk size, Python's zlib implementation could retain the trailing bytes as unconsumed input after reaching the end of the compressed stream. urllib3 would repeatedly attempt to decode those same bytes without making progress or reading more data from the network.\n\nA malicious server could exploit this behavior to cause excessive CPU usage and prevent the affected request from completing on the client. Network read timeouts would not interrupt the loop because no further socket operation was required.\n\n### Affected usages\n\nApplications and libraries usi",
+   "id": "GHSA-gh4c-6fx4-qh6g",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-30T15:00:38Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.6.2"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "urllib3: Chunked Deflate streaming can enter an infinite loop"
+  },
+  {
+   "aliases": [
+    "CVE-2025-66418",
+    "PYSEC-2026-1998"
+   ],
+   "details": "## Impact\n\nurllib3 supports chained HTTP encoding algorithms for response content according to RFC 9110 (e.g., `Content-Encoding: gzip, zstd`).\n\nHowever, the number of links in the decompression chain was unbounded allowing a malicious server to insert a virtually unlimited number of compression steps leading to high CPU usage and massive memory allocation for the decompressed data.\n\n\n## Affected usages\n\nApplications and libraries using urllib3 version 2.5.0 and earlier for HTTP requests to untrusted sources unless they disable content decoding explicitly.\n\n\n## Remediation\n\nUpgrade to at least urllib3 v2.6.0 in which the library limits the number of links to 5.\n\nIf upgrading is not immediately possible, use [`preload_content=False`](https://urllib3.readthedocs.io/en/2.5.0/advanced-usage.html#streaming-and-i-o) and ensure that `resp.headers[\"content-encoding\"]` contains a safe number of encodings before reading the response content.",
+   "id": "GHSA-gm62-xv2j-4w53",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-12-05T18:15:19Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.24"
+     },
+     {
+      "fixed": "2.6.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "urllib3 allows an unbounded number of links in the decompression chain"
+  },
+  {
+   "aliases": [
+    "CVE-2018-25091",
+    "PYSEC-2023-207"
+   ],
+   "details": "urllib3 before 1.24.2 does not remove the authorization HTTP header when following a cross-origin redirect (i.e., a redirect that differs in host, port, or scheme). This can allow for credentials in the authorization header to be exposed to unintended hosts or transmitted in cleartext. NOTE: this issue exists because of an incomplete fix for CVE-2018-20060 (which was case-sensitive).",
+   "id": "GHSA-gwvm-45gx-3cf8",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-10-15T21:30:26Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.24.2"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Authorization Header forwarded on redirect"
+  },
+  {
+   "aliases": [
+    "CVE-2020-7212",
+    "PYSEC-2020-149"
+   ],
+   "details": "The _encode_invalid_chars function in util/url.py in the urllib3 library 1.25.2 through 1.25.7 for Python allows a denial of service (CPU consumption) because of an inefficient algorithm. The percent_encodings array contains all matches of percent encodings. It is not deduplicated. For a URL of length N, the size of percent_encodings may be up to O(N). The next step (normalize existing percent-encoded bytes) also takes up to O(N) for each step, so the total time is O(N^2). If percent_encodings were deduplicated, the time to compute _encode_invalid_chars would be O(kN), where k is at most 484 ((10+6*2)^2).",
+   "id": "GHSA-hmv2-79q8-fv6g",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-04-30T17:31:43Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.25.2"
+     },
+     {
+      "fixed": "1.25.8"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Uncontrolled Resource Consumption in urllib3"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44432",
+    "PYSEC-2026-142"
+   ],
+   "details": "### Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.7.0/advanced-usage.html#streaming-and-i-o) is designed for the efficient handling of large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once.\n\nurllib3 can perform decompression based on the HTTP `Content-Encoding` header (e.g., `gzip`, `deflate`, `br`, or `zstd`). When using the streaming API since version 2.6.0, the library decompresses only the necessary bytes, enabling partial content consumption.\n\nHowever, urllib3 before version 2.7.0 could still decompress the whole response instead of the requested portion in two cases:\n1. During the second `HTTPResponse.read(amt=N)` call when the response was decompressed using the official [Brotli](https://pypi.org/project/brotli/) library.\n2. When `HTTPResponse.drain_conn()` was called after the response had been read and decompressed partially (compression algorithm did not matter here).\n\nThese issues could cause urllib3 to fully decode a small amount of highly compressed data in a single operation. This could result in excessive resource consumption (high CPU usage and massive memory allocation for the",
+   "id": "GHSA-mf9v-mfxr-j63j",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-05-11T14:51:45Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.6.0"
+     },
+     {
+      "fixed": "2.7.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "urllib3: Decompression-bomb safeguards bypassed in parts of the streaming API"
+  },
+  {
+   "aliases": [
+    "CVE-2019-11324",
+    "PYSEC-2019-133"
+   ],
+   "details": "The urllib3 library before 1.24.2 for Python mishandles certain cases where the desired set of CA certificates is different from the OS store of CA certificates, which results in SSL connections succeeding in situations where a verification failure is the correct outcome. This is related to use of the `ssl_context`, `ca_certs`, or `ca_certs_dir` argument.",
+   "id": "GHSA-mh33-7rrq-662w",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2019-04-19T16:55:10Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.24.2"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Improper Certificate Validation in urllib3"
+  },
+  {
+   "aliases": [
+    "CVE-2025-50181",
+    "PYSEC-2026-1999"
+   ],
+   "details": "urllib3 handles redirects and retries using the same mechanism, which is controlled by the `Retry` object. The most common way to disable redirects is at the request level, as follows:\n\n```python\nresp = urllib3.request(\"GET\", \"https://httpbin.org/redirect/1\", redirect=False)\nprint(resp.status)\n# 302\n```\n\nHowever, it is also possible to disable redirects, for all requests, by instantiating a `PoolManager` and specifying `retries` in a way that disable redirects:\n\n```python\nimport urllib3\n\nhttp = urllib3.PoolManager(retries=0)  # should raise MaxRetryError on redirect\nhttp = urllib3.PoolManager(retries=urllib3.Retry(redirect=0))  # equivalent to the above\nhttp = urllib3.PoolManager(retries=False)  # should return the first response\n\nresp = http.request(\"GET\", \"https://httpbin.org/redirect/1\")\n```\n\nHowever, the `retries` parameter is currently ignored, which means all the above examples don't disable redirects.\n\n## Affected usages\n\nPassing `retries` on `PoolManager` instantiation to disable redirects or restrict their number.\n\nBy default, requests and botocore users are not affected.\n\n## Impact\n\nRedirects are often used to exploit SSRF vulnerabilities. An application attempting to mit",
+   "id": "GHSA-pq67-6m6q-mj2v",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-06-18T17:50:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.5.0"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "urllib3 redirects are not disabled when retries are disabled on PoolManager instantiation"
+  },
+  {
+   "aliases": [
+    "CVE-2021-33503",
+    "PYSEC-2021-108"
+   ],
+   "details": "### Impact\n\nWhen provided with a URL containing many `@` characters in the authority component the authority regular expression exhibits catastrophic backtracking causing a denial of service if a URL were passed as a parameter or redirected to via an HTTP redirect.\n\n\n### Patches\n\nThe issue has been fixed in urllib3 v1.26.5.\n\n### References\n\n- [CVE-2021-33503](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-33503)\n- [JVNVU#92413403 (English)](https://jvn.jp/en/vu/JVNVU92413403/)\n- [JVNVU#92413403 (Japanese)](https://jvn.jp/vu/JVNVU92413403/)\n- [urllib3 v1.26.5](https://github.com/urllib3/urllib3/releases/tag/1.26.5)\n\n### For more information\nIf you have any questions or comments about this advisory:\n* Ask in our [community Discord](https://discord.gg/urllib3)\n* Email [sethmichaellarson@gmail.com](mailto:sethmichaellarson@gmail.com)",
+   "id": "GHSA-q2q7-5pp4-w6pg",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-06-01T21:19:32Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.25.4"
+     },
+     {
+      "fixed": "1.26.5"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Catastrophic backtracking in URL authority parser when passed URL containing many @ characters"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44431",
+    "PYSEC-2026-141"
+   ],
+   "details": "### Impact\n\nWhen following cross-origin redirects for requests made using urllib3\u2019s high-level APIs, such as `urllib3.request()`, `PoolManager.request()`, and `ProxyManager.request()`, sensitive headers \u2014 `Authorization`, `Cookie`, and `Proxy-Authorization` (defined in `Retry.DEFAULT_REMOVE_HEADERS_ON_REDIRECT`) \u2014 are stripped by default, as expected.\n\nHowever, cross-origin redirects followed from the low-level API via `ProxyManager.connection_from_url().urlopen(..., assert_same_host=False)` still forward these sensitive headers.\n\n### Affected usage\n\nApplications and libraries using urllib3 versions earlier than 2.7.0 may be affected if they allow cross-origin redirects while making requests through `HTTPConnection.urlopen()` instances created via `ProxyManager.connection_from_url()`.\n\n### Remediation\n\nUpgrade to urllib3 version 2.7.0 or later, in which sensitive headers are stripped from redirects followed by `HTTPConnection`.\n\nIf upgrading is not immediately possible, avoid using this low-level redirect flow for cross-origin redirects. If appropriate for your use case, switch to `ProxyManager.request()`.",
+   "id": "GHSA-qccp-gfcp-xxvc",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-05-11T14:51:20Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.23"
+     },
+     {
+      "fixed": "2.7.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "urllib3: Sensitive headers forwarded across origins in proxied low-level redirects"
+  },
+  {
+   "aliases": [
+    "CVE-2019-11236",
+    "PYSEC-2019-132"
+   ],
+   "details": "In the urllib3 library through 1.24.2 for Python, CRLF injection is possible if the attacker controls the request parameter.",
+   "id": "GHSA-r64q-w8jr-g9qp",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-13T01:09:23Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.24.3"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Improper Neutralization of CRLF Sequences in urllib3 library for Python"
+  },
+  {
+   "aliases": [
+    "CVE-2016-9015",
+    "PYSEC-2017-98"
+   ],
+   "details": "Versions 1.17 and 1.18 of the Python urllib3 library suffer from a vulnerability that can cause them, in certain configurations, to not correctly validate TLS certificates. This places users of the library with those configurations at risk of man-in-the-middle and information leakage attacks. This vulnerability affects users using versions 1.17 and 1.18 of the urllib3 library, who are using the optional PyOpenSSL support for TLS instead of the regular standard library TLS backend, and who are using OpenSSL 1.1.0 via PyOpenSSL. This is an extremely uncommon configuration, so the security impact of this vulnerability is low.",
+   "id": "GHSA-v4w5-p2hg-8fh6",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-05-17T03:05:04Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.17"
+     },
+     {
+      "fixed": "1.18.1"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Urllib3 Incorrect Certificate Validation"
+  },
+  {
+   "aliases": [
+    "CVE-2023-43804",
+    "PYSEC-2023-192"
+   ],
+   "details": "urllib3 doesn't treat the `Cookie` HTTP header special or provide any helpers for managing cookies over HTTP, that is the responsibility of the user. However, it is possible for a user to specify a `Cookie` header and unknowingly leak information via HTTP redirects to a different origin if that user doesn't disable redirects explicitly.\n\nUsers **must** handle redirects themselves instead of relying on urllib3's automatic redirects to achieve safe processing of the `Cookie` header, thus we decided to strip the header by default in order to further protect users who aren't using the correct approach.\n\n## Affected usages\n\nWe believe the number of usages affected by this advisory is low. It requires all of the following to be true to be exploited:\n\n* Using an affected version of urllib3 (patched in v1.26.17 and v2.0.6)\n* Using the `Cookie` header on requests, which is mostly typical for impersonating a browser.\n* Not disabling HTTP redirects\n* Either not using HTTPS or for the origin server to redirect to a malicious origin.\n\n## Remediation\n\n* Upgrading to at least urllib3 v1.26.17 or v2.0.6\n* Disabling HTTP redirects using `redirects=False` when sending requests.\n* Not using the `Cook",
+   "id": "GHSA-v845-jxx5-vc9f",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-10-02T23:27:05Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.0.0"
+     },
+     {
+      "fixed": "2.0.6"
+     }
+    ],
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.26.17"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "`Cookie` HTTP header isn't stripped on cross-origin redirects"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97689",
+    "PYSEC-2026-4177"
+   ],
+   "details": "## Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.7.0/advanced-usage.html#streaming-and-i-o) is designed for efficiently handling large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once. When decoding a [chunked-transfer-encoded response](https://httpwg.org/specs/rfc9112.html#chunked.encoding), this API reads each chunk's size field by buffering until it sees `\\n` or EOF.\n\nA malicious HTTP server can return `Transfer-Encoding: chunked` and then send a very long run of bytes without any newline, causing the streaming client to buffer that entire run before urllib3 can reject the chunk size as invalid and allocate more memory than intended.\n\nTo fix the issue, we'll reject chunk-size fields larger than 65536 bytes, as already done in the non-streaming case, which is currently handled by the Python standard library. Note that this only applies to reading the chunk-size field, not the chunk data, which is already handled correctly. Thus, there shouldn't be any impact for non-malicious servers.\n\n## Affected usages\n\nApplications and libraries using urllib3 versions earlier than 2.8.0 may be affected whe",
+   "id": "GHSA-vxq7-64xx-v4gw",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-30T14:46:18Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.10.3"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "urllib3: HTTPResponse.stream()/read_chunked() buffers an unbounded chunk-size line into memory"
+  },
+  {
+   "aliases": [
+    "CVE-2020-26137",
+    "PYSEC-2020-148"
+   ],
+   "details": "urllib3 before 1.25.9 allows CRLF injection if the attacker controls the HTTP request method, as demonstrated by inserting CR and LF control characters in the first argument of `putrequest()`. NOTE: this is similar to CVE-2020-26116.",
+   "id": "GHSA-wqvq-5m8c-6g24",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-06-18T18:46:43Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.25.9"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "CRLF injection in urllib3"
+  },
+  {
+   "aliases": [
+    "CVE-2018-20060",
+    "PYSEC-2018-32"
+   ],
+   "details": "urllib3 before version 1.23 does not remove the Authorization HTTP header when following a cross-origin redirect (i.e., a redirect that differs in host, port, or scheme). This can allow for credentials in the Authorization header to be exposed to unintended hosts or transmitted in cleartext.",
+   "id": "GHSA-www2-v7xj-xrc6",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2018-12-12T15:52:07Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.23"
+     }
+    ]
+   ],
+   "severity": "CRITICAL",
+   "summary": "Exposure of Sensitive Information to an Unauthorized Actor in urllib3"
+  },
+  {
+   "aliases": [
+    "CVE-2016-9015",
+    "GHSA-v4w5-p2hg-8fh6"
+   ],
+   "details": "Versions 1.17 and 1.18 of the Python urllib3 library suffer from a vulnerability that can cause them, in certain configurations, to not correctly validate TLS certificates. This places users of the library with those configurations at risk of man-in-the-middle and information leakage attacks. This vulnerability affects users using versions 1.17 and 1.18 of the urllib3 library, who are using the optional PyOpenSSL support for TLS instead of the regular standard library TLS backend, and who are using OpenSSL 1.1.0 via PyOpenSSL. This is an extremely uncommon configuration, so the security impact of this vulnerability is low.",
+   "id": "PYSEC-2017-98",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2017-01-11T16:59:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.17"
+     },
+     {
+      "fixed": "1.18.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2018-20060",
+    "GHSA-www2-v7xj-xrc6"
+   ],
+   "details": "urllib3 before version 1.23 does not remove the Authorization HTTP header when following a cross-origin redirect (i.e., a redirect that differs in host, port, or scheme). This can allow for credentials in the Authorization header to be exposed to unintended hosts or transmitted in cleartext.",
+   "id": "PYSEC-2018-32",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2018-12-11T17:29:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.23"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2019-11236",
+    "GHSA-r64q-w8jr-g9qp"
+   ],
+   "details": "In the urllib3 library through 1.24.1 for Python, CRLF injection is possible if the attacker controls the request parameter.",
+   "id": "PYSEC-2019-132",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2019-04-15T15:29:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.24.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2019-11324",
+    "GHSA-mh33-7rrq-662w"
+   ],
+   "details": "The urllib3 library before 1.24.2 for Python mishandles certain cases where the desired set of CA certificates is different from the OS store of CA certificates, which results in SSL connections succeeding in situations where a verification failure is the correct outcome. This is related to use of the ssl_context, ca_certs, or ca_certs_dir argument.",
+   "id": "PYSEC-2019-133",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2019-04-18T21:29:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.24.2"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2020-26137",
+    "GHSA-wqvq-5m8c-6g24"
+   ],
+   "details": "urllib3 before 1.25.9 allows CRLF injection if the attacker controls the HTTP request method, as demonstrated by inserting CR and LF control characters in the first argument of putrequest(). NOTE: this is similar to CVE-2020-26116.",
+   "id": "PYSEC-2020-148",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2020-09-30T18:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.25.9"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2020-7212",
+    "GHSA-hmv2-79q8-fv6g"
+   ],
+   "details": "The _encode_invalid_chars function in util/url.py in the urllib3 library 1.25.2 through 1.25.7 for Python allows a denial of service (CPU consumption) because of an inefficient algorithm. The percent_encodings array contains all matches of percent encodings. It is not deduplicated. For a URL of length N, the size of percent_encodings may be up to O(N). The next step (normalize existing percent-encoded bytes) also takes up to O(N) for each step, so the total time is O(N^2). If percent_encodings were deduplicated, the time to compute _encode_invalid_chars would be O(kN), where k is at most 484 ((10+6*2)^2).",
+   "id": "PYSEC-2020-149",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2020-03-06T20:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.25.2"
+     },
+     {
+      "fixed": "1.25.8"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2021-33503",
+    "GHSA-q2q7-5pp4-w6pg"
+   ],
+   "details": "An issue was discovered in urllib3 before 1.26.5. When provided with a URL containing many @ characters in the authority component, the authority regular expression exhibits catastrophic backtracking, causing a denial of service if a URL were passed as a parameter or redirected to via an HTTP redirect.",
+   "id": "PYSEC-2021-108",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-06-29T11:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.25.4"
+     },
+     {
+      "fixed": "1.26.5"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2021-28363",
+    "GHSA-5phf-pp7p-vc2r"
+   ],
+   "details": "The urllib3 library 1.26.x before 1.26.4 for Python omits SSL certificate validation in some cases involving HTTPS to HTTPS proxies. The initial connection to the HTTPS proxy (if an SSLContext isn't given via proxy_config) doesn't verify the hostname of the certificate. This means certificates for different servers that still validate properly with the default urllib3 SSLContext will be silently accepted.",
+   "id": "PYSEC-2021-59",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2021-03-15T18:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.26.0"
+     },
+     {
+      "fixed": "1.26.4"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2023-43804",
+    "GHSA-v845-jxx5-vc9f"
+   ],
+   "details": "urllib3 is a user-friendly HTTP client library for Python. urllib3 doesn't treat the `Cookie` HTTP header special or provide any helpers for managing cookies over HTTP, that is the responsibility of the user. However, it is possible for a user to specify a `Cookie` header and unknowingly leak information via HTTP redirects to a different origin if that user doesn't disable redirects explicitly. This issue has been patched in urllib3 version 1.26.17 or 2.0.5.",
+   "id": "PYSEC-2023-192",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-10-04T17:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.0.0"
+     },
+     {
+      "fixed": "2.0.6"
+     },
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.26.17"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2018-25091",
+    "GHSA-gwvm-45gx-3cf8"
+   ],
+   "details": "urllib3 before 1.24.2 does not remove the authorization HTTP header when following a cross-origin redirect (i.e., a redirect that differs in host, port, or scheme). This can allow for credentials in the authorization header to be exposed to unintended hosts or transmitted in cleartext. NOTE: this issue exists because of an incomplete fix for CVE-2018-20060 (which was case-sensitive).",
+   "id": "PYSEC-2023-207",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-10-15T19:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.24.2"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2023-45803",
+    "GHSA-g4mx-q9vg-27p4"
+   ],
+   "details": "urllib3 is a user-friendly HTTP client library for Python. urllib3 previously wouldn't remove the HTTP request body when an HTTP redirect response using status 301, 302, or 303 after the request had its method changed from one that could accept a request body (like `POST`) to `GET` as is required by HTTP RFCs. Although this behavior is not specified in the section for redirects, it can be inferred by piecing together information from different sections and we have observed the behavior in other major HTTP client implementations like curl and web browsers. Because the vulnerability requires a previously trusted service to become compromised in order to have an impact on confidentiality we believe the exploitability of this vulnerability is low. Additionally, many users aren't putting sensitive data in HTTP request bodies, if this is the case then this vulnerability isn't exploitable. Both of the following conditions must be true to be affected by this vulnerability: 1. Using urllib3 and submitting sensitive information in the HTTP request body (such as form data or JSON) and 2. The origin service is compromised and starts redirecting using 301, 302, or 303 to a malicious peer or the",
+   "id": "PYSEC-2023-212",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-10-17T20:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.0.0"
+     },
+     {
+      "fixed": "2.0.7"
+     },
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.26.18"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2026-44431",
+    "GHSA-qccp-gfcp-xxvc"
+   ],
+   "details": "urllib3 is an HTTP client library for Python. From 1.23 to before 2.7.0, cross-origin redirects followed from the low-level API via ProxyManager.connection_from_url().urlopen(..., assert_same_host=False) still forward these sensitive headers. This vulnerability is fixed in 2.7.0.",
+   "id": "PYSEC-2026-141",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-05-13T16:16:57.150Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.23"
+     },
+     {
+      "fixed": "2.7.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2026-44432",
+    "GHSA-mf9v-mfxr-j63j"
+   ],
+   "details": "urllib3 is an HTTP client library for Python. From 2.6.0 to before 2.7.0, urllib3 could decompress the whole response instead of the requested portion (1) during the second HTTPResponse.read(amt=N) call when the response was decompressed using the official Brotli library or (2) when HTTPResponse.drain_conn() was called after the response had been read and decompressed partially (compression algorithm did not matter here). These issues could cause urllib3 to fully decode a small amount of highly compressed data in a single operation. This could result in excessive resource consumption (high CPU usage and massive memory allocation for the decompressed data) on the client side. This vulnerability is fixed in 2.7.0.",
+   "id": "PYSEC-2026-142",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-05-13T16:16:57.303Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.6.0"
+     },
+     {
+      "fixed": "2.7.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2025-66471",
+    "GHSA-2xpw-w6gg-jr37"
+   ],
+   "details": "### Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.5.0/advanced-usage.html#streaming-and-i-o) is designed for the efficient handling of large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once.\n\nWhen streaming a compressed response, urllib3 can perform decoding or decompression based on the HTTP `Content-Encoding` header (e.g., `gzip`, `deflate`, `br`, or `zstd`). The library must read compressed data from the network and decompress it until the requested chunk size is met. Any resulting decompressed data that exceeds the requested amount is held in an internal buffer for the next read operation.\n\nThe decompression logic could cause urllib3 to fully decode a small amount of highly compressed data in a single operation. This can result in excessive resource consumption (high CPU usage and massive memory allocation for the decompressed data; CWE-409) on the client side, even if the application only requested a small chunk of data.\n\n\n### Affected usages\n\nApplications and libraries using urllib3 version 2.5.0 and earlier to stream large compressed responses or content from untrusted sources.\n\n`stream(",
+   "id": "PYSEC-2026-1994",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:03:12.332335Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.0"
+     },
+     {
+      "fixed": "2.6.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3 streaming API improperly handles highly compressed data"
+  },
+  {
+   "aliases": [
+    "CVE-2024-37891",
+    "GHSA-34jh-p97f-mpxf"
+   ],
+   "details": "When using urllib3's proxy support with `ProxyManager`, the `Proxy-Authorization` header is only sent to the configured proxy, as expected.\n\nHowever, when sending HTTP requests *without* using urllib3's proxy support, it's possible to accidentally configure the `Proxy-Authorization` header even though it won't have any effect as the request is not using a forwarding proxy or a tunneling proxy. In those cases, urllib3 doesn't treat the `Proxy-Authorization` HTTP header as one carrying authentication material and thus doesn't strip the header on cross-origin redirects.\n\nBecause this is a highly unlikely scenario, we believe the severity of this vulnerability is low for almost all users. Out of an abundance of caution urllib3 will automatically strip the `Proxy-Authorization` header during cross-origin redirects to avoid the small chance that users are doing this on accident.\n\nUsers should use urllib3's proxy support or disable automatic redirects to achieve safe processing of the `Proxy-Authorization` header, but we still decided to strip the header by default in order to further protect users who aren't using the correct approach.\n\n## Affected usages\n\nWe believe the number of usages",
+   "id": "PYSEC-2026-1995",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T14:34:34.848392Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "1.26.19"
+     },
+     {
+      "introduced": "2.0.0"
+     },
+     {
+      "fixed": "2.2.2"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3's Proxy-Authorization request header isn't stripped during cross-origin redirects"
+  },
+  {
+   "aliases": [
+    "CVE-2026-21441",
+    "GHSA-38jv-5279-wg99"
+   ],
+   "details": "### Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.6.2/advanced-usage.html#streaming-and-i-o) is designed for the efficient handling of large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once.\n\nurllib3 can perform decoding or decompression based on the HTTP `Content-Encoding` header (e.g., `gzip`, `deflate`, `br`, or `zstd`). When using the streaming API, the library decompresses only the necessary bytes, enabling partial content consumption.\n\nHowever, for HTTP redirect responses, the library would read the entire response body to drain the connection and decompress the content unnecessarily. This decompression occurred even before any read methods were called, and configured read limits did not restrict the amount of decompressed data. As a result, there was no safeguard against decompression bombs. A malicious server could exploit this to trigger excessive resource consumption on the client (high CPU usage and large memory allocations for decompressed data; CWE-409).\n\n### Affected usages\n\nApplications and libraries using urllib3 version 2.6.2 and earlier to stream content from untrusted sources",
+   "id": "PYSEC-2026-1996",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:03:16.841533Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.22"
+     },
+     {
+      "fixed": "2.6.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Decompression-bomb safeguards bypassed when following HTTP redirects (streaming API)"
+  },
+  {
+   "aliases": [
+    "CVE-2025-50182",
+    "GHSA-48p4-8xcf-vxj5"
+   ],
+   "details": "urllib3 [supports](https://urllib3.readthedocs.io/en/2.4.0/reference/contrib/emscripten.html) being used in a Pyodide runtime utilizing the [JavaScript Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) or falling back on [XMLHttpRequest](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest). This means you can use Python libraries to make HTTP requests from your browser or Node.js. Additionally, urllib3 provides [a mechanism](https://urllib3.readthedocs.io/en/2.4.0/user-guide.html#retrying-requests) to control redirects.\n\nHowever, the `retries` and `redirect` parameters are ignored with Pyodide; the runtime itself determines redirect behavior.\n\n\n## Affected usages\n\nAny code which relies on urllib3 to control the number of redirects for an HTTP request in a Pyodide runtime.\n\n\n## Impact\n\nRedirects are often used to exploit SSRF vulnerabilities. An application attempting to mitigate SSRF or open redirect vulnerabilities by disabling redirects may remain vulnerable if a Pyodide runtime redirect mechanism is unsuitable.\n\n\n## Remediation\n\nIf you use urllib3 in Node.js, upgrade to a patched version of urllib3.\n\nUnfortunately, browsers provide no suitable wa",
+   "id": "PYSEC-2026-1997",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:02:55.593591Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.2.0"
+     },
+     {
+      "fixed": "2.5.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3 does not control redirects in browsers and Node.js"
+  },
+  {
+   "aliases": [
+    "CVE-2025-66418",
+    "GHSA-gm62-xv2j-4w53"
+   ],
+   "details": "## Impact\n\nurllib3 supports chained HTTP encoding algorithms for response content according to RFC 9110 (e.g., `Content-Encoding: gzip, zstd`).\n\nHowever, the number of links in the decompression chain was unbounded allowing a malicious server to insert a virtually unlimited number of compression steps leading to high CPU usage and massive memory allocation for the decompressed data.\n\n\n## Affected usages\n\nApplications and libraries using urllib3 version 2.5.0 and earlier for HTTP requests to untrusted sources unless they disable content decoding explicitly.\n\n\n## Remediation\n\nUpgrade to at least urllib3 v2.6.0 in which the library limits the number of links to 5.\n\nIf upgrading is not immediately possible, use [`preload_content=False`](https://urllib3.readthedocs.io/en/2.5.0/advanced-usage.html#streaming-and-i-o) and ensure that `resp.headers[\"content-encoding\"]` contains a safe number of encodings before reading the response content.",
+   "id": "PYSEC-2026-1998",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:03:12.278581Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.24"
+     },
+     {
+      "fixed": "2.6.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3 allows an unbounded number of links in the decompression chain"
+  },
+  {
+   "aliases": [
+    "CVE-2025-50181",
+    "GHSA-pq67-6m6q-mj2v"
+   ],
+   "details": "urllib3 handles redirects and retries using the same mechanism, which is controlled by the `Retry` object. The most common way to disable redirects is at the request level, as follows:\n\n```python\nresp = urllib3.request(\"GET\", \"https://httpbin.org/redirect/1\", redirect=False)\nprint(resp.status)\n# 302\n```\n\nHowever, it is also possible to disable redirects, for all requests, by instantiating a `PoolManager` and specifying `retries` in a way that disable redirects:\n\n```python\nimport urllib3\n\nhttp = urllib3.PoolManager(retries=0)  # should raise MaxRetryError on redirect\nhttp = urllib3.PoolManager(retries=urllib3.Retry(redirect=0))  # equivalent to the above\nhttp = urllib3.PoolManager(retries=False)  # should return the first response\n\nresp = http.request(\"GET\", \"https://httpbin.org/redirect/1\")\n```\n\nHowever, the `retries` parameter is currently ignored, which means all the above examples don't disable redirects.\n\n## Affected usages\n\nPassing `retries` on `PoolManager` instantiation to disable redirects or restrict their number.\n\nBy default, requests and botocore users are not affected.\n\n## Impact\n\nRedirects are often used to exploit SSRF vulnerabilities. An application attempting to mit",
+   "id": "PYSEC-2026-1999",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T16:02:55.519678Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.5.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3 redirects are not disabled when retries are disabled on PoolManager instantiation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97687",
+    "GHSA-8988-9cw3-xx77"
+   ],
+   "details": "## Impact\n\nurllib3 supports configuring TLS independently for an HTTPS proxy and the target server.\n\n`proxy_ssl_context`, `proxy_assert_hostname`, and `proxy_assert_fingerprint` configure the TLS connection to the proxy. `ssl_context` and the other target-specific TLS parameters configure the connection to the target server.\n\nIn urllib3 versions 1.26.0 through 2.7.0, these configurations were not consistently separated. Depending on the proxy mode, urllib3 could:\n\n1. Ignore `proxy_ssl_context` and use the target server's SSL context for the TLS connection to an HTTPS forwarding proxy.\n2. Override the HTTPS proxy's certificate-verification policy with the target server's certificate-verification policy.\n3. Apply target-specific SNI, hostname assertions, certificate fingerprint assertions, or TLS client credentials to the TLS connection to an HTTPS forwarding proxy.\n\nIn particular, configuring `cert_reqs=\"CERT_NONE\"` for a target server could overwrite the `verify_mode` of the SSL context configured for the HTTPS proxy. This modification occurred in place and persisted on the context object, potentially disabling proxy certificate verification for later connections that reused the sa",
+   "id": "PYSEC-2026-4175",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-01T16:38:40.937127Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.26.0"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3: HTTPS proxy TLS configuration may be ignored or overridden"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97688",
+    "GHSA-gh4c-6fx4-qh6g"
+   ],
+   "details": "### Impact\n\nurllib3's streaming API is designed for the efficient handling of large HTTP responses by reading content in chunks instead of loading the entire response body into memory at once.\n\nurllib3 can decompress response bodies according to the HTTP `Content-Encoding` header. When streaming a compressed, chunked response, urllib3 first consumes data already buffered by the decoder before reading the next HTTP chunk.\n\nHowever, urllib3 versions from 2.6.2 through 2.7.0 could enter an infinite loop when a chunked response contained bytes after the end of the Deflate stream. If the decompressed body exceeded the requested streaming chunk size, Python's zlib implementation could retain the trailing bytes as unconsumed input after reaching the end of the compressed stream. urllib3 would repeatedly attempt to decode those same bytes without making progress or reading more data from the network.\n\nA malicious server could exploit this behavior to cause excessive CPU usage and prevent the affected request from completing on the client. Network read timeouts would not interrupt the loop because no further socket operation was required.\n\n### Affected usages\n\nApplications and libraries usi",
+   "id": "PYSEC-2026-4176",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-01T16:38:41.188251Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.6.2"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3: Chunked Deflate streaming can enter an infinite loop"
+  },
+  {
+   "aliases": [
+    "CVE-2026-97689",
+    "GHSA-vxq7-64xx-v4gw"
+   ],
+   "details": "## Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.7.0/advanced-usage.html#streaming-and-i-o) is designed for efficiently handling large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once. When decoding a [chunked-transfer-encoded response](https://httpwg.org/specs/rfc9112.html#chunked.encoding), this API reads each chunk's size field by buffering until it sees `\\n` or EOF.\n\nA malicious HTTP server can return `Transfer-Encoding: chunked` and then send a very long run of bytes without any newline, causing the streaming client to buffer that entire run before urllib3 can reject the chunk size as invalid and allocate more memory than intended.\n\nTo fix the issue, we'll reject chunk-size fields larger than 65536 bytes, as already done in the non-streaming case, which is currently handled by the Python standard library. Note that this only applies to reading the chunk-size field, not the chunk data, which is already handled correctly. Thus, there shouldn't be any impact for non-malicious servers.\n\n## Affected usages\n\nApplications and libraries using urllib3 versions earlier than 2.8.0 may be affected whe",
+   "id": "PYSEC-2026-4177",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-01T16:38:41.098900Z",
+   "ranges": [
+    [
+     {
+      "introduced": "1.10.3"
+     },
+     {
+      "fixed": "2.8.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "urllib3: HTTPResponse.stream()/read_chunked() buffers an unbounded chunk-size line into memory"
+  }
+ ]
+}

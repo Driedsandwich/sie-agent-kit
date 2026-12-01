@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "prefect-renovate[bot]",
+ "base_ref": "main",
+ "head_ref": "renovate/python-dependencies",
+ "merge_commit": "e516d51cc39ee055b5539146ce94e432575abeb3",
+ "merged": true,
+ "merged_at": "2026-10-23T16:18:54Z",
+ "number": 23164,
+ "title": "chore(deps): Update python dependencies",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23164"
+}

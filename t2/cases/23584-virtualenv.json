@@ -1,0 +1,91 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "BIT-virtualenv-2026-115586",
+    "CVE-2026-115586",
+    "PYSEC-2026-4402"
+   ],
+   "details": "## Summary\n\nThe bash activator puts the caller-supplied prompt value into `PS1` unescaped whenever `promptvars` is off at activation time, and assumes prompt expansion can never run afterwards. `promptvars` and posix mode are runtime shell state, not a property of the activation moment: re-enabling prompt expansion in the same shell (`shopt -s promptvars`, `set -o posix`) or starting an interactive child bash that inherits the exported `PS1` makes bash expand the stored value and run the command substitution in it. An attacker who controls the prompt value gets command execution as the user wh",
+   "fixed_by_this_change": true,
+   "id": "GHSA-cx6f-vjhg-g3cc",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "21.14.9"
+     },
+     {
+      "fixed": "21.14.13"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "virtualenv: Bash activator leaves the --prompt value unescaped in PS1 when promptvars is off, so prompt expansion later executes it (regression in 21.14.9)"
+  },
+  {
+   "aliases": [
+    "BIT-virtualenv-2026-115586",
+    "CVE-2026-115586",
+    "GHSA-cx6f-vjhg-g3cc"
+   ],
+   "details": "virtualenv is a tool for creating isolated virtual python environments. From 21.14.9 until 21.14.13, the bash bin/activate script can copy an attacker-controlled --prompt value into PS1 without escaping dollar signs or backticks when both promptvars and POSIX mode are disabled during activation. Re-enabling promptvars, running set -o posix, or starting an interactive child bash that inherits the exported PS1 can then expand command substitution in the stored VIRTUAL_ENV_PROMPT value and execute commands as the user who activates the environment. This issue is fixed in version 21.14.13.",
+   "fixed_by_this_change": true,
+   "id": "PYSEC-2026-4402",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "21.14.9"
+     },
+     {
+      "fixed": "21.14.13"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "virtualenv"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1933,
+  "symbol_files": []
+ },
+ "case_id": "prefect-23584-virtualenv",
+ "declared_specs": [
+  "virtualenv>=20.29.2"
+ ],
+ "ecosystem": "PyPI",
+ "from_version": "21.14.9",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "21.14.13",
+  "pinned_before": "21.14.9"
+ },
+ "package": "virtualenv",
+ "pr": {
+  "head_ref": "dependabot/uv/virtualenv-21.14.13",
+  "merge_commit": "ac7b183238ad6e47e6d2479d7a548ba23209960b",
+  "merged_at": "2026-10-26T03:39:51Z",
+  "number": 23584,
+  "parent_commit": "fa93ba2569274e61a5dd9d39c5b91824475a8521",
+  "title": "Bump virtualenv from 21.14.9 to 21.14.13",
+  "url": "https://github.com/PrefectHQ/prefect/pull/23584"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "21.14.13"
+}

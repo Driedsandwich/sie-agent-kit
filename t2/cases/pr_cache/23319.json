@@ -1,0 +1,14 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-54p9-h82j-f925"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/multidict-6.9.1",
+ "merge_commit": "1344dcf4aec10590e32c453d78b1f8954abc88ab",
+ "merged": true,
+ "merged_at": "2026-10-09T21:07:52Z",
+ "number": 23319,
+ "title": "Bump multidict from 6.7.0 to 6.9.1",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23319"
+}

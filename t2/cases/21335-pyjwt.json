@@ -1,0 +1,87 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-32597",
+    "PYSEC-2026-120"
+   ],
+   "details": "## Summary\n\nPyJWT does not validate the `crit` (Critical) Header Parameter defined in\nRFC 7515 \u00a74.1.11. When a JWS token contains a `crit` array listing\nextensions that PyJWT does not understand, the library accepts the token\ninstead of rejecting it. This violates the **MUST** requirement in the RFC.\n\nThis is the same class of vulnerability as CVE-2025-59420 (Authlib),\nwhich received CVSS 7.5 (HIGH).\n\n---\n\n## RFC Requirement\n\nRFC 7515 \u00a74.1.11:\n\n> The \"crit\" (Critical) Header Parameter indicates that extensions to this\n> specification and/or [JWA] are being used that **MUST** be understood and\n",
+   "fixed_by_this_change": true,
+   "id": "GHSA-752w-5fwx-jx9f",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.12.0"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "PyJWT accepts unknown `crit` header extensions"
+  },
+  {
+   "aliases": [
+    "CVE-2026-32597",
+    "GHSA-752w-5fwx-jx9f"
+   ],
+   "details": "PyJWT is a JSON Web Token implementation in Python. Prior to 2.12.0, PyJWT does not validate the crit (Critical) Header Parameter defined in RFC 7515 \u00a74.1.11. When a JWS token contains a crit array listing extensions that PyJWT does not understand, the library accepts the token instead of rejecting it. This violates the MUST requirement in the RFC. This vulnerability is fixed in 2.12.0.",
+   "fixed_by_this_change": true,
+   "id": "PYSEC-2026-120",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.12.0"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "jwt"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1762,
+  "symbol_files": []
+ },
+ "case_id": "prefect-21335-pyjwt",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "2.10.1",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "2.12.0",
+  "pinned_before": "2.10.1"
+ },
+ "package": "pyjwt",
+ "pr": {
+  "head_ref": "dependabot/uv/pyjwt-2.12.0",
+  "merge_commit": "d8919a8ba06c59d2c083028a670145e394de3c1e",
+  "merged_at": "2026-03-27T20:32:33Z",
+  "number": 21335,
+  "parent_commit": "bf41a896dfb91548cf5a9bbded3574782afbfcbd",
+  "title": "chore(deps): bump pyjwt from 2.10.1 to 2.12.0",
+  "url": "https://github.com/PrefectHQ/prefect/pull/21335"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "2.12.0"
+}

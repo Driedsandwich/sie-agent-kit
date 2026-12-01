@@ -1,0 +1,10 @@
+{
+  "item_id": "case_03_photo_hindi",
+  "form": "photo",
+  "text": "भुगतान सफल\n₹ १,१८०\nभेजने वाला: ज़ेड ट्रेडर्स\nUPI संदर्भ: 504813277702",
+  "language": "hi-Deva",
+  "model": "example/ocr (placeholder: synthetic fixture text, no model was run)",
+  "processed_at": "2025-02-11T20:05:00Z",
+  "runtime": "batch",
+  "note": "Synthetic stand-in for a batch OCR result."
+}

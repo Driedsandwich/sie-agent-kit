@@ -1,0 +1,10 @@
+{
+  "item_id": "case_02_voice_hinglish",
+  "form": "voice",
+  "text": "Namaste, main Lantern Supply se bol raha hu. Kal tak 1,180 rupaye bhej dunga.",
+  "language": "hi-Latn",
+  "model": "example/speech-to-text (placeholder: synthetic fixture text, no model was run)",
+  "processed_at": "2025-02-11T20:00:00Z",
+  "runtime": "batch",
+  "note": "Synthetic stand-in for a batch speech-to-text result."
+}

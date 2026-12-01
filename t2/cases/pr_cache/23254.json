@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/tornado-6.5.9",
+ "merge_commit": "cce67162b0a79a75ef39cb0aec06b2adc9c3b05a",
+ "merged": true,
+ "merged_at": "2026-10-05T16:00:55Z",
+ "number": 23254,
+ "title": "Bump tornado from 6.5.8 to 6.5.9",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23254"
+}

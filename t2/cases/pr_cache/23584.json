@@ -1,0 +1,14 @@
+{
+ "advisory_ids_in_body": [
+  "GHSA-cx6f-vjhg-g3cc"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/virtualenv-21.14.13",
+ "merge_commit": "ac7b183238ad6e47e6d2479d7a548ba23209960b",
+ "merged": true,
+ "merged_at": "2026-10-26T03:39:51Z",
+ "number": 23584,
+ "title": "Bump virtualenv from 21.14.9 to 21.14.13",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23584"
+}

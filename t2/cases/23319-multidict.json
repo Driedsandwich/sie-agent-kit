@@ -1,0 +1,87 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-104874",
+    "PYSEC-2026-4244"
+   ],
+   "details": "## Description\n\nA reference leak in the items-view union and subtraction operators of aio-libs/multidict 6.7.0 through 6.9.0 (C extension) lets a remote client drive unbounded, unreclaimable memory growth by having each operand element leak one key-identity object and one value object. The reflected-union path (`operand | d.items()`, `multidict_itemsview_or2_impl`) and the subtraction path (`d.items() - operand`, `multidict_itemsview_sub1_impl`) parse each element into new strong references but release only the tuple wrapper, never the identity and value. Servers in the aio-libs stack build th",
+   "fixed_by_this_change": true,
+   "id": "GHSA-54p9-h82j-f925",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "6.7.0"
+     },
+     {
+      "fixed": "6.9.1"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Multidict: Reference leak in CIMultiDict/MultiDict items-view union and subtraction"
+  },
+  {
+   "aliases": [
+    "CVE-2026-104874",
+    "GHSA-54p9-h82j-f925"
+   ],
+   "details": "## Description\n\nA reference leak in the items-view union and subtraction operators of aio-libs/multidict 6.7.0 through 6.9.0 (C extension) lets a remote client drive unbounded, unreclaimable memory growth by having each operand element leak one key-identity object and one value object. The reflected-union path (`operand | d.items()`, `multidict_itemsview_or2_impl`) and the subtraction path (`d.items() - operand`, `multidict_itemsview_sub1_impl`) parse each element into new strong references but release only the tuple wrapper, never the identity and value. Servers in the aio-libs stack build th",
+   "fixed_by_this_change": true,
+   "id": "PYSEC-2026-4244",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "6.7.0"
+     },
+     {
+      "fixed": "6.9.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Multidict: Reference leak in CIMultiDict/MultiDict items-view union and subtraction"
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "multidict"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1915,
+  "symbol_files": []
+ },
+ "case_id": "prefect-23319-multidict",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "6.7.0",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "6.9.1",
+  "pinned_before": "6.7.0"
+ },
+ "package": "multidict",
+ "pr": {
+  "head_ref": "dependabot/uv/multidict-6.9.1",
+  "merge_commit": "1344dcf4aec10590e32c453d78b1f8954abc88ab",
+  "merged_at": "2026-10-09T21:07:52Z",
+  "number": 23319,
+  "parent_commit": "c7bccc94ff95338ed3cb5fb8038e529023459a5e",
+  "title": "Bump multidict from 6.7.0 to 6.9.1",
+  "url": "https://github.com/PrefectHQ/prefect/pull/23319"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "6.9.1"
+}

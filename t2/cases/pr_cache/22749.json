@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/h2-4.4.1",
+ "merge_commit": "28fe9b8598318f9a90a30d1cfb011d998df32277",
+ "merged": true,
+ "merged_at": "2026-08-07T18:24:15Z",
+ "number": 22749,
+ "title": "chore(deps): bump h2 from 4.3.0 to 4.4.1",
+ "url": "https://github.com/PrefectHQ/prefect/pull/22749"
+}

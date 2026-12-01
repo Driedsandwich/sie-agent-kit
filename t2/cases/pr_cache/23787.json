@@ -1,0 +1,15 @@
+{
+ "advisory_ids_in_body": [
+  "CVE-2026-49272",
+  "GHSA-3jp2-3mrg-2vxc"
+ ],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/oauthlib-4.0.1",
+ "merge_commit": "3bd3fd25e34f8519f54293c5df2c3b4784c78c09",
+ "merged": true,
+ "merged_at": "2026-11-06T18:48:50Z",
+ "number": 23787,
+ "title": "Bump oauthlib from 4.0.0 to 4.0.1",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23787"
+}

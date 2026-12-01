@@ -1,0 +1,87 @@
+{
+ "advisories": [
+  {
+   "aliases": [
+    "CVE-2026-102598",
+    "PYSEC-2026-4312"
+   ],
+   "details": "Werkzeug's `safe_join` function allows Windows device names as filenames when they have an empty ADS marker on NTFS.\n\nThis was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact Windows allows special device names with an empty ADS marker, such as `NUL:`.\n\n`send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows and NTFS, and the requested path ends with a special device name, the file will be opened succ",
+   "fixed_by_this_change": true,
+   "id": "GHSA-g6x2-hccm-hh4m",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.9"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Werkzeug safe_join() allows Windows special device names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-102598",
+    "GHSA-g6x2-hccm-hh4m"
+   ],
+   "details": "Werkzeug's `safe_join` function allows Windows device names as filenames when they have an empty ADS marker on NTFS.\n\nThis was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact Windows allows special device names with an empty ADS marker, such as `NUL:`.\n\n`send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows and NTFS, and the requested path ends with a special device name, the file will be opened succ",
+   "fixed_by_this_change": true,
+   "id": "PYSEC-2026-4312",
+   "mentioned_in_pr": true,
+   "named_imports": [],
+   "named_symbols": [],
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.1.9"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Werkzeug safe_join() allows Windows special device names"
+  }
+ ],
+ "answer": {
+  "import_files": [],
+  "import_files_in_src": [],
+  "import_names": [
+   "werkzeug"
+  ],
+  "method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+  "named_symbols": [],
+  "osv_names_symbols": false,
+  "python_files_scanned": 1915,
+  "symbol_files": []
+ },
+ "case_id": "prefect-23317-werkzeug",
+ "declared_specs": [],
+ "ecosystem": "PyPI",
+ "from_version": "3.1.6",
+ "label_method": "ast.walk over every .py file at the parent commit; a file is an answer when it has `import <name>[.x]` or `from <name>[.x] import ...` for a top-level name of the package (relative imports ignored). symbol_files are the subset that reference a symbol named by the advisory (OSV ecosystem_specific.imports), when OSV names any.",
+ "label_source": "mechanical",
+ "lock": {
+  "file": "uv.lock",
+  "pinned_after": "3.1.9",
+  "pinned_before": "3.1.6"
+ },
+ "package": "werkzeug",
+ "pr": {
+  "head_ref": "dependabot/uv/werkzeug-3.1.9",
+  "merge_commit": "b31e1e8322513a93ce67c5cb6e4b02f828730966",
+  "merged_at": "2026-10-09T21:07:24Z",
+  "number": 23317,
+  "parent_commit": "97a5e4ef92e90c7dd136195ba6aad918f81ab95e",
+  "title": "Bump werkzeug from 3.1.6 to 3.1.9",
+  "url": "https://github.com/PrefectHQ/prefect/pull/23317"
+ },
+ "repo": "PrefectHQ/prefect",
+ "to_version": "3.1.9"
+}

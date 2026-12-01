@@ -1,0 +1,12 @@
+{
+ "advisory_ids_in_body": [],
+ "author": "dependabot[bot]",
+ "base_ref": "main",
+ "head_ref": "dependabot/uv/oauthlib-4.0.0",
+ "merge_commit": "686d93ee93b8f44abe935e4a00cf80349990b9a5",
+ "merged": true,
+ "merged_at": "2026-10-01T17:58:12Z",
+ "number": 23251,
+ "title": "Bump oauthlib from 3.3.1 to 4.0.0",
+ "url": "https://github.com/PrefectHQ/prefect/pull/23251"
+}

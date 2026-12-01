@@ -1,0 +1,88 @@
+{
+ "package": "graphql-core",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2026-119286"
+   ],
+   "details": "### Summary\n\nWhen a validation was aborted because the document contained more errors than allowed by `max_errors` (100 by default), `validate()` raised a single module-level `ValidationAbortedError` instance. Python appends the frames of every `raise` to the existing `__traceback__` of an exception that is raised again, so every aborted validation extended the traceback of this shared error. That traceback kept the frames, and with them the document, the validation context and all errors of every aborted validation, alive for the lifetime of the process.\n\n### Details\n\nAny client can trigger an aborted validation by sending a small document with more than 100 validation errors, e.g. 101 unknown fields. No authentication is required, and since validation runs before execution, depth limiters and complexity analyzers do not prevent it. Each such request permanently retained about 124 KiB on CPython 3.12, without an upper limit, so memory grew with every request until the process was restarted or killed.\n\nGraphQL.js uses a shared error object at the same place, but JavaScript errors capture their stack trace only once when they are created, so it is not affected. GraphQL-core 3.2 crea",
+   "id": "GHSA-mpqx-q82w-9x46",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-30T22:58:31Z",
+   "ranges": [
+    [
+     {
+      "introduced": "3.3.0a3"
+     },
+     {
+      "fixed": "3.3.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "GraphQL-core has denial of service via memory leak in aborted validations"
+  },
+  {
+   "aliases": [
+    "CVE-2026-75508"
+   ],
+   "details": "### Summary\n\nThe parser's `max_tokens` limit \u2014 the documented defence against oversized GraphQL\ndocuments \u2014 did not count comment tokens. A document padded with comments could\ntherefore pass a `max_tokens` check of any size while still allocating one `Token`\nobject per comment, all of which stay reachable for the lifetime of the parsed\ndocument. A 38 MB comment-padded payload allocated roughly 92 MB of additional\nresident memory with `max_tokens=5` in force.\n\n### Details\n\n`Lexer.lookahead()` reads tokens one at a time and skips over comments, returning only\nthe first non-comment token. Each skipped comment is nevertheless fully tokenized,\nallocated as a `Token` object, and linked into the persistent token list via\n`token.next` / `token.prev` \u2014 the chain that powers source-location reporting, and\nwhich is retained as long as the document is.\n\n`Parser.advance_lexer()` incremented the token counter only for the tokens the lexer\nactually returned. Comments were therefore invisible to the accounting, and\n`max_tokens` bounded only the *non-comment* tokens.\n\nThe practical consequence is a gap between what users reasonably believe `max_tokens`\nprotects and what it did protect. The limit wa",
+   "id": "GHSA-r77w-qph3-7vf8",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-22T16:27:14Z",
+   "ranges": [
+    [
+     {
+      "introduced": "3.2.3"
+     },
+     {
+      "fixed": "3.2.12"
+     }
+    ],
+    [
+     {
+      "introduced": "3.3.0a3"
+     },
+     {
+      "fixed": "3.3.0rc1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "GraphQL-core: Denial of service via comment tokens bypassing the parser's max_tokens limit"
+  },
+  {
+   "aliases": [
+    "CVE-2026-75507"
+   ],
+   "details": "### Summary\n\nThe `OverlappingFieldsCanBeMerged` validation rule can be driven into quadratic \u2014 and\nin the worst case `O(n\u00b2\u00b7m\u00b2)` \u2014 running time by a small, highly compressible query. A\nsingle 364 KB document can occupy one CPU core for over five minutes during\n*validation*, before any resolver runs. Because the rule is part of `specified_rules`\nand therefore enabled by default, every GraphQL-core based server is affected at\ndefault settings.\n\n### Details\n\n`OverlappingFieldsCanBeMerged` compares every pair of fields that share a response\nname and recurses into their sub-selections. The memoization added for\nCVE-2023-26144 (`GHSA-9pv7-vfvm-6vr7`) is keyed by **named fragment** identity, so it\ndoes not cover this path: inline fragments are flattened into the parent selection\nset before the cache is consulted, and therefore every pair is re-compared from\nscratch at every nesting level.\n\nRepeating an inline fragment that selects the same response name at two nesting\nlevels multiplies the two effects. There was no comparison budget and no validation\ntimeout, so the rule ran to completion regardless of cost.\n\nThe cost is incurred in the **validation phase**, which is what makes this hard t",
+   "id": "GHSA-vj8h-fx38-h3vc",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-22T16:26:40Z",
+   "ranges": [
+    [
+     {
+      "introduced": "3.0.0"
+     },
+     {
+      "fixed": "3.2.12"
+     }
+    ],
+    [
+     {
+      "introduced": "3.3.0a1"
+     },
+     {
+      "fixed": "3.3.0rc1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "GraphQL-core: Denial of service via quadratic complexity in the OverlappingFieldsCanBeMerged validation rule"
+  }
+ ]
+}

@@ -1,0 +1,390 @@
+{
+ "package": "snowflake-connector-python",
+ "source": "https://api.osv.dev/v1/query",
+ "vulns": [
+  {
+   "aliases": [
+    "CVE-2025-24793",
+    "PYSEC-2025-26"
+   ],
+   "details": "### Issue\nSnowflake discovered and remediated a vulnerability in the Snowflake Connector for Python. A function from the snowflake.connector.pandas_tools module is vulnerable to SQL injection.\n\nThis vulnerability affects versions 2.2.5 through 3.13.0. Snowflake fixed the issue in version 3.13.1.\n\n### Vulnerability Details\nA function from the snowflake.connector.pandas_tools module is not sanitizing all of its arguments, and queries using them are not parametrized. An attacker controlling these arguments could achieve SQL injection by passing crafted input. Any SQL executed that way by an attacker would still run in the context of the current session.\n\n### Solution\nSnowflake released version 3.13.1 of the Snowflake Connector for Python, which fixes this issue. We recommend users upgrade to version 3.13.1.\n\n### Additional Information\nIf you discover a security vulnerability in one of our products or websites, please report the issue to HackerOne. For more information, please see our [Vulnerability Disclosure Policy](https://hackerone.com/snowflake?type=team).",
+   "id": "GHSA-2vpq-fh52-j3wv",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-01-29T20:50:33Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.2.5"
+     },
+     {
+      "fixed": "3.13.1"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "snowflake-connector-python vulnerable to SQL Injection in write_pandas"
+  },
+  {
+   "aliases": [
+    "CVE-2022-42965",
+    "PYSEC-2026-922"
+   ],
+   "details": "An exponential ReDoS (Regular Expression Denial of Service) can be triggered in the snowflake-connector-python PyPI package, when an attacker is able to supply arbitrary input to the get_file_transfer_type method.",
+   "id": "GHSA-4r6j-fwcx-94cf",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2022-11-10T12:01:17Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.8.2"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "snowflake-connector-python is vulnerable to Regular Expression Denial of Service (ReDoS)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-15925",
+    "PYSEC-2026-3920"
+   ],
+   "details": "Improper TLS hostname verification in Snowflake Connector for Python versions prior to 4.7.1 and 3.18.1 may have allowed a network-positioned attacker to bypass certificate hostname validation on HTTPS connections made by the connector. An attacker with on-path network access could exploit this by intercepting or redirecting network traffic and presenting a certificate signed by any trusted CA for any domain, causing the connector to accept connections without validating that the certificate matched the requested hostname. Successful exploitation requires an on-path traffic interception capability (e.g. ARP/DNS poisoning, rogue access point, BGP hijacking, or malicious proxy/exit node). This vulnerability may have exposed credentials, query data, and staged file contents to interception and tampering, and may have enabled the attacker to issue arbitrary SQL within the context of the victim's connector session. Impact is limited by the privileges of the affected Snowflake role. The fix is available in Snowflake Connector for Python versions 4.7.1 and 3.18.1. Users must manually upgrade.",
+   "id": "GHSA-5cc2-282f-jjq2",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-16T09:32:17Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.18.1"
+     }
+    ],
+    [
+     {
+      "introduced": "4.0.0"
+     },
+     {
+      "fixed": "4.7.1"
+     }
+    ]
+   ],
+   "severity": "CRITICAL",
+   "summary": "Snowflake Connector for Python improperly verifies TLS hostnames"
+  },
+  {
+   "aliases": [
+    "CVE-2024-49750",
+    "PYSEC-2024-191"
+   ],
+   "details": "### Issue\nSnowflake recently learned about and remediated a set of vulnerabilities in the Snowflake Connector for Python. Under specific conditions, certain users credentials (or portions of those credentials) were logged locally by the Connector to the users own systems. The credentials were not logged by Snowflake.\n\nThese vulnerabilities affect versions up to and including 3.12.2. Snowflake fixed the issue in version 3.12.3.\n\n### Vulnerability Details\nWhen the logging level was set by the user to DEBUG, the Connector could have logged Duo passcodes (when specified via the \u201cpasscode\u201d parameter) and Azure SAS tokens. Additionally, the [SecretDetector](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-example#logging) logging formatter, if enabled, contained bugs which caused it to not fully redact JWT tokens and certain private key formats.\n\n### Solution\nSnowflake released version 3.12.3 of the Snowflake Connector for Python, which fixes these issues. We recommend users upgrade to version 3.12.3 and review their logs for any potentially sensitive information that may have been captured.\n\n### Additional Information\nIf you discover a security vulnerabili",
+   "id": "GHSA-5vvg-pvhp-hv2m",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-10-24T22:42:26Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.12.3"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "The Snowflake Connector for Python stores sensitive data in logs"
+  },
+  {
+   "aliases": [
+    "CVE-2023-34233",
+    "PYSEC-2023-88"
+   ],
+   "details": "### Issue\nSnowflake was informed via our bug bounty program of a command injection vulnerability in the Snowflake Python connector via SSO browser URL authentication. \n\n### Impacted driver package: \nsnowflake-connector-python\n\n### Impacted version range: \nbefore [Version 3.0.2](https://community.snowflake.com/s/article/Snowflake-Connector-for-Python-Release-Notes)\n\n### Attack Scenario\nIn order to exploit the potential for command injection, an attacker would need to be successful in (1) establishing a malicious resource and (2) redirecting users to utilize the resource. The attacker could set up a malicious, publicly accessible server which responds to the SSO URL with an attack payload. If the attacker then tricked a user into visiting the maliciously crafted connection URL, the user\u2019s local machine would render the malicious payload, leading to a remote code execution. \n\nThis attack scenario can be mitigated through URL whitelisting as well as common anti-phishing resources.   \n\n### Solution\nOn March 23rd, 2023, Snowflake merged a patch that fixed a command injection vulnerability in the Snowflake Python connector via SSO browser URL authentication. The vulnerability affected the",
+   "id": "GHSA-5w5m-pfw9-c8fp",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-06-09T22:53:14Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.0.2"
+     }
+    ]
+   ],
+   "severity": "HIGH",
+   "summary": "Snowflake Python Connector vulnerable to Command Injection"
+  },
+  {
+   "aliases": [
+    "CVE-2025-24794",
+    "PYSEC-2025-27"
+   ],
+   "details": "### Issue\nSnowflake discovered and remediated a vulnerability in the Snowflake Connector for Python. The OCSP response cache uses pickle as the serialization format, potentially leading to local privilege escalation.\n\nThis vulnerability affects versions 2.7.12 through 3.13.0. Snowflake fixed the issue in version 3.13.1.\n\n### Vulnerability Details\nThe OCSP response cache is saved locally on the machine running the Connector using the pickle serialization format. This can potentially lead to local privilege escalation if an attacker has write access to the OCSP response cache file.\n\n### Solution\nSnowflake released version 3.13.1 of the Snowflake Connector for Python, which fixes this issue. We recommend users upgrade to version 3.13.1.\n\n### Additional Information\nIf you discover a security vulnerability in one of our products or websites, please report the issue to HackerOne. For more information, please see our [Vulnerability Disclosure Policy](https://hackerone.com/snowflake?type=team).",
+   "id": "GHSA-m4f6-vcj4-w5mx",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-01-29T20:50:18Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.7.12"
+     },
+     {
+      "fixed": "3.13.1"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "snowflake-connector-python vulnerable to insecure deserialization of the OCSP response cache"
+  },
+  {
+   "aliases": [
+    "CVE-2026-86597",
+    "GO-2026-6665",
+    "PYSEC-2026-4301"
+   ],
+   "details": "Insertion of sensitive information into log files in the Snowflake Python, Go, JDBC, Node.js, PHP PDO, and ODBC drivers allowed authentication tokens, query-result encryption keys, pre-signed cloud-storage URLs, and SAML assertions to be written to diagnostic logs in circumstances where the available log redaction did not cover all affected log paths and data types. An attacker with read access to the log destination, whether the local filesystem, a log aggregation service, or a CI/CD artifact store, could obtain credentials and decryption keys that, if still valid at the time of access, could be used to authenticate to the corresponding Snowflake account or cloud-storage object. Successful exploitation requires read access to the log destination, and impact is bounded by credential lifetime and object scope. The fix is available in Snowflake Connector for Python v4.7.3, Snowflake Go Driver v2.2.0, Snowflake JDBC Driver v4.3.4 (including the snowflake-jdbc-fips and snowflake-jdbc-thin), Snowflake Node.js Driver v3.3.0, Snowflake PHP PDO Driver v4.2.0, and Snowflake ODBC Driver v3.20.0. Users must manually upgrade and should securely delete previously generated diagnostic logs conta",
+   "id": "GHSA-qqj6-54q6-cxv6",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-05T22:55:47Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "4.7.3"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "Snowflake drivers writes sensitive information to logs"
+  },
+  {
+   "aliases": [
+    "CVE-2025-24795",
+    "PYSEC-2025-28"
+   ],
+   "details": "### Issue\nSnowflake discovered and remediated a vulnerability in the Snowflake Connector for Python. On Linux systems, when temporary credential caching is enabled, the Snowflake Connector for Python will cache temporary credentials locally in a world-readable file.\n\nThis vulnerability affects versions 2.3.7 through 3.13.0. Snowflake fixed the issue in version 3.13.1.\n\n### Vulnerability Details\nOn Linux, when either EXTERNALBROWSER or USERNAME_PASSWORD_MFA authentication methods are used with temporary credential caching enabled, the Snowflake Connector for Python will cache the temporary credentials in a local file. In the vulnerable versions of the Driver, this file is created with world-readable permissions.\n\n### Solution\nSnowflake released version 3.13.1 of the Snowflake Connector for Python, which fixes this issue. We recommend users upgrade to version 3.13.1.\n\n### Additional Information\nIf you discover a security vulnerability in one of our products or websites, please report the issue to HackerOne. For more information, please see our [Vulnerability Disclosure Policy](https://hackerone.com/snowflake?type=team).",
+   "id": "GHSA-r2x6-cjg7-8r43",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-01-29T20:49:59Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.3.7"
+     },
+     {
+      "fixed": "3.13.1"
+     }
+    ]
+   ],
+   "severity": "MODERATE",
+   "summary": "snowflake-connector-python vulnerable to insecure cache files permissions"
+  },
+  {
+   "aliases": [
+    "CVE-2023-34233",
+    "GHSA-5w5m-pfw9-c8fp"
+   ],
+   "details": "The Snowflake Connector for Python provides an interface for developing Python applications that can connect to Snowflake and perform all standard operations. Versions prior to 3.0.2 are vulnerable to command injection via single sign-on(SSO) browser URL authentication. In order to exploit the potential for command injection, an attacker would need to be successful in (1) establishing a malicious resource and (2) redirecting users to utilize the resource. The attacker could set up a malicious, publicly accessible server which responds to the SSO URL with an attack payload. If the attacker then tricked a user into visiting the maliciously crafted connection URL, the user\u2019s local machine would render the malicious payload, leading to a remote code execution. This attack scenario can be mitigated through URL whitelisting as well as common anti-phishing resources. Version 3.0.2 contains a patch for this issue.",
+   "id": "PYSEC-2023-88",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2023-06-08T21:15:00Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.0.2"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2024-49750",
+    "GHSA-5vvg-pvhp-hv2m"
+   ],
+   "details": "The Snowflake Connector for Python provides an interface for developing Python applications that can connect to Snowflake and perform all standard operations. Prior to version 3.12.3, when the logging level was set by the user to DEBUG, the Connector could have logged Duo passcodes (when specified via the `passcode` parameter) and Azure SAS tokens. Additionally, the SecretDetector logging formatter, if enabled, contained bugs which caused it to not fully redact JWT tokens and certain private key formats. Snowflake released version 3.12.3 of the Snowflake Connector for Python, which fixes the issue. In addition to upgrading, users should review their logs for any potentially sensitive information that may have been captured.",
+   "id": "PYSEC-2024-191",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2024-10-24T22:15:04Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.12.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2025-24793",
+    "GHSA-2vpq-fh52-j3wv"
+   ],
+   "details": "The Snowflake Connector for Python provides an interface for developing Python applications that can connect to Snowflake and perform all standard operations. Snowflake discovered and remediated a vulnerability in the Snowflake Connector for Python. A function from the snowflake.connector.pandas_tools module is vulnerable to SQL injection. This vulnerability affects versions 2.2.5 through 3.13.0. Snowflake fixed the issue in version 3.13.1.",
+   "id": "PYSEC-2025-26",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-01-29T21:15:21Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.2.5"
+     },
+     {
+      "fixed": "3.13.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2025-24794",
+    "GHSA-m4f6-vcj4-w5mx"
+   ],
+   "details": "The Snowflake Connector for Python provides an interface for developing Python applications that can connect to Snowflake and perform all standard operations. Snowflake discovered and remediated a vulnerability in the Snowflake Connector for Python. The OCSP response cache uses pickle as the serialization format, potentially leading to local privilege escalation. This vulnerability affects versions 2.7.12 through 3.13.0. Snowflake fixed the issue in version 3.13.1.",
+   "id": "PYSEC-2025-27",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-01-29T21:15:21Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.7.12"
+     },
+     {
+      "fixed": "3.13.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2025-24795",
+    "GHSA-r2x6-cjg7-8r43"
+   ],
+   "details": "The Snowflake Connector for Python provides an interface for developing Python applications that can connect to Snowflake and perform all standard operations. Snowflake discovered and remediated a vulnerability in the Snowflake Connector for Python. On Linux systems, when temporary credential caching is enabled, the Snowflake Connector for Python will cache temporary credentials locally in a world-readable file. This vulnerability affects versions 2.3.7 through 3.13.0. Snowflake fixed the issue in version 3.13.1.",
+   "id": "PYSEC-2025-28",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2025-01-29T21:15:21Z",
+   "ranges": [
+    [
+     {
+      "introduced": "2.3.7"
+     },
+     {
+      "fixed": "3.13.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": ""
+  },
+  {
+   "aliases": [
+    "CVE-2026-15925",
+    "GHSA-5cc2-282f-jjq2"
+   ],
+   "details": "Improper TLS hostname verification in Snowflake Connector for Python versions prior to 4.7.1 and 3.18.1 may have allowed a network-positioned attacker to bypass certificate hostname validation on HTTPS connections made by the connector. An attacker with on-path network access could exploit this by intercepting or redirecting network traffic and presenting a certificate signed by any trusted CA for any domain, causing the connector to accept connections without validating that the certificate matched the requested hostname. Successful exploitation requires an on-path traffic interception capability (e.g. ARP/DNS poisoning, rogue access point, BGP hijacking, or malicious proxy/exit node). This vulnerability may have exposed credentials, query data, and staged file contents to interception and tampering, and may have enabled the attacker to issue arbitrary SQL within the context of the victim's connector session. Impact is limited by the privileges of the affected Snowflake role. The fix is available in Snowflake Connector for Python versions 4.7.1 and 3.18.1. Users must manually upgrade.",
+   "id": "PYSEC-2026-3920",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-09-10T09:44:50.685332Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "3.18.1"
+     },
+     {
+      "introduced": "4.0.0"
+     },
+     {
+      "fixed": "4.7.1"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Snowflake Connector for Python improperly verifies TLS hostnames"
+  },
+  {
+   "aliases": [
+    "CVE-2026-86597",
+    "GHSA-qqj6-54q6-cxv6",
+    "GO-2026-6665"
+   ],
+   "details": "Insertion of sensitive information into log files in the Snowflake Python, Go, JDBC, Node.js, PHP PDO, and ODBC drivers allowed authentication tokens, query-result encryption keys, pre-signed cloud-storage URLs, and SAML assertions to be written to diagnostic logs in circumstances where the available log redaction did not cover all affected log paths and data types. An attacker with read access to the log destination, whether the local filesystem, a log aggregation service, or a CI/CD artifact store, could obtain credentials and decryption keys that, if still valid at the time of access, could be used to authenticate to the corresponding Snowflake account or cloud-storage object. Successful exploitation requires read access to the log destination, and impact is bounded by credential lifetime and object scope. The fix is available in Snowflake Connector for Python v4.7.3, Snowflake Go Driver v2.2.0, Snowflake JDBC Driver v4.3.4 (including the snowflake-jdbc-fips and snowflake-jdbc-thin), Snowflake Node.js Driver v3.3.0, Snowflake PHP PDO Driver v4.2.0, and Snowflake ODBC Driver v3.20.0. Users must manually upgrade and should securely delete previously generated diagnostic logs conta",
+   "id": "PYSEC-2026-4301",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-10-15T10:22:44.618980Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "4.7.3"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "Snowflake drivers writes sensitive information to logs"
+  },
+  {
+   "aliases": [
+    "CVE-2022-42965",
+    "GHSA-4r6j-fwcx-94cf"
+   ],
+   "details": "An exponential ReDoS (Regular Expression Denial of Service) can be triggered in the snowflake-connector-python PyPI package, when an attacker is able to supply arbitrary input to the get_file_transfer_type method.",
+   "id": "PYSEC-2026-922",
+   "named_imports": [],
+   "named_symbols": [],
+   "published": "2026-07-07T10:17:23.337221Z",
+   "ranges": [
+    [
+     {
+      "introduced": "0"
+     },
+     {
+      "fixed": "2.8.2"
+     }
+    ]
+   ],
+   "severity": null,
+   "summary": "snowflake-connector-python is vulnerable to Regular Expression Denial of Service (ReDoS)"
+  }
+ ]
+}
