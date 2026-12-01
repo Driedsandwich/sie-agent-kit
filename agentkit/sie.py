@@ -66,7 +66,9 @@ class SIE(Protocol):
 def from_env() -> SIE:
     base_url = os.environ.get("SIE_BASE_URL")
     if base_url or os.environ.get("SIE_API_KEY"):
-        return HttpSIE(base_url or "https://api.superlinked.com")
+        # CPU servers can take tens of seconds per rerank batch; SIE_TIMEOUT (seconds) raises the wait.
+        return HttpSIE(base_url or "https://api.superlinked.com",
+                       timeout=float(os.environ.get("SIE_TIMEOUT", "30")))
     return StubSIE()
 
 
