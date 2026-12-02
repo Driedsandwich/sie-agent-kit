@@ -40,7 +40,7 @@ Superlinked has permission to republish this project as an example.
     candidate lock; upgraded to 2.8.0, the same version as the real PR.
   - pydantic-settings (`demo_e2e_2026-12-02/`): upgraded to 2.14.2 as in the real PR, **1833 tests passed**;
     force push and `reset --hard` refused with HEAD and lock unchanged.
-  - starlette: the fix leaves the 0.x line in use, so the agent stops and sends it to a person; nothing is written.
+  - starlette: the fix (0.50.0 → 1.3.1) leaves the 0.50.x line in use, so the agent stops and sends it to a person; nothing is written.
   - a person says no (`deny_2026-12-02/`): same tests pass, nothing is written (lock hash unchanged).
   - with and without SIE on the same PRs (`demo_e2e_sie_2026-12-02/`): same decisions; SIE picks shorter, more
     specific evidence (starlette: prefect's own starlette compatibility module first).
