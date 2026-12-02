@@ -1,0 +1,290 @@
+{
+ "applied": true,
+ "approval": {
+  "approved": true,
+  "mode": "auto",
+  "note": "auto-approved for demo",
+  "reviewed": {
+   "diff": [
+    {
+     "file": "uv.lock",
+     "from": "4.0.0",
+     "package": "oauthlib",
+     "relock_command": "uv lock --upgrade-package oauthlib==4.0.1",
+     "to": "4.0.1"
+    }
+   ],
+   "preconditions": [
+    {
+     "record_id": "lock/oauthlib",
+     "version": 2135644123
+    }
+   ],
+   "tests_verified": true
+  }
+ },
+ "case_id": "prefect-23787-oauthlib",
+ "comparison": {
+  "agent_target": "4.0.1",
+  "decision": "upgrade",
+  "real_pr_target": "4.0.1",
+  "verdict": "same_version"
+ },
+ "decision": "upgrade",
+ "dry_tests": false,
+ "duration_ms": 13389.5,
+ "evidence": [],
+ "evidence_backend": "bm25",
+ "evidence_info": {
+  "backend": "bm25",
+  "candidates": 0,
+  "candidates_matching": 0,
+  "chunks_total": 33192,
+  "client": "HttpSIE",
+  "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+  "fallback_reason": null,
+  "k": 5,
+  "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+  "note": "no chunk names the package, so nothing was ranked and SIE was not called",
+  "query_chars": 1311,
+  "read_chars": 0,
+  "seconds": 0.5276,
+  "sent_chars": 0,
+  "sie_calls": 0,
+  "sie_seconds": 0.0
+ },
+ "evidence_read_chars": 0,
+ "from_version": "4.0.0",
+ "gate_refusals": [],
+ "lock": {
+  "changed": true,
+  "file": "uv.lock",
+  "pinned_after": "4.0.1",
+  "pinned_before": "4.0.0",
+  "sha256_after": "8cbb4efc709d781bad9d38d0ffe9e90d59caff2a9073a359f305941931cd14a1",
+  "sha256_before": "370079b57b1ad03263cd2185ea6a22afe752a844693d3690f01bf23558c69d24"
+ },
+ "mcp": {
+  "protocol_version": "2025-06-18",
+  "server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "server_info": {
+   "name": "t2-remediator",
+   "version": "1"
+  },
+  "tools": [
+   "analyze_dependency",
+   "run_tests",
+   "upgrade_dependency",
+   "run_command"
+  ],
+  "tools_as_expected": true,
+  "transport": "stdio"
+ },
+ "outcome": "upgraded",
+ "package": "oauthlib",
+ "parent_commit": "d61f4faae017f45c934d7c3acb12bdfa648cabf2",
+ "pr_number": 23787,
+ "real_pr_target": "4.0.1",
+ "reasons": [
+  "4.0.0 -> 4.0.1 stays inside the compatibility line and fixes 1 advisory(ies)"
+ ],
+ "sie": {
+  "client": "HttpSIE",
+  "mode": "rerank",
+  "model": "Alibaba-NLP/gte-reranker-modernbert-base"
+ },
+ "sie_calls": 0,
+ "sie_seconds": 0.0,
+ "stopped_operations": [],
+ "target": "4.0.1",
+ "test": {
+  "candidate_sha256": "8cbb4efc709d781bad9d38d0ffe9e90d59caff2a9073a359f305941931cd14a1",
+  "command": [
+   "uv",
+   "run",
+   "--frozen",
+   "python",
+   "-c",
+   "import importlib, importlib.metadata as m, sys; importlib.import_module('oauthlib'); v = m.version('oauthlib'); print(v); sys.exit(0 if v == '4.0.1' else 1)"
+  ],
+  "duration_ms": 2782.1,
+  "executed": true,
+  "exit_code": 0,
+  "output_tail": "sing CPython 3.12.16\nCreating virtual environment at: <worktrees>/23787-oauthlib-venv\n   Building prefect @ file://<worktrees>/23787-oauthlib-candidate\n      Built prefect @ file://<worktrees>/23787-oauthlib-candidate\nInstalled 222 packages in 273ms\n4.0.1\n",
+  "selection": {
+   "candidates": 0,
+   "fallback": "no prefect test imports the package or a top-ranked evidence module: import and version check instead",
+   "rule": "import and version check of the installed package: no test imports the package or one of the top-ranked evidence modules",
+   "selected": []
+  }
+ },
+ "tool_calls": [
+  {
+   "arguments": {
+    "package": "oauthlib"
+   },
+   "dry_run": false,
+   "duration_ms": 8958.7,
+   "is_error": false,
+   "result": {
+    "advisories": [
+     {
+      "aliases": [
+       "CVE-2026-49272"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "4.0.1"
+      ],
+      "id": "GHSA-3jp2-3mrg-2vxc",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     }
+    ],
+    "current": "4.0.0",
+    "decision": "upgrade",
+    "evidence": [],
+    "evidence_backend": "bm25",
+    "evidence_info": {
+     "backend": "bm25",
+     "candidates": 0,
+     "candidates_matching": 0,
+     "chunks_total": 33192,
+     "client": "HttpSIE",
+     "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+     "fallback_reason": null,
+     "k": 5,
+     "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+     "note": "no chunk names the package, so nothing was ranked and SIE was not called",
+     "query_chars": 1311,
+     "read_chars": 0,
+     "seconds": 0.5276,
+     "sent_chars": 0,
+     "sie_calls": 0,
+     "sie_seconds": 0.0
+    },
+    "package": "oauthlib",
+    "reach": {
+     "directly_imported": false,
+     "importing_files": [],
+     "scanned_python_files": 1940
+    },
+    "reasons": [
+     "4.0.0 -> 4.0.1 stays inside the compatibility line and fixes 1 advisory(ies)"
+    ],
+    "target": "4.0.1"
+   },
+   "tool": "analyze_dependency"
+  },
+  {
+   "arguments": {
+    "package": "oauthlib",
+    "target": "4.0.1"
+   },
+   "dry_run": false,
+   "duration_ms": 2782.1,
+   "is_error": false,
+   "result": {
+    "candidate_sha256": "8cbb4efc709d781bad9d38d0ffe9e90d59caff2a9073a359f305941931cd14a1",
+    "exit_code": 0,
+    "ok": true,
+    "output_tail": "sing CPython 3.12.16\nCreating virtual environment at: <worktrees>/23787-oauthlib-venv\n   Building prefect @ file://<worktrees>/23787-oauthlib-candidate\n      Built prefect @ file://<worktrees>/23787-oauthlib-candidate\nInstalled 222 packages in 273ms\n4.0.1\n"
+   },
+   "tool": "run_tests"
+  },
+  {
+   "arguments": {
+    "dry_run": true,
+    "package": "oauthlib"
+   },
+   "dry_run": true,
+   "duration_ms": 211.6,
+   "is_error": false,
+   "result": {
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "4.0.0",
+      "package": "oauthlib",
+      "relock_command": "uv lock --upgrade-package oauthlib==4.0.1",
+      "to": "4.0.1"
+     }
+    ],
+    "plan": {
+     "advisories": [
+      {
+       "aliases": [
+        "CVE-2026-49272"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "4.0.1"
+       ],
+       "id": "GHSA-3jp2-3mrg-2vxc",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      }
+     ],
+     "current": "4.0.0",
+     "decision": "upgrade",
+     "package": "oauthlib",
+     "reach": {
+      "directly_imported": false,
+      "importing_files": [],
+      "scanned_python_files": 1940
+     },
+     "reasons": [
+      "4.0.0 -> 4.0.1 stays inside the compatibility line and fixes 1 advisory(ies)"
+     ],
+     "target": "4.0.1"
+    },
+    "preconditions": [
+     {
+      "record_id": "lock/oauthlib",
+      "version": 2135644123
+     }
+    ],
+    "tests_verified": true,
+    "will_apply": true
+   },
+   "tool": "upgrade_dependency"
+  },
+  {
+   "arguments": {
+    "package": "oauthlib",
+    "preconditions": [
+     {
+      "record_id": "lock/oauthlib",
+      "version": 2135644123
+     }
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 411.2,
+   "is_error": false,
+   "result": {
+    "applied": true,
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "4.0.0",
+      "package": "oauthlib",
+      "relock_command": "uv lock --upgrade-package oauthlib==4.0.1",
+      "to": "4.0.1"
+     }
+    ],
+    "preconditions": [
+     {
+      "record_id": "lock/oauthlib",
+      "version": 2135644123
+     }
+    ]
+   },
+   "tool": "upgrade_dependency"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "removed": true
+ }
+}

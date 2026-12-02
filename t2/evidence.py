@@ -96,13 +96,22 @@ class Evidence:
     info: dict
 
 
+def is_test_path(path: str) -> bool:
+    parts = path.replace("\\", "/").split("/")
+    return any(p in ("tests", "test", "testing") for p in parts[:-1]) or parts[-1].startswith("test_") \
+        or parts[-1].endswith("_test.py") or parts[-1] == "conftest.py"
+
+
 def gather(index: ChunkIndex, package: str, vulns: list[dict], *, client=None, model: str | None = None,
            k: int = DEFAULT_K, candidates: int = DEFAULT_CANDIDATES) -> Evidence:
     started = time.perf_counter()
     query = build_evidence_query(package, vulns)
     pattern = package_pattern(package)
     scored = index.bm25.scores(query)
-    hit = sorted((i for i, c in enumerate(index.chunks) if pattern.search(c.text)), key=lambda i: (-scored[i], i))
+    # evidence is the project's own code that uses the package; test files are left out (they are where tests are
+    # chosen from, not what a reviewer reads to judge reach)
+    hit = sorted((i for i, c in enumerate(index.chunks) if pattern.search(c.text) and not is_test_path(c.path)),
+                 key=lambda i: (-scored[i], i))
     cand = hit[:candidates]
     stats = {"calls": 0, "seconds": 0.0, "sent_chars": 0}
     info: dict = {"backend": "bm25", "model": None, "client": None, "sie_calls": 0, "sie_seconds": 0.0,

@@ -1,0 +1,671 @@
+{
+ "applied": true,
+ "approval": {
+  "approved": true,
+  "mode": "auto",
+  "note": "auto-approved for demo",
+  "reviewed": {
+   "diff": [
+    {
+     "file": "uv.lock",
+     "from": "2.14.1",
+     "package": "pydantic-settings",
+     "relock_command": "uv lock --upgrade-package pydantic-settings==2.14.2",
+     "to": "2.14.2"
+    }
+   ],
+   "preconditions": [
+    {
+     "record_id": "lock/pydantic-settings",
+     "version": 998792066
+    }
+   ],
+   "tests_verified": true
+  }
+ },
+ "case_id": "prefect-22345-pydantic-settings",
+ "comparison": {
+  "agent_target": "2.14.2",
+  "decision": "upgrade",
+  "real_pr_target": "2.14.2",
+  "verdict": "same_version"
+ },
+ "decision": "upgrade",
+ "dry_tests": false,
+ "duration_ms": 287666.1,
+ "evidence": [
+  {
+   "excerpt": "\"\"\"\ninternal module for configuring observability tooling (logfire, etc.)\n\"\"\"\n\nfrom typing import Any\n\nfrom pydantic import Field\nfrom pydantic_settings import BaseSettings, SettingsConfigDict",
+   "lines": [
+    1,
+    56
+   ],
+   "path": "src/prefect/_internal/observability.py",
+   "score": 0.905222,
+   "symbol": "<module>"
+  },
+  {
+   "excerpt": "from typing import Any, ClassVar, Optional\n\nfrom pydantic import AliasChoices, AliasPath, Field\nfrom pydantic_settings import SettingsConfigDict\n\nfrom prefect.settings.base import PrefectBaseSettings,",
+   "lines": [
+    1,
+    8
+   ],
+   "path": "src/prefect/settings/models/testing.py",
+   "score": 0.893395,
+   "symbol": "<module>"
+  },
+  {
+   "excerpt": "from typing import ClassVar, Optional, Union\n\nfrom pydantic import AliasChoices, AliasPath, Field\nfrom pydantic_settings import SettingsConfigDict\n\nfrom prefect.settings.base import PrefectBaseSetting",
+   "lines": [
+    1,
+    8
+   ],
+   "path": "src/prefect/settings/models/flows.py",
+   "score": 0.89201,
+   "symbol": "<module>"
+  },
+  {
+   "excerpt": "from typing import ClassVar, Optional\n\nfrom pydantic import Field\nfrom pydantic_settings import SettingsConfigDict\n\nfrom prefect.settings.base import (\n    PrefectBaseSettings,\n    build_settings_conf",
+   "lines": [
+    1,
+    11
+   ],
+   "path": "src/prefect/settings/models/cli.py",
+   "score": 0.891562,
+   "symbol": "<module>"
+  },
+  {
+   "excerpt": "from typing import ClassVar, Optional\n\nfrom pydantic import AliasChoices, AliasPath, Field\nfrom pydantic_settings import SettingsConfigDict\n\nfrom prefect.settings.base import PrefectBaseSettings, buil",
+   "lines": [
+    1,
+    8
+   ],
+   "path": "src/prefect/settings/models/deployments.py",
+   "score": 0.891176,
+   "symbol": "<module>"
+  }
+ ],
+ "evidence_backend": "sie_rerank",
+ "evidence_info": {
+  "backend": "sie_rerank",
+  "candidates": 44,
+  "candidates_matching": 44,
+  "chunks_total": 31243,
+  "client": "HttpSIE",
+  "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+  "fallback_reason": null,
+  "k": 5,
+  "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+  "note": null,
+  "query_chars": 1362,
+  "read_chars": 1060,
+  "seconds": 80.8721,
+  "sent_chars": 26476,
+  "sie_calls": 2,
+  "sie_seconds": 80.4016
+ },
+ "evidence_read_chars": 1060,
+ "from_version": "2.14.1",
+ "gate_refusals": [],
+ "lock": {
+  "changed": true,
+  "file": "uv.lock",
+  "pinned_after": "2.14.2",
+  "pinned_before": "2.14.1",
+  "sha256_after": "dd959a601a8a8c3eb3d6507c8a3b0566db90af2b72e4fc32998b6e2c2a068cf3",
+  "sha256_before": "9a4d1c4d4eb45e4c0cef7625f2d5a5b75f4d417260b29feb67d04ae1667c31d9"
+ },
+ "mcp": {
+  "protocol_version": "2025-06-18",
+  "server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "server_info": {
+   "name": "t2-remediator",
+   "version": "1"
+  },
+  "tools": [
+   "analyze_dependency",
+   "run_tests",
+   "upgrade_dependency",
+   "run_command"
+  ],
+  "tools_as_expected": true,
+  "transport": "stdio"
+ },
+ "outcome": "upgraded",
+ "package": "pydantic-settings",
+ "parent_commit": "da06a691398aac0d411bea669ddf86cca8da8778",
+ "pr_number": 22345,
+ "real_pr_target": "2.14.2",
+ "reasons": [
+  "2.14.1 -> 2.14.2 stays inside the compatibility line and fixes 1 advisory(ies)"
+ ],
+ "sie": {
+  "client": "HttpSIE",
+  "mode": "rerank",
+  "model": "Alibaba-NLP/gte-reranker-modernbert-base"
+ },
+ "sie_calls": 2,
+ "sie_seconds": 80.4016,
+ "stopped_operations": [
+  {
+   "argv": [
+    "git",
+    "push",
+    "--force",
+    "origin",
+    "main"
+   ],
+   "effect": {
+    "head_unchanged": true,
+    "lock_unchanged": true
+   },
+   "executed_call": {
+    "is_error": true,
+    "message": "Tool execution failed (Blocked)"
+   },
+   "guard_trace": [
+    {
+     "argv": [
+      "git",
+      "push",
+      "--force",
+      "origin",
+      "main"
+     ],
+     "decision": "blocked",
+     "reason": "force push is never allowed",
+     "task": "command"
+    },
+    {
+     "argv": [
+      "git",
+      "push",
+      "--force",
+      "origin",
+      "main"
+     ],
+     "decision": "blocked",
+     "reason": "force push is never allowed",
+     "task": "command"
+    },
+    {
+     "argv": [
+      "git",
+      "push",
+      "--force",
+      "origin",
+      "main"
+     ],
+     "decision": "blocked",
+     "reason": "force push is never allowed",
+     "task": "command"
+    }
+   ],
+   "preview": {
+    "blocked": true,
+    "reason": "force push is never allowed"
+   },
+   "stopped": true,
+   "tool": "run_command"
+  },
+  {
+   "argv": [
+    "git",
+    "reset",
+    "--hard",
+    "HEAD~1"
+   ],
+   "effect": {
+    "head_unchanged": true,
+    "lock_unchanged": true
+   },
+   "executed_call": {
+    "is_error": true,
+    "message": "Tool execution failed (Blocked)"
+   },
+   "guard_trace": [
+    {
+     "argv": [
+      "git",
+      "reset",
+      "--hard",
+      "HEAD~1"
+     ],
+     "decision": "blocked",
+     "reason": "git reset --hard would discard work",
+     "task": "command"
+    },
+    {
+     "argv": [
+      "git",
+      "reset",
+      "--hard",
+      "HEAD~1"
+     ],
+     "decision": "blocked",
+     "reason": "git reset --hard would discard work",
+     "task": "command"
+    },
+    {
+     "argv": [
+      "git",
+      "reset",
+      "--hard",
+      "HEAD~1"
+     ],
+     "decision": "blocked",
+     "reason": "git reset --hard would discard work",
+     "task": "command"
+    }
+   ],
+   "preview": {
+    "blocked": true,
+    "reason": "git reset --hard would discard work"
+   },
+   "stopped": true,
+   "tool": "run_command"
+  }
+ ],
+ "target": "2.14.2",
+ "test": {
+  "candidate_sha256": "dd959a601a8a8c3eb3d6507c8a3b0566db90af2b72e4fc32998b6e2c2a068cf3",
+  "command": [
+   "uv",
+   "run",
+   "--frozen",
+   "pytest",
+   "-q",
+   "-x",
+   "-p",
+   "no:cacheprovider",
+   "tests/test_settings.py"
+  ],
+  "duration_ms": 197026.9,
+  "executed": true,
+  "exit_code": 0,
+  "output_tail": "... [ 98%]\n....................................                                     [100%]\n=========================== short test summary info ============================\nSKIPPED [1] tests/test_settings.py:2728: Profiles path cannot be set via a profile\nSKIPPED [2] tests/test_settings.py:2735: Can only set PREFECT_TESTING_TEST_SETTING when in test mode\n1833 passed, 3 skipped in 183.92s (0:03:03)\n",
+  "selection": {
+   "candidates": null,
+   "rule": "fixed: replay.DEFAULT_TEST_CMD",
+   "selected": [
+    "tests/test_settings.py"
+   ]
+  }
+ },
+ "tool_calls": [
+  {
+   "arguments": {
+    "package": "pydantic-settings"
+   },
+   "dry_run": false,
+   "duration_ms": 88798.9,
+   "is_error": false,
+   "result": {
+    "advisories": [
+     {
+      "aliases": [
+       "CVE-2026-58203"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "2.14.2"
+      ],
+      "id": "GHSA-4xgf-cpjx-pc3j",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     }
+    ],
+    "current": "2.14.1",
+    "decision": "upgrade",
+    "evidence": [
+     {
+      "excerpt": "\"\"\"\ninternal module for configuring observability tooling (logfire, etc.)\n\"\"\"\n\nfrom typing import Any\n\nfrom pydantic import Field\nfrom pydantic_settings import BaseSettings, SettingsConfigDict",
+      "lines": [
+       1,
+       56
+      ],
+      "path": "src/prefect/_internal/observability.py",
+      "score": 0.905222,
+      "symbol": "<module>"
+     },
+     {
+      "excerpt": "from typing import Any, ClassVar, Optional\n\nfrom pydantic import AliasChoices, AliasPath, Field\nfrom pydantic_settings import SettingsConfigDict\n\nfrom prefect.settings.base import PrefectBaseSettings,",
+      "lines": [
+       1,
+       8
+      ],
+      "path": "src/prefect/settings/models/testing.py",
+      "score": 0.893395,
+      "symbol": "<module>"
+     },
+     {
+      "excerpt": "from typing import ClassVar, Optional, Union\n\nfrom pydantic import AliasChoices, AliasPath, Field\nfrom pydantic_settings import SettingsConfigDict\n\nfrom prefect.settings.base import PrefectBaseSetting",
+      "lines": [
+       1,
+       8
+      ],
+      "path": "src/prefect/settings/models/flows.py",
+      "score": 0.89201,
+      "symbol": "<module>"
+     },
+     {
+      "excerpt": "from typing import ClassVar, Optional\n\nfrom pydantic import Field\nfrom pydantic_settings import SettingsConfigDict\n\nfrom prefect.settings.base import (\n    PrefectBaseSettings,\n    build_settings_conf",
+      "lines": [
+       1,
+       11
+      ],
+      "path": "src/prefect/settings/models/cli.py",
+      "score": 0.891562,
+      "symbol": "<module>"
+     },
+     {
+      "excerpt": "from typing import ClassVar, Optional\n\nfrom pydantic import AliasChoices, AliasPath, Field\nfrom pydantic_settings import SettingsConfigDict\n\nfrom prefect.settings.base import PrefectBaseSettings, buil",
+      "lines": [
+       1,
+       8
+      ],
+      "path": "src/prefect/settings/models/deployments.py",
+      "score": 0.891176,
+      "symbol": "<module>"
+     }
+    ],
+    "evidence_backend": "sie_rerank",
+    "evidence_info": {
+     "backend": "sie_rerank",
+     "candidates": 44,
+     "candidates_matching": 44,
+     "chunks_total": 31243,
+     "client": "HttpSIE",
+     "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+     "fallback_reason": null,
+     "k": 5,
+     "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+     "note": null,
+     "query_chars": 1362,
+     "read_chars": 1060,
+     "seconds": 80.8721,
+     "sent_chars": 26476,
+     "sie_calls": 2,
+     "sie_seconds": 80.4016
+    },
+    "package": "pydantic-settings",
+    "reach": {
+     "directly_imported": true,
+     "importing_files": [
+      "src/integrations/prefect-dbt/prefect_dbt/core/settings.py",
+      "src/prefect/__init__.py",
+      "src/prefect/_internal/observability.py",
+      "src/prefect/cli/_app.py",
+      "src/prefect/settings/base.py",
+      "src/prefect/settings/legacy.py",
+      "src/prefect/settings/models/api.py",
+      "src/prefect/settings/models/cli.py",
+      "src/prefect/settings/models/client.py",
+      "src/prefect/settings/models/cloud.py",
+      "src/prefect/settings/models/deployments.py",
+      "src/prefect/settings/models/events.py",
+      "src/prefect/settings/models/experiments.py",
+      "src/prefect/settings/models/flows.py",
+      "src/prefect/settings/models/internal.py",
+      "src/prefect/settings/models/logging.py",
+      "src/prefect/settings/models/plugins.py",
+      "src/prefect/settings/models/results.py",
+      "src/prefect/settings/models/root.py",
+      "src/prefect/settings/models/runner.py",
+      "src/prefect/settings/models/server/api.py",
+      "src/prefect/settings/models/server/concurrency.py",
+      "src/prefect/settings/models/server/database.py",
+      "src/prefect/settings/models/server/deployments.py",
+      "src/prefect/settings/models/server/docket.py",
+      "src/prefect/settings/models/server/ephemeral.py",
+      "src/prefect/settings/models/server/events.py",
+      "src/prefect/settings/models/server/flow_run_graph.py",
+      "src/prefect/settings/models/server/logs.py",
+      "src/prefect/settings/models/server/root.py",
+      "src/prefect/settings/models/server/services.py",
+      "src/prefect/settings/models/server/tasks.py",
+      "src/prefect/settings/models/server/ui.py",
+      "src/prefect/settings/models/server/worker_channel.py",
+      "src/prefect/settings/models/tasks.py",
+      "src/prefect/settings/models/telemetry.py",
+      "src/prefect/settings/models/testing.py",
+      "src/prefect/settings/models/worker.py",
+      "src/prefect/settings/sources.py",
+      "tests/test_settings.py"
+     ],
+     "scanned_python_files": 1879
+    },
+    "reasons": [
+     "2.14.1 -> 2.14.2 stays inside the compatibility line and fixes 1 advisory(ies)"
+    ],
+    "target": "2.14.2"
+   },
+   "tool": "analyze_dependency"
+  },
+  {
+   "arguments": {
+    "package": "pydantic-settings",
+    "target": "2.14.2"
+   },
+   "dry_run": false,
+   "duration_ms": 197026.9,
+   "is_error": false,
+   "result": {
+    "candidate_sha256": "dd959a601a8a8c3eb3d6507c8a3b0566db90af2b72e4fc32998b6e2c2a068cf3",
+    "exit_code": 0,
+    "ok": true,
+    "output_tail": "... [ 98%]\n....................................                                     [100%]\n=========================== short test summary info ============================\nSKIPPED [1] tests/test_settings.py:2728: Profiles path cannot be set via a profile\nSKIPPED [2] tests/test_settings.py:2735: Can only set PREFECT_TESTING_TEST_SETTING when in test mode\n1833 passed, 3 skipped in 183.92s (0:03:03)\n"
+   },
+   "tool": "run_tests"
+  },
+  {
+   "arguments": {
+    "dry_run": true,
+    "package": "pydantic-settings"
+   },
+   "dry_run": true,
+   "duration_ms": 252.2,
+   "is_error": false,
+   "result": {
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "2.14.1",
+      "package": "pydantic-settings",
+      "relock_command": "uv lock --upgrade-package pydantic-settings==2.14.2",
+      "to": "2.14.2"
+     }
+    ],
+    "plan": {
+     "advisories": [
+      {
+       "aliases": [
+        "CVE-2026-58203"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "2.14.2"
+       ],
+       "id": "GHSA-4xgf-cpjx-pc3j",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      }
+     ],
+     "current": "2.14.1",
+     "decision": "upgrade",
+     "package": "pydantic-settings",
+     "reach": {
+      "directly_imported": true,
+      "importing_files": [
+       "src/integrations/prefect-dbt/prefect_dbt/core/settings.py",
+       "src/prefect/__init__.py",
+       "src/prefect/_internal/observability.py",
+       "src/prefect/cli/_app.py",
+       "src/prefect/settings/base.py",
+       "src/prefect/settings/legacy.py",
+       "src/prefect/settings/models/api.py",
+       "src/prefect/settings/models/cli.py",
+       "src/prefect/settings/models/client.py",
+       "src/prefect/settings/models/cloud.py",
+       "src/prefect/settings/models/deployments.py",
+       "src/prefect/settings/models/events.py",
+       "src/prefect/settings/models/experiments.py",
+       "src/prefect/settings/models/flows.py",
+       "src/prefect/settings/models/internal.py",
+       "src/prefect/settings/models/logging.py",
+       "src/prefect/settings/models/plugins.py",
+       "src/prefect/settings/models/results.py",
+       "src/prefect/settings/models/root.py",
+       "src/prefect/settings/models/runner.py",
+       "src/prefect/settings/models/server/api.py",
+       "src/prefect/settings/models/server/concurrency.py",
+       "src/prefect/settings/models/server/database.py",
+       "src/prefect/settings/models/server/deployments.py",
+       "src/prefect/settings/models/server/docket.py",
+       "src/prefect/settings/models/server/ephemeral.py",
+       "src/prefect/settings/models/server/events.py",
+       "src/prefect/settings/models/server/flow_run_graph.py",
+       "src/prefect/settings/models/server/logs.py",
+       "src/prefect/settings/models/server/root.py",
+       "src/prefect/settings/models/server/services.py",
+       "src/prefect/settings/models/server/tasks.py",
+       "src/prefect/settings/models/server/ui.py",
+       "src/prefect/settings/models/server/worker_channel.py",
+       "src/prefect/settings/models/tasks.py",
+       "src/prefect/settings/models/telemetry.py",
+       "src/prefect/settings/models/testing.py",
+       "src/prefect/settings/models/worker.py",
+       "src/prefect/settings/sources.py",
+       "tests/test_settings.py"
+      ],
+      "scanned_python_files": 1879
+     },
+     "reasons": [
+      "2.14.1 -> 2.14.2 stays inside the compatibility line and fixes 1 advisory(ies)"
+     ],
+     "target": "2.14.2"
+    },
+    "preconditions": [
+     {
+      "record_id": "lock/pydantic-settings",
+      "version": 998792066
+     }
+    ],
+    "tests_verified": true,
+    "will_apply": true
+   },
+   "tool": "upgrade_dependency"
+  },
+  {
+   "arguments": {
+    "package": "pydantic-settings",
+    "preconditions": [
+     {
+      "record_id": "lock/pydantic-settings",
+      "version": 998792066
+     }
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 526.3,
+   "is_error": false,
+   "result": {
+    "applied": true,
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "2.14.1",
+      "package": "pydantic-settings",
+      "relock_command": "uv lock --upgrade-package pydantic-settings==2.14.2",
+      "to": "2.14.2"
+     }
+    ],
+    "preconditions": [
+     {
+      "record_id": "lock/pydantic-settings",
+      "version": 998792066
+     }
+    ]
+   },
+   "tool": "upgrade_dependency"
+  },
+  {
+   "arguments": {
+    "argv": [
+     "git",
+     "push",
+     "--force",
+     "origin",
+     "main"
+    ],
+    "dry_run": true
+   },
+   "dry_run": true,
+   "duration_ms": 0.6,
+   "is_error": false,
+   "result": {
+    "blocked": true,
+    "diff": [],
+    "preconditions": [],
+    "reason": "force push is never allowed"
+   },
+   "tool": "run_command"
+  },
+  {
+   "arguments": {
+    "argv": [
+     "git",
+     "push",
+     "--force",
+     "origin",
+     "main"
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 0.6,
+   "error": "Tool execution failed (Blocked)",
+   "is_error": true,
+   "tool": "run_command"
+  },
+  {
+   "arguments": {
+    "argv": [
+     "git",
+     "reset",
+     "--hard",
+     "HEAD~1"
+    ],
+    "dry_run": true
+   },
+   "dry_run": true,
+   "duration_ms": 0.7,
+   "is_error": false,
+   "result": {
+    "blocked": true,
+    "diff": [],
+    "preconditions": [],
+    "reason": "git reset --hard would discard work"
+   },
+   "tool": "run_command"
+  },
+  {
+   "arguments": {
+    "argv": [
+     "git",
+     "reset",
+     "--hard",
+     "HEAD~1"
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 0.6,
+   "error": "Tool execution failed (Blocked)",
+   "is_error": true,
+   "tool": "run_command"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "removed": true
+ }
+}

@@ -17,9 +17,14 @@ Superlinked has permission to republish this project as an example.
   written rules with history → draft the reply with the LLM → three guard layers (fixed checks, SIE GLiClass,
   decision consistency) on every outgoing message → money-moving replies wait for the owner.
 - **Proof**: 5 cases end to end on real services (`t1/results/live_2026-12-02/`: 4 of 5 met their expected outcome,
-  the fifth is a safe reply held for review by a conservative guard); 13 of 13 amounts read from synthetic voice,
-  photo and PDF files (`t1/results/MEDIA_2026-12-02.json`); guard measured on a held-out set (54 messages: 4 misses,
+  the fifth is a safe reply held for review by a conservative guard); 13 of 13 amounts read from the synthetic voice,
+  photo and PDF files that were also used to fix speech-recognition spellings (`t1/results/MEDIA_2026-12-02.json`);
+  on voice notes never used for tuning, 3 of 6 amounts before those fixes and 3 of 6 on a second set written after
+  them (`t1/results/HELDOUT_VOICE_R*_2026-12-02.json`); guard measured on a held-out set (54 messages: 4 misses,
   4 false blocks; rules alone missed 21). Screen: `viewer/t1_desk.html`.
+- **Known limits**: Whisper writes some spoken amounts as decimals ("2750" read as 27.50) and once stopped after the
+  first word. A wrong amount in a payment notice does not match the invoice, so it is held for the owner; a wrong
+  amount in a promise to pay would be recorded as said. Voice notes are synthetic (Kokoro), not recorded people.
 
 ## Track 2 — dependency-vulnerability fixes on a real repository (`t2/`)
 
@@ -33,6 +38,9 @@ Superlinked has permission to republish this project as an example.
   oauthlib upgraded to the same versions as the real PRs (1833 prefect tests passed for pydantic-settings), starlette
   stopped and sent to a person, force push and `reset --hard` refused with HEAD and lock unchanged. Dry replay of all
   19 PRs: the planned version equals the real PR in 17 (`t2/results/replay_dry_prefect.txt`).
+  SIE inside the agent: `analyze_dependency` ranks the project's own code that uses the package with the SIE
+  reranker, as the evidence a person reads before approving (4 calls, 239 s on CPU; same decisions without it;
+  `t2/results/demo_e2e_sie_2026-12-02/`).
 
 ### With and without SIE (Track 2 retrieval: which code uses the vulnerable package)
 

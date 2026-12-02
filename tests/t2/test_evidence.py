@@ -364,3 +364,11 @@ def test_t2_candidates_environment_reaches_the_evidence_step(world, monkeypatch)
     _, case, _ = run_demo(world, "cand", sie="none")
     assert case["evidence_info"]["candidates"] == 1 and len(case["evidence"]) == 1
     assert case["evidence_backend"] == "bm25"
+
+
+def test_test_files_are_not_evidence():
+    from t2.evidence import is_test_path
+    assert is_test_path("tests/server/test_workers.py") and is_test_path("src/pkg/conftest.py")
+    assert is_test_path("src/pkg/test_utils.py") and is_test_path("pkg/testing/fixtures.py")
+    assert not is_test_path("src/prefect/_internal/compatibility/starlette.py")
+    assert not is_test_path("src/prefect/settings/models/testing.py")

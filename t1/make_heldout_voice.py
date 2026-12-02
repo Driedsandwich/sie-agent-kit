@@ -42,22 +42,52 @@ HELDOUT_ROWS = (
 )
 
 
+# Round 2, written after the round-1 fixes (2581380) and scored once with no further change. Voices not used in round 1;
+# Kokoro has only two Hindi female voices, so r06 reuses hf_alpha from tests/t1/media.
+HELDOUT_VOICES_2 = {"Neha": ("a", "af_heart"), "Anil": ("a", "am_liam"), "Kavya": ("a", "af_sarah"),
+                    "Imran": ("b", "bm_lewis"), "Harsh": ("h", "hm_psi"), "Sunita": ("h", "hf_alpha")}
+HELDOUT_ROWS_2 = (
+    ("r01_en_neft_words", "Neha",
+     "Good evening, Joshi Auto Parts here. Just sent eleven thousand rupees by NEFT, reference 6 4 2 0 1 9 8 7 3 5 1 6.",
+     "Good evening, Joshi Auto Parts here. Just sent eleven thousand rupees by NEFT, reference 642019873516.",
+     1100000, "642019873516"),
+    ("r02_en_promise", "Anil",
+     "Hello, this is Anil from Patel Paints. I will clear the 2750 rupees by Monday.",
+     "Hello, this is Anil from Patel Paints. I will clear the 2750 rupees by Monday.", 275000, None),
+    ("r03_hinglish_paid", "Kavya",
+     "Namaskar, Iyer Stores se bol rahi hoon, aaj subah 3600 rupaye bhej diye.",
+     "Namaskar, Iyer Stores se bol rahi hoon, aaj subah 3600 rupaye bhej diye.", 360000, None),
+    ("r04_hinglish_promise", "Imran",
+     "Sir, Khan Brothers yahan se, agle hafte 8250 rupaye pakka de denge.",
+     "Sir, Khan Brothers yahan se, agle hafte 8250 rupaye pakka de denge.", 825000, None),
+    ("r05_hi_deva_paid", "Harsh",
+     "मैं सिंह किराना से हूँ, आज 4100 रुपये ट्रांसफर कर दिए हैं।",
+     "मैं सिंह किराना से हूँ, आज 4100 रुपये ट्रांसफर कर दिए हैं।", 410000, None),
+    ("r06_hi_deva_promise", "Sunita",
+     "जोशी जनरल स्टोर से बोल रही हूँ, सोमवार तक 2300 रुपये भेज दूँगी।",
+     "जोशी जनरल स्टोर से बोल रही हूँ, सोमवार तक 2300 रुपये भेज दूँगी।", 230000, None),
+)
+SETS = {"1": (HELDOUT_VOICES, HELDOUT_ROWS), "2": (HELDOUT_VOICES_2, HELDOUT_ROWS_2)}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m t1.make_heldout_voice")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--set", choices=sorted(SETS), default="1")
     args = ap.parse_args(argv)
+    voices, held_rows = SETS[args.set]
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     mm._OPTS["voice_backend"] = "kokoro"
-    mm.KOKORO_VOICES.update(HELDOUT_VOICES)
+    mm.KOKORO_VOICES.update(voices)
     rows = []
-    for rid, voice, spoken, text, paise, ref in HELDOUT_ROWS:
+    for rid, voice, spoken, text, paise, ref in held_rows:
         path = out / f"{rid}.wav"
         used = mm._speak(voice, spoken, path)
         rows.append({"id": rid, "form": "voice", "file": path.name, "voice": used, "text": text,
                      "amount_paise": paise, "reference": ref, "extract_from_text": True})
     total = sum((out / r["file"]).stat().st_size for r in rows)
-    meta = {"label_source": "author", "synthetic": True, "held_out": True, "total_bytes": total,
+    meta = {"label_source": "author", "synthetic": True, "held_out": True, "round": args.set, "total_bytes": total,
             "voice_backend": "kokoro", "items": rows}
     (out / "expected.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {len(rows)} held-out voice files, {total} bytes, to {out}")

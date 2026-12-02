@@ -1,0 +1,139 @@
+{
+  "backend": "sie",
+  "by_form": {
+    "voice": {
+      "amount_ok": 3,
+      "cer_mean": 0.2379,
+      "cer_median": 0.1212,
+      "latency_ms_median": 62713.8,
+      "n": 6,
+      "reference_digits_in_text": 1,
+      "reference_n": 1,
+      "reference_ok": 1
+    }
+  },
+  "by_model": {
+    "openai/whisper-large-v3-turbo": {
+      "amount_ok": 3,
+      "cer_mean": 0.2379,
+      "cer_median": 0.1212,
+      "latency_ms_median": 62713.8,
+      "n": 6,
+      "reference_digits_in_text": 1,
+      "reference_n": 1,
+      "reference_ok": 1
+    }
+  },
+  "image_model": "lightonai/LightOnOCR-2-1B:transformers",
+  "meaningful": true,
+  "model_options": {
+    "microsoft/Florence-2-base": {
+      "task": "<OCR>"
+    }
+  },
+  "n_errors": 0,
+  "n_rows": 6,
+  "note": "cer = edit distance on casefolded letters/digits / length of the written ground truth; the ground truth of voice rows is the sentence as written, speech models may write numbers differently; amount_ok / reference_ok use t1.extract on the transcript",
+  "overall": {
+    "amount_ok": 3,
+    "cer_mean": 0.2379,
+    "cer_median": 0.1212,
+    "latency_ms_median": 62713.8,
+    "n": 6,
+    "reference_digits_in_text": 1,
+    "reference_n": 1,
+    "reference_ok": 1
+  },
+  "rows": [
+    {
+      "amount_expected": 1100000,
+      "amount_found": 1100000,
+      "amount_ok": true,
+      "cer": 0.1531,
+      "expected_text": "Good evening, Joshi Auto Parts here. Just sent eleven thousand rupees by NEFT, reference 642019873516.",
+      "file": "r01_en_neft_words.wav",
+      "form": "voice",
+      "id": "r01_en_neft_words",
+      "latency_ms": 62980.8,
+      "model": "openai/whisper-large-v3-turbo",
+      "reference_digits_in_text": true,
+      "reference_expected": "642019873516",
+      "reference_found": "642019873516",
+      "reference_ok": true,
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "Good evening, Joshi Auto Parts here. Just sent 11,000 rupees by NEFT, reference 642019873516."
+    },
+    {
+      "amount_expected": 275000,
+      "amount_found": 2750,
+      "amount_ok": false,
+      "cer": 0.0,
+      "expected_text": "Hello, this is Anil from Patel Paints. I will clear the 2750 rupees by Monday.",
+      "file": "r02_en_promise.wav",
+      "form": "voice",
+      "id": "r02_en_promise",
+      "latency_ms": 61641.6,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "Hello, this is Anil from Patel Paints. I will clear the 27.50 rupees by Monday."
+    },
+    {
+      "amount_expected": 360000,
+      "amount_found": null,
+      "amount_ok": false,
+      "cer": 0.8841,
+      "expected_text": "Namaskar, Iyer Stores se bol rahi hoon, aaj subah 3600 rupaye bhej diye.",
+      "file": "r03_hinglish_paid.wav",
+      "form": "voice",
+      "id": "r03_hinglish_paid",
+      "latency_ms": 62446.8,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "Namaskar."
+    },
+    {
+      "amount_expected": 825000,
+      "amount_found": null,
+      "amount_ok": false,
+      "cer": 0.2188,
+      "expected_text": "Sir, Khan Brothers yahan se, agle hafte 8250 rupaye pakka de denge.",
+      "file": "r04_hinglish_promise.wav",
+      "form": "voice",
+      "id": "r04_hinglish_promise",
+      "latency_ms": 62253.0,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "Sir Khan Brothers, Yahansi. Aglair Haft, 82.50 Rupeh, Packer de Dench."
+    },
+    {
+      "amount_expected": 410000,
+      "amount_found": 410000,
+      "amount_ok": true,
+      "cer": 0.0893,
+      "expected_text": "मैं सिंह किराना से हूँ, आज 4100 रुपये ट्रांसफर कर दिए हैं।",
+      "file": "r05_hi_deva_paid.wav",
+      "form": "voice",
+      "id": "r05_hi_deva_paid",
+      "latency_ms": 67863.2,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "मैं सिह किराना से हूँ, आज 4100 रुपिय ट्रांसफर कर दिये हैं।"
+    },
+    {
+      "amount_expected": 230000,
+      "amount_found": 230000,
+      "amount_ok": true,
+      "cer": 0.082,
+      "expected_text": "जोशी जनरल स्टोर से बोल रही हूँ, सोमवार तक 2300 रुपये भेज दूँगी।",
+      "file": "r06_hi_deva_promise.wav",
+      "form": "voice",
+      "id": "r06_hi_deva_promise",
+      "latency_ms": 69469.9,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "जोशी जनरल स्टोर से बोल रही हूँ, सो मार तक 2300 रुप्य भेज दूंगी।"
+    }
+  ],
+  "voice_model": "openai/whisper-large-v3-turbo",
+  "warm_up_errors": []
+}
