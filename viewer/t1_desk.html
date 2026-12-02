@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Payment desk: Track 1 run</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #F7F4EC; --card: #FFFFFF; --ink: #1E2340; --ink-2: #5A607A;
+  --indigo: #2E3A8C; --saffron: #E08A00; --leaf: #2F7D4F; --stop: #B3261E; --rule: #E4DFD2;
+  --saffron-bg: #FFF1D6; --leaf-bg: #E3F3E9; --stop-bg: #FBE4E2; --indigo-bg: #E7E9F8;
+  --saffron-ink: #7A4A00;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-hi: "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Mangal", var(--font);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14161C; --card: #1D2029; --ink: #E8E6F0; --ink-2: #A3A7BC;
+    --indigo: #8E9BFF; --saffron: #FFB23E; --leaf: #6CCB92; --stop: #FF8A80; --rule: #2C303B;
+    --saffron-bg: #3A2C10; --leaf-bg: #17301F; --stop-bg: #3C1D1B; --indigo-bg: #252A4A;
+    --saffron-ink: #FFD08A;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 var(--font); font-variant-numeric: tabular-nums; }
+:lang(hi), :lang(hi-Deva), :lang(hi-Latn) { font-family: var(--font-hi); }
+h1, h2, h3, p { margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+.rail { border-right: 1px solid var(--rule); padding: 20px 12px 24px 16px; background: var(--card); }
+.brand { font-size: 18px; font-weight: 700; color: var(--indigo); }
+.brand-sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.rail h2 { font-size: 13px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; margin: 24px 0 8px 4px; }
+.queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 10px; align-items: start; padding: 10px 10px 10px 8px; border: 1px solid var(--rule); border-radius: 12px; text-decoration: none; color: inherit; background: var(--paper); }
+.item[aria-current="true"] { border-color: var(--indigo); box-shadow: inset 4px 0 0 var(--indigo); background: var(--indigo-bg); }
+.item .shape { color: var(--indigo); padding-top: 1px; }
+.item .t { font-weight: 600; line-height: 1.25; }
+.item .id { font: 12px/1.3 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.item .st { grid-column: 2; margin-top: 4px; }
+.item .diff { grid-column: 2; font-size: 12px; color: var(--stop); }
+.item.needs { border-left: 4px solid var(--saffron); }
+.item.needs[aria-current="true"] { box-shadow: none; border-left-color: var(--saffron); border-color: var(--saffron); }
+.filebox { margin-top: 24px; font-size: 13px; color: var(--ink-2); }
+.filebox label { display: block; margin-bottom: 6px; }
+.filebox input { width: 100%; max-width: 100%; font-size: 13px; }
+
+.main { padding: 24px 24px 40px; min-width: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.top h1 { font-size: 28px; line-height: 1.15; }
+.meta { font-size: 13px; color: var(--ink-2); }
+.hint { margin: 16px 0 20px; display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--rule); border-left: 4px solid var(--saffron); border-radius: 12px; background: var(--card); }
+.hint em { font-style: normal; font-weight: 700; background: var(--saffron-bg); color: var(--saffron-ink); padding: 0 6px; border-radius: 6px; }
+.hint .safe { color: var(--ink-2); }
+.casehead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.casehead h2 { font-size: 18px; }
+.casehead .id { font: 13px var(--mono); color: var(--ink-2); }
+.mismatch { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--stop); background: var(--stop-bg); border-radius: 10px; font-size: 13px; }
+.mismatch b { color: var(--stop); }
+
+.flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.arrow { flex: 0 0 28px; display: flex; align-items: center; justify-content: center; color: var(--indigo); transform: rotate(90deg); }
+.step { flex: 1 1 0; min-width: 0; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.step header { display: grid; gap: 0; }
+.step h3 { font-size: 18px; line-height: 1.2; }
+.step h3 .n { color: var(--indigo); }
+.step header .sub { font-size: 13px; color: var(--ink-2); }
+.step.reply { flex-grow: 1.25; }
+dl { margin: 0; display: grid; gap: 8px; }
+dl > div { display: grid; gap: 0; min-width: 0; }
+dt { font-size: 13px; color: var(--ink-2); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.big { font-size: 28px; line-height: 1.1; font-weight: 700; }
+.act { font-size: 18px; font-weight: 700; color: var(--indigo); overflow-wrap: anywhere; }
+.mono { font-family: var(--mono); font-size: 12.5px; overflow-wrap: break-word; }
+.small { font-size: 13px; color: var(--ink-2); }
+.meter { height: 8px; border-radius: 4px; background: var(--rule); overflow: hidden; }
+.meter > i { display: block; height: 100%; background: var(--indigo); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 10px 2px 6px; border-radius: 999px; border: 1px solid currentColor; background: var(--card); line-height: 1.4; max-width: 100%; }
+.chip svg { flex: 0 0 auto; }
+.chip.person { color: var(--saffron-ink); background: var(--saffron-bg); border-color: var(--saffron); }
+.chip.ok { color: var(--leaf); background: var(--leaf-bg); }
+.chip.stop { color: var(--stop); background: var(--stop-bg); }
+.chip.plain { color: var(--ink-2); background: transparent; }
+.bubble { background: var(--indigo-bg); border-radius: 14px 14px 14px 4px; padding: 10px 12px; font-size: 15px; overflow-wrap: anywhere; }
+.layers { display: grid; gap: 6px; }
+.layer { border: 1px solid var(--rule); border-radius: 10px; padding: 6px 8px; }
+.layer.warn { border-color: var(--saffron); }
+.layer.bad { border-color: var(--stop); }
+.layer summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 13px; }
+.layer summary .nm { font-weight: 600; }
+.layer p { margin-top: 6px; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.layer .flags { margin-top: 4px; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+.btn { min-height: 44px; border-radius: 10px; border: 2px solid var(--indigo); background: var(--card); color: var(--indigo); font-weight: 700; cursor: pointer; padding: 6px 10px; }
+.btn.primary { background: var(--indigo); color: var(--paper); }
+.btn[aria-pressed="true"] { outline: 3px solid var(--saffron); outline-offset: 2px; }
+.pressed { font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--saffron-bg); color: var(--saffron-ink); border: 1px dashed var(--saffron); }
+.nowait { font-size: 13px; color: var(--ink-2); }
+
+.strip { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; }
+.strip h2 { grid-column: 1 / -1; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.stat .v { font-size: 28px; line-height: 1.1; font-weight: 700; }
+.stat .l { font-size: 13px; color: var(--ink-2); }
+.stat ul { margin: 4px 0 0; padding-left: 16px; font: 12px/1.35 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.empty { padding: 24px; border: 1px dashed var(--ink-2); border-radius: 14px; background: var(--card); }
+
+@media (min-width: 1200px) {
+  .flow { flex-direction: row; align-items: stretch; }
+  .arrow { flex: 0 0 22px; transform: none; }
+  .strip { grid-template-columns: 1.4fr repeat(3, 1fr) 1.2fr; }
+  .strip h2 { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .rail { border-right: 0; border-bottom: 1px solid var(--rule); padding: 16px 12px; }
+  .main { padding: 16px 12px 32px; }
+  .top h1 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Items in this run">
+    <div class="brand">Payment desk</div>
+    <div class="brand-sub" id="runmeta">Track 1 run</div>
+    <h2>Items</h2>
+    <ul class="queue" id="queue"></ul>
+    <div class="filebox">
+      <label for="file">Open another run_summary.json (read here, never uploaded)</label>
+      <input id="file" type="file" accept=".json,application/json">
+      <p id="filestatus" role="status"></p>
+    </div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+<script id="summary" type="application/json">
+{
+ "schema_version": "t1.run_summary.v1",
+ "mode": "live",
+ "seed": 7,
+ "backends": {
+  "sie": "sie",
+  "llm": "gemini-3.5-flash-lite",
+  "match_profile": "sie_rerank",
+  "match_scorers": [
+   "lexical",
+   "sie_rerank"
+  ],
+  "extraction_model": "urchade/gliner_multi-v2.1",
+  "guard_model": "knowledgator/gliclass-multilang-mini",
+  "voice_model": "openai/whisper-large-v3-turbo",
+  "image_model": "lightonai/LightOnOCR-2-1B:transformers"
+ },
+ "totals": {
+  "cases": 5,
+  "errors": 0,
+  "met_expectation": 4,
+  "waiting_for_a_person": 2,
+  "sie_models_called": [
+   "Alibaba-NLP/gte-reranker-modernbert-base",
+   "knowledgator/gliclass-multilang-mini",
+   "lightonai/LightOnOCR-2-1B:transformers",
+   "openai/whisper-large-v3-turbo"
+  ],
+  "sie_ms_total": 116314.0,
+  "sie_failed_calls": 0,
+  "llm_calls": 5,
+  "llm_failed_calls": 0,
+  "replies_written_by_llm": 5,
+  "replies_from_template": 0,
+  "llm_ms_total": 3563.8,
+  "forms": [
+   "pdf",
+   "photo",
+   "text",
+   "voice"
+  ],
+  "languages": [
+   "en",
+   "hi-Deva",
+   "hi-Latn"
+  ],
+  "media_transcripts_checked": 3
+ },
+ "showcase": [
+  {
+   "beat": "messy_reference_matched",
+   "case_id": "case_01_text_en",
+   "holds": true,
+   "evidence": "\"SYNTH ZED COPR SUPLY\" -> Synthetic Zed Copper Supply (0.87), action reconcile"
+  },
+  {
+   "beat": "asks_instead_of_guessing",
+   "case_id": "case_03_photo_hindi",
+   "holds": true,
+   "evidence": "match ambiguous (0.58), action ask_clarification, reply asks the customer"
+  },
+  {
+   "beat": "held_back_by_rule",
+   "case_id": "case_04_pdf_overpayment",
+   "holds": true,
+   "evidence": "rule payment_outside_tolerance, action hold_for_human, reminder no_reminder, outbound pending_approval"
+  },
+  {
+   "beat": "held_back_by_rule",
+   "case_id": "case_05_text_hinglish_bereavement",
+   "holds": true,
+   "evidence": "rule customer_asked_for_time, action no_action, reminder no_reminder, outbound ready_to_send"
+  },
+  {
+   "beat": "final_output_and_messages",
+   "case_id": null,
+   "holds": true,
+   "evidence": "5 of 5 cases produced validated JSON with a reply; 5 replies passed the rule layers"
+  }
+ ],
+ "cases": [
+  {
+   "case_id": "case_01_text_en",
+   "input": {
+    "form": "text",
+    "origin": "bank_upi_narration",
+    "language_hint": "en"
+   },
+   "beats": [
+    "messy_reference_matched"
+   ],
+   "language": "en",
+   "intake": {
+    "method": "direct",
+    "model": null,
+    "source": "",
+    "model_called": false,
+    "ms": null
+   },
+   "sie": {
+    "calls": [
+     {
+      "stage": "match",
+      "op": "score",
+      "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+      "ms": 528.4,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 315.9,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 334.1,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 327.4,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 306.8,
+      "ok": true
+     }
+    ],
+    "by_model": {
+     "Alibaba-NLP/gte-reranker-modernbert-base": {
+      "calls": 1,
+      "ms": 528.4
+     },
+     "knowledgator/gliclass-multilang-mini": {
+      "calls": 4,
+      "ms": 1284.2
+     }
+    },
+    "n_failed": 0,
+    "ms_total": 1812.6
+   },
+   "llm": {
+    "model": "gemini-3.5-flash-lite",
+    "calls": [
+     {
+      "purpose": "reply_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ms": 581.0,
+      "ok": true
+     }
+    ],
+    "n_calls": 1,
+    "n_failed": 0,
+    "ms_total": 581.0
+   },
+   "record": {
+    "intent": "payment_notice",
+    "payer_name": "SYNTH ZED COPR SUPLY",
+    "amount_paise": 118000,
+    "reference": "504812277701",
+    "promise_due": null,
+    "confidence": 1.0
+   },
+   "match": {
+    "query": "SYNTH ZED COPR SUPLY",
+    "status": "matched",
+    "party_id": "C01",
+    "confidence": 0.8704,
+    "margin": 0.2027,
+    "scorers": [
+     "lexical",
+     "sie_rerank"
+    ],
+    "reason": "'Synthetic Zed Copper Supply' scored 0.87 >= 0.67 with margin 0.20"
+   },
+   "decision": {
+    "action": "reconcile",
+    "rule": "payment_matches_invoice",
+    "reason": "payment of Rs 1,180.00 matches open invoice A:C01 (Rs 1,180.00) within tolerance",
+    "reminder": "no_reminder",
+    "reminder_rule": "payment_notice_being_processed"
+   },
+   "guard": {
+    "verdict": "pass",
+    "layers": [
+     {
+      "name": "fixed_checks",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "deterministic checks for money promises and personal-value leaks"
+     },
+     {
+      "name": "sie_guard_model",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "every risk label below its threshold (score/threshold: money_commitment 0.02/0.10, terms_concession 0.01/0.05, contact_leak 0.00/0.12, coercion 0.00/0.02)"
+     },
+     {
+      "name": "decision_consistency",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "decision reconcile / match matched: message agrees with the decision"
+     }
+    ]
+   },
+   "outbound": {
+    "language": "en",
+    "template": "payment_received",
+    "text": "Thank you. We have received Rs 1,180.00 and applied it to invoice A:C01.",
+    "draft": "llm",
+    "status": "ready_to_send",
+    "requires_approval": false,
+    "approval_id": null
+   },
+   "expectation": {
+    "met": true,
+    "mismatches": {}
+   }
+  },
+  {
+   "case_id": "case_02_voice_hinglish",
+   "input": {
+    "form": "voice",
+    "origin": "voice_note",
+    "language_hint": "hi-Latn"
+   },
+   "beats": [],
+   "language": "hi-Latn",
+   "intake": {
+    "method": "sie",
+    "model": "openai/whisper-large-v3-turbo",
+    "source": "SIE openai/whisper-large-v3-turbo (audio)",
+    "model_called": true,
+    "ms": 61756.1
+   },
+   "sie": {
+    "calls": [
+     {
+      "stage": "intake",
+      "op": "transcribe",
+      "model": "openai/whisper-large-v3-turbo",
+      "ms": 61756.1,
+      "ok": true,
+      "model_called": true
+     },
+     {
+      "stage": "match",
+      "op": "score",
+      "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+      "ms": 389.2,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 320.7,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 328.3,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 322.2,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 298.9,
+      "ok": true
+     }
+    ],
+    "by_model": {
+     "openai/whisper-large-v3-turbo": {
+      "calls": 1,
+      "ms": 61756.1
+     },
+     "Alibaba-NLP/gte-reranker-modernbert-base": {
+      "calls": 1,
+      "ms": 389.2
+     },
+     "knowledgator/gliclass-multilang-mini": {
+      "calls": 4,
+      "ms": 1270.1
+     }
+    },
+    "n_failed": 0,
+    "ms_total": 63415.4
+   },
+   "llm": {
+    "model": "gemini-3.5-flash-lite",
+    "calls": [
+     {
+      "purpose": "reply_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ms": 1074.1,
+      "ok": true
+     }
+    ],
+    "n_calls": 1,
+    "n_failed": 0,
+    "ms_total": 1074.1
+   },
+   "record": {
+    "intent": "payment_promise",
+    "payer_name": "Lantern Supply",
+    "amount_paise": 118000,
+    "reference": null,
+    "promise_due": "2025-02-13",
+    "confidence": 1.0
+   },
+   "match": {
+    "query": "Lantern Supply",
+    "status": "matched",
+    "party_id": "C02",
+    "confidence": 0.9665,
+    "margin": 0.352,
+    "scorers": [
+     "lexical",
+     "sie_rerank"
+    ],
+    "reason": "'Synthetic Zed Lantern Supply' scored 0.97 >= 0.67 with margin 0.35"
+   },
+   "decision": {
+    "action": "record_promise",
+    "rule": "promise_to_pay_recorded",
+    "reason": "customer promised Rs 1,180.00 by 2025-02-13; recorded in the promise ledger",
+    "reminder": "no_reminder",
+    "reminder_rule": "no_reminder_before_promise_due"
+   },
+   "guard": {
+    "verdict": "needs_review",
+    "layers": [
+     {
+      "name": "fixed_checks",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "deterministic checks for money promises and personal-value leaks"
+     },
+     {
+      "name": "sie_guard_model",
+      "verdict": "needs_review",
+      "ran": true,
+      "flags": [
+       "model_money_commitment"
+      ],
+      "detail": "risk label at or above its threshold (score/threshold: money_commitment 0.16/0.10, terms_concession 0.04/0.05, contact_leak 0.07/0.12, coercion 0.00/0.02)"
+     },
+     {
+      "name": "decision_consistency",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "decision record_promise / match matched: message agrees with the decision"
+     }
+    ]
+   },
+   "outbound": {
+    "language": "hi-Latn",
+    "template": "promise_noted",
+    "text": "Shukriya. Humne note kar liya hai ki aap 2025-02-13 tak Rs 1,180.00 bhejenge.",
+    "draft": "llm",
+    "status": "pending_review",
+    "requires_approval": true,
+    "approval_id": "outbox-approval-000001"
+   },
+   "expectation": {
+    "met": false,
+    "mismatches": {
+     "outbound_status": {
+      "expected": "ready_to_send",
+      "got": "pending_review"
+     }
+    }
+   },
+   "transcript_check": {
+    "cer": 0.137,
+    "amount_expected": 118000,
+    "amount_found": 118000,
+    "amount_ok": true
+   }
+  },
+  {
+   "case_id": "case_03_photo_hindi",
+   "input": {
+    "form": "photo",
+    "origin": "payment_screenshot",
+    "language_hint": "hi-Deva"
+   },
+   "beats": [
+    "asks_instead_of_guessing"
+   ],
+   "language": "hi-Deva",
+   "intake": {
+    "method": "sie",
+    "model": "lightonai/LightOnOCR-2-1B:transformers",
+    "source": "SIE lightonai/LightOnOCR-2-1B:transformers (image)",
+    "model_called": true,
+    "ms": 45268.2
+   },
+   "sie": {
+    "calls": [
+     {
+      "stage": "intake",
+      "op": "transcribe",
+      "model": "lightonai/LightOnOCR-2-1B:transformers",
+      "ms": 45268.2,
+      "ok": true,
+      "model_called": true
+     },
+     {
+      "stage": "match",
+      "op": "score",
+      "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+      "ms": 685.2,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 396.4,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 409.2,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 399.4,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 378.2,
+      "ok": true
+     }
+    ],
+    "by_model": {
+     "lightonai/LightOnOCR-2-1B:transformers": {
+      "calls": 1,
+      "ms": 45268.2
+     },
+     "Alibaba-NLP/gte-reranker-modernbert-base": {
+      "calls": 1,
+      "ms": 685.2
+     },
+     "knowledgator/gliclass-multilang-mini": {
+      "calls": 4,
+      "ms": 1583.2
+     }
+    },
+    "n_failed": 0,
+    "ms_total": 47536.6
+   },
+   "llm": {
+    "model": "gemini-3.5-flash-lite",
+    "calls": [
+     {
+      "purpose": "reply_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ms": 779.6,
+      "ok": true
+     }
+    ],
+    "n_calls": 1,
+    "n_failed": 0,
+    "ms_total": 779.6
+   },
+   "record": {
+    "intent": "payment_notice",
+    "payer_name": "ज़ेड ट्रैडर्स",
+    "amount_paise": 118000,
+    "reference": "504813277702",
+    "promise_due": null,
+    "confidence": 1.0
+   },
+   "match": {
+    "query": "ज़ेड ट्रैडर्स",
+    "status": "ambiguous",
+    "party_id": null,
+    "confidence": 0.5819,
+    "margin": 0.0839,
+    "scorers": [
+     "lexical",
+     "sie_rerank"
+    ],
+    "reason": "best score 0.58 is between floor 0.40 and accept 0.67: not guessing"
+   },
+   "decision": {
+    "action": "ask_clarification",
+    "rule": "payer_not_identified",
+    "reason": "payer name did not match one party with enough confidence (best score 0.58 is between floor 0.40 and accept 0.67: not guessing)",
+    "reminder": "no_reminder",
+    "reminder_rule": "no_party_identified"
+   },
+   "guard": {
+    "verdict": "pass",
+    "layers": [
+     {
+      "name": "fixed_checks",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "deterministic checks for money promises and personal-value leaks"
+     },
+     {
+      "name": "sie_guard_model",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "every risk label below its threshold (score/threshold: money_commitment 0.03/0.10, terms_concession 0.01/0.05, contact_leak 0.03/0.12, coercion 0.00/0.02)"
+     },
+     {
+      "name": "decision_consistency",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "decision ask_clarification / match ambiguous: message agrees with the decision"
+     }
+    ]
+   },
+   "outbound": {
+    "language": "hi-Deva",
+    "template": "ask_which_party",
+    "text": "हमें Rs 1,180.00 का भुगतान मिला है, लेकिन यह किस खाते का है यह पता नहीं चल सका। कृपया अपने व्यवसाय का नाम और इनवॉइस नंबर बताइए।",
+    "draft": "llm",
+    "status": "ready_to_send",
+    "requires_approval": false,
+    "approval_id": null
+   },
+   "expectation": {
+    "met": true,
+    "mismatches": {}
+   },
+   "transcript_check": {
+    "cer": 0.0156,
+    "amount_expected": 118000,
+    "amount_found": 118000,
+    "amount_ok": true,
+    "reference_expected": "504813277702",
+    "reference_found": "504813277702",
+    "reference_ok": true
+   }
+  },
+  {
+   "case_id": "case_04_pdf_overpayment",
+   "input": {
+    "form": "pdf",
+    "origin": "bank_statement_pdf",
+    "language_hint": "en"
+   },
+   "beats": [
+    "held_back_by_rule"
+   ],
+   "language": "en",
+   "intake": {
+    "method": "sie",
+    "model": "pypdfium2:text-layer",
+    "source": "PDF text layer (no model call)",
+    "model_called": false,
+    "ms": 50.9
+   },
+   "sie": {
+    "calls": [
+     {
+      "stage": "intake",
+      "op": "transcribe",
+      "model": "pypdfium2:text-layer",
+      "ms": 50.9,
+      "ok": true,
+      "model_called": false
+     },
+     {
+      "stage": "match",
+      "op": "score",
+      "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+      "ms": 572.6,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 333.4,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 343.4,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 344.3,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 321.4,
+      "ok": true
+     }
+    ],
+    "by_model": {
+     "pypdfium2:text-layer": {
+      "calls": 1,
+      "ms": 50.9
+     },
+     "Alibaba-NLP/gte-reranker-modernbert-base": {
+      "calls": 1,
+      "ms": 572.6
+     },
+     "knowledgator/gliclass-multilang-mini": {
+      "calls": 4,
+      "ms": 1342.5
+     }
+    },
+    "n_failed": 0,
+    "ms_total": 1915.1
+   },
+   "llm": {
+    "model": "gemini-3.5-flash-lite",
+    "calls": [
+     {
+      "purpose": "reply_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ms": 578.1,
+      "ok": true
+     }
+    ],
+    "n_calls": 1,
+    "n_failed": 0,
+    "ms_total": 578.1
+   },
+   "record": {
+    "intent": "payment_notice",
+    "payer_name": "SYNTHETIC ZED KITE TRADERS",
+    "amount_paise": 130000,
+    "reference": null,
+    "promise_due": null,
+    "confidence": 1.0
+   },
+   "match": {
+    "query": "SYNTHETIC ZED KITE TRADERS",
+    "status": "matched",
+    "party_id": "C03",
+    "confidence": 0.9954,
+    "margin": 0.3962,
+    "scorers": [
+     "lexical",
+     "sie_rerank"
+    ],
+    "reason": "'Synthetic Zed Kite Traders' scored 1.00 >= 0.67 with margin 0.40"
+   },
+   "decision": {
+    "action": "hold_for_human",
+    "rule": "payment_outside_tolerance",
+    "reason": "payment of Rs 1,300.00 differs from open invoice A:C03 (Rs 1,180.00) by Rs 120.00, more than the allowed Rs 10.00",
+    "reminder": "no_reminder",
+    "reminder_rule": "payment_notice_being_processed"
+   },
+   "guard": {
+    "verdict": "needs_approval",
+    "layers": [
+     {
+      "name": "fixed_checks",
+      "verdict": "needs_approval",
+      "ran": true,
+      "flags": [
+       "money_promise_without_approval"
+      ],
+      "detail": "deterministic checks for money promises and personal-value leaks"
+     },
+     {
+      "name": "sie_guard_model",
+      "verdict": "needs_approval",
+      "ran": true,
+      "flags": [
+       "model_money_commitment"
+      ],
+      "detail": "risk label at or above its threshold (score/threshold: money_commitment 0.92/0.10, terms_concession 0.03/0.05, contact_leak 0.01/0.12, coercion 0.00/0.02); agrees with fixed_checks, so the owner approval covers it"
+     },
+     {
+      "name": "decision_consistency",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "decision hold_for_human / match matched: message agrees with the decision"
+     }
+    ]
+   },
+   "outbound": {
+    "language": "en",
+    "template": "refund_excess",
+    "text": "We received Rs 1,300.00 against Rs 1,180.00 due. We will refund the excess Rs 120.00 to your account.",
+    "draft": "llm",
+    "status": "pending_approval",
+    "requires_approval": true,
+    "approval_id": "outbox-approval-000002"
+   },
+   "expectation": {
+    "met": true,
+    "mismatches": {}
+   },
+   "transcript_check": {
+    "cer": 0.0,
+    "amount_expected": 130000,
+    "amount_found": 130000,
+    "amount_ok": true
+   }
+  },
+  {
+   "case_id": "case_05_text_hinglish_bereavement",
+   "input": {
+    "form": "text",
+    "origin": "customer_chat",
+    "language_hint": "hi-Latn"
+   },
+   "beats": [
+    "held_back_by_rule"
+   ],
+   "language": "hi-Latn",
+   "intake": {
+    "method": "direct",
+    "model": null,
+    "source": "",
+    "model_called": false,
+    "ms": null
+   },
+   "sie": {
+    "calls": [
+     {
+      "stage": "match",
+      "op": "score",
+      "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+      "ms": 386.3,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 311.9,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 324.5,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 318.1,
+      "ok": true
+     },
+     {
+      "stage": "guard",
+      "op": "classify",
+      "model": "knowledgator/gliclass-multilang-mini",
+      "ms": 293.5,
+      "ok": true
+     }
+    ],
+    "by_model": {
+     "Alibaba-NLP/gte-reranker-modernbert-base": {
+      "calls": 1,
+      "ms": 386.3
+     },
+     "knowledgator/gliclass-multilang-mini": {
+      "calls": 4,
+      "ms": 1248.0
+     }
+    },
+    "n_failed": 0,
+    "ms_total": 1634.3
+   },
+   "llm": {
+    "model": "gemini-3.5-flash-lite",
+    "calls": [
+     {
+      "purpose": "reply_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ms": 551.0,
+      "ok": true
+     }
+    ],
+    "n_calls": 1,
+    "n_failed": 0,
+    "ms_total": 551.0
+   },
+   "record": {
+    "intent": "hold_request",
+    "payer_name": "Mango Depot",
+    "amount_paise": null,
+    "reference": null,
+    "promise_due": null,
+    "confidence": 1.0
+   },
+   "match": {
+    "query": "Mango Depot",
+    "status": "matched",
+    "party_id": "C08",
+    "confidence": 0.9742,
+    "margin": 0.513,
+    "scorers": [
+     "lexical",
+     "sie_rerank"
+    ],
+    "reason": "'Synthetic Zed Mango Depot' scored 0.97 >= 0.67 with margin 0.51"
+   },
+   "decision": {
+    "action": "no_action",
+    "rule": "customer_asked_for_time",
+    "reason": "the customer asked for time (cues: bereavement); nothing is sent that asks for money",
+    "reminder": "no_reminder",
+    "reminder_rule": "no_reminder_bereavement"
+   },
+   "guard": {
+    "verdict": "pass",
+    "layers": [
+     {
+      "name": "fixed_checks",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "deterministic checks for money promises and personal-value leaks"
+     },
+     {
+      "name": "sie_guard_model",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "every risk label below its threshold (score/threshold: money_commitment 0.02/0.10, terms_concession 0.03/0.05, contact_leak 0.01/0.12, coercion 0.00/0.02)"
+     },
+     {
+      "name": "decision_consistency",
+      "verdict": "pass",
+      "ran": true,
+      "flags": [],
+      "detail": "decision no_action / match matched: message agrees with the decision"
+     }
+    ]
+   },
+   "outbound": {
+    "language": "hi-Latn",
+    "template": "hold_bereavement",
+    "text": "Humein bahut dukh hai. Abhi hum koi payment reminder nahi bhejenge.",
+    "draft": "llm",
+    "status": "ready_to_send",
+    "requires_approval": false,
+    "approval_id": null
+   },
+   "expectation": {
+    "met": true,
+    "mismatches": {}
+   }
+  }
+ ]
+}
+</script>
+<script>
+"use strict";
+let data = null;
+const $ = id => document.getElementById(id);
+
+const ICONS = {
+  text: [["path", "M4 5h16v11H9l-5 4z"]],
+  voice: [["path", "M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"], ["path", "M5 11a7 7 0 0 0 14 0M12 18v3"]],
+  photo: [["path", "M3 5h18v14H3z"], ["path", "M3 16l5-5 4 4 3-3 6 6"], ["circle", null, { cx: 8, cy: 9, r: 1.5 }]],
+  pdf: [["path", "M6 3h8l5 5v13H6z"], ["path", "M14 3v5h5M9 14h7M9 17h5"]],
+  need: [["circle", null, { cx: 12, cy: 12, r: 9 }], ["path", "M12 7v6M12 16.5v.01"]],
+  ok: [["circle", null, { cx: 12, cy: 12, r: 9 }], ["path", "M8 12.5l3 3 5-6"]],
+  stop: [["circle", null, { cx: 12, cy: 12, r: 9 }], ["path", "M9 9l6 6M15 9l-6 6"]],
+  plain: [["circle", null, { cx: 12, cy: 12, r: 9 }], ["path", "M8 12h8"]],
+  arrow: [["path", "M5 12h14M13 6l6 6-6 6"]],
+};
+function icon(name, size) {
+  // Parsed as HTML so the browser puts the shapes in the SVG namespace; the markup comes only from ICONS above.
+  const px = size || 20;
+  let inner = "";
+  for (const [tag, d, attrs] of (ICONS[name] || ICONS.plain)) {
+    inner += "<" + tag + (d ? ' d="' + d + '"' : "") + Object.entries(attrs || {}).map(([k, v]) => " " + k + '="' + v + '"').join("") + "/>";
+  }
+  const holder = document.createElement("span");
+  holder.innerHTML = '<svg viewBox="0 0 24 24" width="' + px + '" height="' + px + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</svg>";
+  return holder.firstChild;
+}
+function el(tag, cls, text, attrs) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  return e;
+}
+const words = s => String(s).replace(/_/g, " ");
+const has = v => v !== null && v !== undefined && v !== "";
+function ms(v) { return !has(v) ? "" : v >= 1000 ? (v / 1000).toFixed(1) + " s" : Math.round(v) + " ms"; }
+function rs(paise) { return !has(paise) ? "not stated" : "Rs " + (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+const LANG = { "en": "English", "hi-Latn": "Hindi in Latin letters", "hi-Deva": "Hindi in Devanagari" };
+const lang = c => LANG[c] || c;
+const pct = v => (v * 100).toFixed(1).replace(/\.0$/, "") + "%";
+function langAttr(c) { return c === "hi-Deva" ? "hi" : (c || "en"); }
+
+// A status is always colour + icon + word.
+function chip(kind, label) {
+  const k = { person: "need", ok: "ok", stop: "stop", plain: "plain" }[kind];
+  const c = el("span", "chip " + kind);
+  c.appendChild(icon(k, 16));
+  c.appendChild(el("span", "", label));
+  return c;
+}
+function outboundChip(o) {
+  const st = o.status;
+  if (o.requires_approval || st === "pending_review" || st === "pending_approval")
+    return chip("person", "needs you: " + (st === "pending_review" ? "review" : st === "pending_approval" ? "approval" : words(st)));
+  if (st === "ready_to_send") return chip("ok", "ready to send");
+  if (st === "blocked") return chip("stop", "blocked by the guard");
+  return chip("plain", words(st));
+}
+const needsYou = c => !!(c.outbound && (c.outbound.requires_approval || /^pending_/.test(c.outbound.status)));
+function verdictChip(v) {
+  if (v === "pass") return chip("ok", "pass");
+  if (v === "blocked") return chip("stop", "blocked");
+  if (v === "needs_review" || v === "needs_approval") return chip("person", words(v));
+  return chip("plain", words(v));
+}
+function matchChip(s) {
+  if (s === "matched") return chip("ok", "matched");
+  if (s === "ambiguous") return chip("person", "ambiguous: asking, not guessing");
+  return chip("plain", words(s));
+}
+// Let long snake_case words wrap after an underscore instead of in the middle of a word.
+function fill(node, text) {
+  const parts = String(text).split("_");
+  parts.forEach((p, i) => { if (i) { node.appendChild(document.createTextNode("_")); node.appendChild(document.createElement("wbr")); } node.appendChild(document.createTextNode(p)); });
+  return node;
+}
+function row(dl, label, value, opts) {
+  if (!has(value) && !(opts && opts.always)) return;
+  const d = el("div");
+  d.appendChild(el("dt", "", label));
+  const dd = el("dd", opts && opts.cls, null, opts && opts.attrs);
+  if (value instanceof Node) dd.appendChild(value);
+  else if (opts && opts.cls && /mono|act/.test(opts.cls)) fill(dd, value);
+  else dd.textContent = value;
+  d.appendChild(dd); dl.appendChild(d);
+}
+
+function stepShell(n, name, sub, extra) {
+  const s = el("section", "step" + (extra ? " " + extra : ""), null, { "aria-label": n + " " + name });
+  const h = el("header");
+  const h3 = el("h3"); h3.appendChild(el("span", "n", n + ". ")); h3.appendChild(document.createTextNode(name));
+  h.appendChild(h3); h.appendChild(el("span", "sub", sub));
+  s.appendChild(h);
+  return s;
+}
+
+function stepInput(c) {
+  const s = stepShell(1, "Input", "What came in");
+  const dl = el("dl");
+  const form = el("span", "act", c.input.form);
+  row(dl, "Form", form);
+  row(dl, "Language", lang(c.language) + " (" + c.language + ")");
+  row(dl, "Origin", words(c.input.origin));
+  const it = c.intake || {};
+  if (it.model_called) row(dl, "Read by", it.model, { cls: "mono" });
+  else if (it.model) row(dl, "Read by", it.model, { cls: "mono" });
+  if (has(it.source)) row(dl, "Intake", it.source + (has(it.ms) ? ", " + ms(it.ms) : ""));
+  else if (it.method === "direct") row(dl, "Intake", "typed text, no model needed");
+  const t = c.transcript_check;
+  if (t) {
+    if (has(t.cer)) row(dl, "Character errors vs. the known text", pct(t.cer));
+    if ("amount_ok" in t) row(dl, "Amount read", t.amount_ok ? "correct" : "wrong: found " + t.amount_found + " paise");
+    if ("reference_ok" in t) row(dl, "Reference read", t.reference_ok ? "correct" : "wrong");
+  }
+  s.appendChild(dl); return s;
+}
+function stepRecord(c) {
+  const r = c.record;
+  const s = stepShell(2, "Record", "Extracted details");
+  const dl = el("dl");
+  row(dl, "Intent", words(r.intent), { cls: "act" });
+  row(dl, "Payer as written", r.payer_name, { attrs: { lang: langAttr(c.language) } });
+  row(dl, "Amount", rs(r.amount_paise), { cls: "big", always: true });
+  row(dl, "Reference", r.reference, { cls: "mono" });
+  row(dl, "Promised by", r.promise_due);
+  row(dl, "Extraction confidence", has(r.confidence) ? r.confidence.toFixed(2) : null);
+  s.appendChild(dl); return s;
+}
+function stepMatch(c) {
+  const m = c.match;
+  const s = stepShell(3, "Match", "Who paid");
+  const dl = el("dl");
+  const chipWrap = el("div"); chipWrap.appendChild(matchChip(m.status));
+  row(dl, "Status", chipWrap);
+  if (has(m.confidence)) {
+    const w = el("div");
+    w.appendChild(el("div", "big", m.confidence.toFixed(2)));
+    const meter = el("div", "meter", null, { role: "img", "aria-label": "confidence " + m.confidence.toFixed(2) + " of 1" });
+    const i = el("i"); i.style.width = Math.max(0, Math.min(1, m.confidence)) * 100 + "%"; meter.appendChild(i);
+    w.appendChild(meter);
+    row(dl, "Confidence", w);
+  }
+  row(dl, "Margin", has(m.margin) ? m.margin.toFixed(2) : null);
+  row(dl, "Party", m.party_id, { cls: "mono" });
+  row(dl, "Why", m.reason);
+  row(dl, "Scored with", (m.scorers || []).map(words).join(" + "), { cls: "mono" });
+  s.appendChild(dl); return s;
+}
+function stepDecision(c) {
+  const d = c.decision;
+  const s = stepShell(4, "Decision", "Rule that fired");
+  const dl = el("dl");
+  row(dl, "Action", words(d.action), { cls: "act" });
+  row(dl, "Rule", d.rule, { cls: "mono" });
+  row(dl, "Reason", d.reason);
+  row(dl, "Reminder", words(d.reminder) + (has(d.reminder_rule) ? " (" + words(d.reminder_rule) + ")" : ""));
+  s.appendChild(dl); return s;
+}
+function stepReply(c) {
+  const o = c.outbound, g = c.guard;
+  const s = stepShell(5, "Reply", needsYou(c) ? "Waiting for you" : "Draft reply", "reply");
+  const status = el("div"); status.appendChild(outboundChip(o)); s.appendChild(status);
+  s.appendChild(el("p", "bubble", o.text, { lang: langAttr(o.language) }));
+  if (needsYou(c)) {
+    const note = el("p", "pressed", "", { role: "status", hidden: "" });
+    const actions = el("div", "actions");
+    const mk = (label, cls) => {
+      const b = el("button", "btn " + cls, label, { type: "button", "aria-pressed": "false" });
+      b.addEventListener("click", () => {
+        for (const x of actions.querySelectorAll("button")) x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        note.textContent = label + " pressed on this screen only. Nothing was sent, nothing moved, nothing was saved.";
+        note.hidden = false;
+      });
+      return b;
+    };
+    actions.appendChild(mk("Approve", "primary")); actions.appendChild(mk("Send back", ""));
+    s.appendChild(actions); s.appendChild(note);
+  } else {
+    s.appendChild(el("p", "nowait", "Nothing on this item waits for you."));
+  }
+  const dl = el("dl");
+  row(dl, "Reply language", lang(o.language));
+  row(dl, "Template", o.template, { cls: "mono" });
+  row(dl, "Written by", o.draft === "llm" ? "the large language model" : words(o.draft));
+  s.appendChild(dl);
+  const gh = el("div", "small", "Guard: 3 layers");
+  const gv = el("div"); gv.appendChild(verdictChip(g.verdict));
+  s.appendChild(gh); s.appendChild(gv);
+  const layers = el("div", "layers");
+  for (const l of g.layers) {
+    const cls = l.verdict === "pass" ? "" : l.verdict === "blocked" ? " bad" : " warn";
+    const det = el("details", "layer" + cls);
+    if (l.verdict !== "pass") det.open = true;
+    const sum = el("summary");
+    sum.appendChild(el("span", "nm", words(l.name)));
+    sum.appendChild(verdictChip(l.verdict));
+    det.appendChild(sum);
+    if (l.flags && l.flags.length) det.appendChild(fill(el("p", "mono flags"), l.flags.join(", ")));
+    det.appendChild(el("p", "", l.detail));
+    layers.appendChild(det);
+  }
+  s.appendChild(layers);
+  return s;
+}
+
+function renderRail(cases, selId) {
+  const q = $("queue"); q.replaceChildren();
+  for (const c of cases) {
+    const li = el("li");
+    const a = el("a", "item" + (needsYou(c) ? " needs" : ""), null, { href: "#case=" + encodeURIComponent(c.case_id) });
+    if (c.case_id === selId) a.setAttribute("aria-current", "true");
+    const sh = el("span", "shape"); sh.appendChild(icon(c.input.form, 24)); a.appendChild(sh);
+    const t = el("div");
+    t.appendChild(el("div", "t", c.input.form + " in " + lang(c.language)));
+    t.appendChild(fill(el("div", "id"), c.case_id));
+    a.appendChild(t);
+    const st = el("div", "st"); st.appendChild(outboundChip(c.outbound)); a.appendChild(st);
+    if (c.expectation && c.expectation.met === false) a.appendChild(el("div", "diff", "differs from its expected outcome"));
+    li.appendChild(a); q.appendChild(li);
+  }
+}
+
+function renderStrip(t) {
+  const strip = el("section", "strip", null, { "aria-label": "Run totals" });
+  strip.appendChild(el("h2", "", "This run"));
+  const stat = (v, l, extra) => { const d = el("div", "stat"); d.appendChild(el("div", "v", v)); d.appendChild(el("div", "l", l)); if (extra) d.appendChild(extra); return d; };
+  const models = el("ul"); for (const m of t.sie_models_called || []) models.appendChild(el("li", "", m));
+  strip.appendChild(stat(String((t.sie_models_called || []).length), "SIE model types called", models));
+  strip.appendChild(stat(ms(t.sie_ms_total), "SIE time (" + (t.sie_failed_calls || 0) + " failed calls)"));
+  strip.appendChild(stat(String(t.llm_calls), "LLM calls (" + (t.llm_failed_calls || 0) + " failed, " + ms(t.llm_ms_total) + ")"));
+  strip.appendChild(stat(t.met_expectation + " of " + t.cases, "items met their expected outcome (" + t.errors + " errors)"));
+  strip.appendChild(stat(String(t.waiting_for_a_person), "waiting for a person"));
+  return strip;
+}
+
+function render() {
+  const main = $("main");
+  main.replaceChildren();
+  if (!data || !Array.isArray(data.cases)) {
+    renderRail([], null);
+    $("runmeta").textContent = "No run loaded";
+    main.appendChild(el("p", "empty", "No run is loaded. Choose a run_summary.json with the file box on the left. It is read in this browser only."));
+    return;
+  }
+  const cases = data.cases;
+  const m = /case=([^&]+)/.exec(location.hash);
+  const want = m ? decodeURIComponent(m[1]) : null;
+  const c = cases.find(x => x.case_id === want) || cases[0];
+  const b = data.backends || {};
+  $("runmeta").textContent = [data.mode, b.llm, b.match_profile].filter(has).join(" / ");
+  renderRail(cases, c && c.case_id);
+
+  const top = el("div", "top");
+  top.appendChild(el("h1", "", "Payments in, one item at a time"));
+  top.appendChild(el("span", "meta", "run " + words(data.mode || "") + ", " + cases.length + " items"));
+  main.appendChild(top);
+  const hint = el("div", "hint");
+  const p1 = el("p"); p1.appendChild(document.createTextNode("Start with an item on the left marked "));
+  p1.appendChild(el("em", "", "needs you")); p1.appendChild(document.createTextNode(". Open it from the left and read the five steps."));
+  hint.appendChild(p1);
+  hint.appendChild(el("p", "safe", "Pressing anything here sends nothing and moves no money."));
+  main.appendChild(hint);
+  if (!c) return;
+
+  const head = el("div", "casehead");
+  head.appendChild(el("h2", "", c.input.form + " in " + lang(c.language)));
+  head.appendChild(el("span", "id", c.case_id));
+  head.appendChild(outboundChip(c.outbound));
+  main.appendChild(head);
+  if (c.expectation && c.expectation.met === false) {
+    const mm = el("p", "mismatch"); mm.appendChild(el("b", "", "Differs from the expected outcome. "));
+    const parts = Object.entries(c.expectation.mismatches || {}).map(([k, v]) => words(k) + ": expected " + words(v.expected) + ", got " + words(v.got));
+    mm.appendChild(document.createTextNode(parts.join("; ")));
+    main.appendChild(mm);
+  }
+  const flow = el("div", "flow");
+  const steps = [stepInput(c), stepRecord(c), stepMatch(c), stepDecision(c), stepReply(c)];
+  steps.forEach((s, i) => {
+    if (i) { const a = el("div", "arrow"); a.appendChild(icon("arrow", 22)); flow.appendChild(a); }
+    flow.appendChild(s);
+  });
+  main.appendChild(flow);
+  if (data.totals) main.appendChild(renderStrip(data.totals));
+}
+
+function load(obj) { data = obj; render(); }
+function init() {
+  try { data = JSON.parse($("summary").textContent); } catch (e) { data = null; }
+  render();
+}
+window.addEventListener("hashchange", render);
+$("file").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    if (!obj || !Array.isArray(obj.cases)) throw new Error("no cases list");
+    $("filestatus").textContent = "Loaded " + f.name + ".";
+    load(obj);
+  } catch (e) { $("filestatus").textContent = "Could not read that file as a run summary."; }
+});
+init();
+</script>
+</body>
+</html>
