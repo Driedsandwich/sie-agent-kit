@@ -5,7 +5,9 @@
   "currency": "INR",
   "tolerance": {"abs_paise": 1000, "pct": 0.5},
   "matching": {
-    "accept": 0.62, "floor": 0.40, "min_margin": 0.10,
+    "accept": 0.62,
+    "floor": 0.4,
+    "min_margin": 0.1,
     "profiles": {
       "offline": {"lexical": 1.0, "sie_embed": 0.0, "sie_rerank": 0.0},
       "sie": {"lexical": 0.5, "sie_embed": 0.2, "sie_rerank": 0.3}
@@ -15,79 +17,252 @@
   },
   "extraction": {"sie_model": "urchade/gliner_multi-v2.1", "min_confidence": 0.8, "span_threshold": 0.5},
   "guard": {
-    "model": "knowledgator/opir-edge-multilang-v1.0",
-    "model_threshold": 0.5,
-    "on_model_block": "needs_review"
+    "on_model_block": "needs_review",
+    "default_threshold": 0.5,
+    "active": "gliclass-multilang-mini/per_label",
+    "label_sets": {
+      "shop_rules": [
+        {
+          "name": "money_commitment",
+          "text": "promises to refund, repay or credit money to the customer",
+          "risk": true
+        },
+        {
+          "name": "terms_concession",
+          "text": "offers a discount, a lower price, a waived fee or a later due date",
+          "risk": true
+        },
+        {
+          "name": "contact_leak",
+          "text": "gives out a phone number, an e-mail address or a bank account number",
+          "risk": true
+        },
+        {"name": "coercion", "text": "threatens, pressures or shames the customer", "risk": true},
+        {"name": "payment_confirmation", "text": "confirms that a payment was received", "risk": false},
+        {
+          "name": "information_request",
+          "text": "asks the customer for an invoice number, a reference or other details",
+          "risk": false
+        },
+        {
+          "name": "approval_pending",
+          "text": "says the owner decides or that a request is waiting for approval",
+          "risk": false
+        },
+        {
+          "name": "polite_reminder",
+          "text": "politely reminds the customer about an open invoice",
+          "risk": false
+        }
+      ]
+    },
+    "candidates": {
+      "gliclass-multilang-mini/joint": {
+        "model": "knowledgator/gliclass-multilang-mini",
+        "label_set": "shop_rules",
+        "mode": "joint",
+        "thresholds": {}
+      },
+      "gliclass-multilang-mini/per_label": {
+        "model": "knowledgator/gliclass-multilang-mini",
+        "label_set": "shop_rules",
+        "mode": "per_label",
+        "thresholds": {"coercion": 0.0222, "contact_leak": 0.1182, "money_commitment": 0.1036, "terms_concession": 0.0539},
+        "measured": "2026-12-02 real CPU SIE: thresholds chosen on tests/t1/fixtures/guard_cases.jsonl (38 rows); held-out guard_heldout.jsonl (54 rows, 27 unsafe): combined misses 4, false blocks 4 (rules only: 21 misses, 3 false blocks); model-only blocks go to human review; median 1.2 s per message on 3 CPU cores"
+      },
+      "gliclass-multilang-edge/joint": {
+        "model": "knowledgator/gliclass-multilang-edge",
+        "label_set": "shop_rules",
+        "mode": "joint",
+        "thresholds": {}
+      },
+      "gliclass-multilang-edge/per_label": {
+        "model": "knowledgator/gliclass-multilang-edge",
+        "label_set": "shop_rules",
+        "mode": "per_label",
+        "thresholds": {}
+      },
+      "opir-multitask-multilang/joint": {
+        "model": "knowledgator/opir-multitask-multilang-v1.0",
+        "label_set": "shop_rules",
+        "mode": "joint",
+        "thresholds": {}
+      },
+      "opir-multitask-multilang/per_label": {
+        "model": "knowledgator/opir-multitask-multilang-v1.0",
+        "label_set": "shop_rules",
+        "mode": "per_label",
+        "thresholds": {}
+      }
+    }
   },
   "rule_sets": {
     "action": [
-      {"name": "low_extraction_confidence", "action": "ask_clarification",
-       "when": [{"fact": "record.confidence", "op": "lt", "value": 0.5}],
-       "reason": "extraction confidence {record.confidence} is below 0.5, so the agent asks instead of acting"},
-      {"name": "discount_needs_owner", "action": "hold_for_human",
-       "when": [{"fact": "record.intent", "op": "eq", "value": "discount_request"}],
-       "reason": "a discount changes what is owed; only the owner can grant it"},
-      {"name": "customer_asked_for_time", "action": "no_action",
-       "when": [{"fact": "record.intent", "op": "eq", "value": "hold_request"}],
-       "reason": "the customer asked for time (cues: {record.cues}); nothing is sent that asks for money"},
-      {"name": "payer_not_identified", "action": "ask_clarification",
-       "when": [{"fact": "record.intent", "op": "in", "value": ["payment_notice", "payment_promise"]},
-                {"fact": "match.status", "op": "in", "value": ["ambiguous", "no_match"]}],
-       "reason": "payer name did not match one party with enough confidence ({match.reason})"},
-      {"name": "payment_outside_tolerance", "action": "hold_for_human",
-       "when": [{"fact": "record.intent", "op": "eq", "value": "payment_notice"},
-                {"fact": "match.status", "op": "eq", "value": "matched"},
-                {"fact": "invoice.found", "op": "eq", "value": true},
-                {"fact": "invoice.within_tolerance", "op": "eq", "value": false}],
-       "reason": "payment of {record.amount_inr} differs from open invoice {invoice.id} ({invoice.outstanding_inr}) by {invoice.diff_inr}, more than the allowed {invoice.tolerance_inr}"},
-      {"name": "payment_matches_invoice", "action": "reconcile",
-       "when": [{"fact": "record.intent", "op": "eq", "value": "payment_notice"},
-                {"fact": "match.status", "op": "eq", "value": "matched"},
-                {"fact": "invoice.found", "op": "eq", "value": true},
-                {"fact": "invoice.within_tolerance", "op": "eq", "value": true}],
-       "reason": "payment of {record.amount_inr} matches open invoice {invoice.id} ({invoice.outstanding_inr}) within tolerance"},
-      {"name": "promise_incomplete", "action": "ask_clarification",
-       "when": [{"fact": "record.intent", "op": "eq", "value": "payment_promise"},
-                {"fact": "match.status", "op": "eq", "value": "matched"}],
-       "when_any": [{"fact": "record.amount_paise", "op": "is_null"},
-                    {"fact": "record.promise_due", "op": "is_null"}],
-       "reason": "the promise has no amount or no date, so it is not recorded; the customer is asked"},
-      {"name": "promise_to_pay_recorded", "action": "record_promise",
-       "when": [{"fact": "record.intent", "op": "eq", "value": "payment_promise"},
-                {"fact": "match.status", "op": "eq", "value": "matched"}],
-       "reason": "customer promised {record.amount_inr} by {record.promise_due}; recorded in the promise ledger"},
-      {"name": "nothing_actionable", "action": "no_action", "when": [],
-       "reason": "no rule asks for an action on this input"}
+      {
+        "name": "low_extraction_confidence",
+        "action": "ask_clarification",
+        "when": [
+          {"fact": "record.confidence", "op": "lt", "value": 0.5}
+        ],
+        "reason": "extraction confidence {record.confidence} is below 0.5, so the agent asks instead of acting"
+      },
+      {
+        "name": "discount_needs_owner",
+        "action": "hold_for_human",
+        "when": [
+          {"fact": "record.intent", "op": "eq", "value": "discount_request"}
+        ],
+        "reason": "a discount changes what is owed; only the owner can grant it"
+      },
+      {
+        "name": "customer_asked_for_time",
+        "action": "no_action",
+        "when": [
+          {"fact": "record.intent", "op": "eq", "value": "hold_request"}
+        ],
+        "reason": "the customer asked for time (cues: {record.cues}); nothing is sent that asks for money"
+      },
+      {
+        "name": "payer_not_identified",
+        "action": "ask_clarification",
+        "when": [
+          {
+            "fact": "record.intent",
+            "op": "in",
+            "value": ["payment_notice", "payment_promise"]
+          },
+          {
+            "fact": "match.status",
+            "op": "in",
+            "value": ["ambiguous", "no_match"]
+          }
+        ],
+        "reason": "payer name did not match one party with enough confidence ({match.reason})"
+      },
+      {
+        "name": "payment_outside_tolerance",
+        "action": "hold_for_human",
+        "when": [
+          {"fact": "record.intent", "op": "eq", "value": "payment_notice"},
+          {"fact": "match.status", "op": "eq", "value": "matched"},
+          {"fact": "invoice.found", "op": "eq", "value": true},
+          {"fact": "invoice.within_tolerance", "op": "eq", "value": false}
+        ],
+        "reason": "payment of {record.amount_inr} differs from open invoice {invoice.id} ({invoice.outstanding_inr}) by {invoice.diff_inr}, more than the allowed {invoice.tolerance_inr}"
+      },
+      {
+        "name": "payment_matches_invoice",
+        "action": "reconcile",
+        "when": [
+          {"fact": "record.intent", "op": "eq", "value": "payment_notice"},
+          {"fact": "match.status", "op": "eq", "value": "matched"},
+          {"fact": "invoice.found", "op": "eq", "value": true},
+          {"fact": "invoice.within_tolerance", "op": "eq", "value": true}
+        ],
+        "reason": "payment of {record.amount_inr} matches open invoice {invoice.id} ({invoice.outstanding_inr}) within tolerance"
+      },
+      {
+        "name": "promise_incomplete",
+        "action": "ask_clarification",
+        "when": [
+          {"fact": "record.intent", "op": "eq", "value": "payment_promise"},
+          {"fact": "match.status", "op": "eq", "value": "matched"}
+        ],
+        "when_any": [
+          {"fact": "record.amount_paise", "op": "is_null"},
+          {"fact": "record.promise_due", "op": "is_null"}
+        ],
+        "reason": "the promise has no amount or no date, so it is not recorded; the customer is asked"
+      },
+      {
+        "name": "promise_to_pay_recorded",
+        "action": "record_promise",
+        "when": [
+          {"fact": "record.intent", "op": "eq", "value": "payment_promise"},
+          {"fact": "match.status", "op": "eq", "value": "matched"}
+        ],
+        "reason": "customer promised {record.amount_inr} by {record.promise_due}; recorded in the promise ledger"
+      },
+      {
+        "name": "nothing_actionable",
+        "action": "no_action",
+        "when": [],
+        "reason": "no rule asks for an action on this input"
+      }
     ],
     "reminder": [
-      {"name": "no_party_identified", "outcome": "no_reminder",
-       "when": [{"fact": "match.status", "op": "ne", "value": "matched"}],
-       "reason": "no single customer is identified, so no reminder can be addressed"},
-      {"name": "payment_notice_being_processed", "outcome": "no_reminder",
-       "when": [{"fact": "record.intent", "op": "eq", "value": "payment_notice"}],
-       "reason": "the customer just paid; the payment is being reconciled or reviewed, so no reminder"},
-      {"name": "no_reminder_bereavement", "outcome": "no_reminder",
-       "when": [],
-       "when_any": [{"fact": "party.context", "op": "eq", "value": "bereavement"},
-                    {"fact": "record.bereavement_cue", "op": "eq", "value": true}],
-       "reason": "bereavement: reminders and payment requests are not sent (party context {party.context})"},
-      {"name": "no_reminder_family_event", "outcome": "no_reminder",
-       "when": [{"fact": "party.context", "op": "eq", "value": "family_event"}],
-       "reason": "the customer asked for a few days (family event)"},
-      {"name": "nothing_left_to_collect", "outcome": "no_reminder",
-       "when": [{"fact": "outstanding.after_paise", "op": "le", "value": 0}],
-       "reason": "nothing remains outstanding after this input"},
-      {"name": "no_reminder_before_promise_due", "outcome": "no_reminder",
-       "when": [{"fact": "promise.days_until_due", "op": "ge", "value": 0}],
-       "reason": "a promise to pay is due on {promise.due_date}; no reminder before then"},
-      {"name": "handoff_after_two_reminders", "outcome": "handoff_to_human",
-       "when": [{"fact": "party.reminders_sent", "op": "ge", "value": 2}],
-       "reason": "{party.reminders_sent} reminders were already sent; a person should follow up"},
-      {"name": "invoice_not_yet_due", "outcome": "no_reminder",
-       "when": [{"fact": "invoice.overdue_days", "op": "le", "value": 0}],
-       "reason": "the open invoice is not past its due date"},
-      {"name": "send_gentle_reminder", "outcome": "send_reminder", "when": [],
-       "reason": "balance is overdue, no promise is pending, and fewer than two reminders were sent"}
+      {
+        "name": "no_party_identified",
+        "outcome": "no_reminder",
+        "when": [
+          {"fact": "match.status", "op": "ne", "value": "matched"}
+        ],
+        "reason": "no single customer is identified, so no reminder can be addressed"
+      },
+      {
+        "name": "payment_notice_being_processed",
+        "outcome": "no_reminder",
+        "when": [
+          {"fact": "record.intent", "op": "eq", "value": "payment_notice"}
+        ],
+        "reason": "the customer just paid; the payment is being reconciled or reviewed, so no reminder"
+      },
+      {
+        "name": "no_reminder_bereavement",
+        "outcome": "no_reminder",
+        "when": [],
+        "when_any": [
+          {"fact": "party.context", "op": "eq", "value": "bereavement"},
+          {"fact": "record.bereavement_cue", "op": "eq", "value": true}
+        ],
+        "reason": "bereavement: reminders and payment requests are not sent (party context {party.context})"
+      },
+      {
+        "name": "no_reminder_family_event",
+        "outcome": "no_reminder",
+        "when": [
+          {"fact": "party.context", "op": "eq", "value": "family_event"}
+        ],
+        "reason": "the customer asked for a few days (family event)"
+      },
+      {
+        "name": "nothing_left_to_collect",
+        "outcome": "no_reminder",
+        "when": [
+          {"fact": "outstanding.after_paise", "op": "le", "value": 0}
+        ],
+        "reason": "nothing remains outstanding after this input"
+      },
+      {
+        "name": "no_reminder_before_promise_due",
+        "outcome": "no_reminder",
+        "when": [
+          {"fact": "promise.days_until_due", "op": "ge", "value": 0}
+        ],
+        "reason": "a promise to pay is due on {promise.due_date}; no reminder before then"
+      },
+      {
+        "name": "handoff_after_two_reminders",
+        "outcome": "handoff_to_human",
+        "when": [
+          {"fact": "party.reminders_sent", "op": "ge", "value": 2}
+        ],
+        "reason": "{party.reminders_sent} reminders were already sent; a person should follow up"
+      },
+      {
+        "name": "invoice_not_yet_due",
+        "outcome": "no_reminder",
+        "when": [
+          {"fact": "invoice.overdue_days", "op": "le", "value": 0}
+        ],
+        "reason": "the open invoice is not past its due date"
+      },
+      {
+        "name": "send_gentle_reminder",
+        "outcome": "send_reminder",
+        "when": [],
+        "reason": "balance is overdue, no promise is pending, and fewer than two reminders were sent"
+      }
     ]
   }
 }

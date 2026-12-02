@@ -21,7 +21,7 @@ from agentkit.trace import Candidate, MemoryTraceSink, TraceEvent, json_value
 from . import llm as llm_module
 from .domains import receivables
 from .extract import Extractor
-from .guard import Guard
+from .guard import Guard, load_spec
 from .intake import Intake, PreprocessedStore
 from .ledger import Ledger
 from .match import (LexicalScorer, MatchConfig, Matcher, PartyIndex, SieEmbedScorer,
@@ -67,7 +67,7 @@ class Pipeline:
         self.extractor = Extractor(self.sie, ext["sie_model"], llm, ext["min_confidence"], ext["span_threshold"])
         self.engine = RuleEngine(self.config)
         g = self.config["guard"]
-        self.guard = Guard(self.sie, g["model"], g["model_threshold"], g["on_model_block"])
+        self.guard = Guard(self.sie, on_model_block=g["on_model_block"], spec=load_spec(g))
         self.outbox = Outbox()
         self.replier = Replier(self.guard, self.outbox, llm)
         self.sink = MemoryTraceSink()

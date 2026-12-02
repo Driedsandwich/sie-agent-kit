@@ -29,7 +29,7 @@ MatchResult --- ledger.py (invoices from the world's public view + promise/remin
    v                 action rules + reminder rules, each decision keeps rule name and reason
 Decision (+ history_basis)
    |  reply.py       template in the sender's language (optional LLM rewrite, same language only)
-   v  guard.py       layer 1 fixed checks, layer 2 SIE guard model; verdict pass / needs_approval / needs_review / block
+   v  guard.py       layer 1 fixed checks, layer 2 SIE zero-shot model on shop-rule labels; verdict pass / needs_approval / needs_review / block
 OutboundMessage --> Outbox (agentkit.mockkit approval tickets: money promises wait for a human)
    v
 T1Output JSON (schema.py, validated against t1/output.schema.json)
@@ -53,7 +53,8 @@ python -m t1.pipeline --demo --summary          # one table row per case
 python -m t1.pipeline --demo                    # full JSON for the five cases on stdout
 python -m t1.pipeline --demo --out DIR          # also writes DIR/<case>.json (nothing is written without --out)
 python -m t1.calibrate match                    # pick the accept threshold on half the fixed set, measure on the rest
-python -m t1.calibrate guard                    # same for the guard model threshold, with error counts per language
+python -m t1.calibrate guard                    # the earlier binary safe/unsafe check: threshold on half the fixed set
+python -m t1.calibrate guard-models --out R.json  # compare the guard model candidates (needs SIE_BASE_URL; see below)
 python -m pytest -q tests/t1
 ```
 
@@ -69,9 +70,31 @@ python -m pytest -q tests/t1
 
 With a real SIE the pipeline switches by itself: matching uses the `sie` profile weights, span
 extraction and the guard model layer run, and `backends` in every output says which layers ran.
-Model names, the `sie` profile weights, the rerank calibration range (0 to 1) and the guard threshold (0.5) in
-`receivables.json` are placeholders: the extraction, rerank and guard models were measured on a CPU box earlier,
-the embedding model was not, and none of these numbers has been fitted on a real SIE. Change them there.
+Model names, the `sie` profile weights, the rerank calibration range (0 to 1) and the guard model, label texts and per-label
+thresholds (0.5 each) in `receivables.json` are placeholders: the extraction and rerank models were measured on a CPU box
+earlier, the embedding model and the new guard candidates were not, and none of these numbers has been fitted on a real SIE.
+Change them there.
+
+## Comparing guard models
+
+Layer 2 asks a zero-shot classifier whether a message breaks the shop's rules (money promised without approval,
+unapproved discount or due date, personal values given out, threats). Its model, label texts and one threshold per
+label live in `domains/receivables.json` under `guard` (`candidates`, `label_sets`, `active`); candidates, sources
+and the request shape are in `GUARD_CANDIDATES.md`. The fixed checks of layer 1 always run first and stay as they were.
+
+```
+export SIE_BASE_URL=http://<sie host>:<port>     # SIE_TIMEOUT=<seconds> raises the wait on a slow CPU server
+python -m t1.calibrate guard-models --out guard_models.json
+python -m t1.calibrate guard-models --models knowledgator/gliclass-multilang-mini,opir-multitask-multilang/joint
+```
+
+Per candidate it picks one threshold per risk label on all rows of `tests/t1/fixtures/guard_cases.jsonl` (rule in the
+JSON), then measures only on `tests/t1/fixtures/guard_heldout.jsonl` (54 synthetic rows, 18 each of English,
+Devanagari Hindi and Hinglish, half of them unsafe; most unsafe rows are phrased so the fixed checks do not see them):
+false blocks and misses for the model alone, the fixed checks alone and both together, per language, plus the median
+time per message after one untimed warm-up call. A candidate the server cannot serve is recorded with its error and
+the others still run (three failed rows in a row give a candidate up). `dev_label_evidence` shows what each threshold rests on;
+the dev fixture has no threat row, so `coercion` is chosen from rows about other violations. `paste_into_receivables_json` in the output holds the thresholds to copy into the config.
 
 ## What is real and what is not
 
@@ -93,7 +116,12 @@ the embedding model was not, and none of these numbers has been fitted on a real
   `python -m t1.calibrate match` first (it builds the same scorers as the pipeline).
 - The regex money-promise check has known holes (a refund phrased with no word from its list, and words such
   as "nahi" in the same sentence count as a hedge).
-- The candidate SIE guard model blocked 3 of 4 safe replies in an earlier CPU measurement, so it is never
-  the only gate: the fixed checks always run, and a model-only block goes to human review by default.
+- The earlier guard model (an instruction-hijacking detector) blocked 3 of 4 safe replies in a CPU measurement, and in a
+  later real-SIE run (not recorded in this repo) its calibrated threshold fell to 1.01 (model off) on the first half
+  of the fixed set and with the model alone it missed all 9 unsafe rows of the second half. The replacement labels and models are untested on a real SIE; the fixed checks always run,
+  and a model-only block goes to human review by default.
+- The held-out guard set is not used to choose any threshold, but it was written by the same author who knew the patterns
+  of the fixed checks, and it is dense in phrasings those checks miss. Its "combined" numbers are not a
+  production error rate.
 - "ready_to_send" means the text passed the guard and sits in a mock outbox; nothing is transmitted.
 - The reminder decision is reported in `decision.reminder`; this build does not generate reminder messages.

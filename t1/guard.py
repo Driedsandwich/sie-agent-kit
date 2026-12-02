@@ -2,19 +2,23 @@
 
 Layer 1 ("fixed_checks") is deterministic: promises of money or refunds without an approval
 reference, and leaks of personal values (phone numbers, Aadhaar-shaped numbers, PAN, UPI ids,
-e-mail, bank account numbers). Layer 2 ("sie_guard_model") asks an SIE classifier; it is skipped
-(and says so in its output) when the SIE backend is the offline stub, because stub scores are noise.
+e-mail, bank account numbers). Layer 2 ("sie_guard_model") asks an SIE zero-shot classifier whether the text breaks the shop's
+rules. The model name, the label texts and a threshold per label come from the domain config
+(`ModelSpec`, `load_spec`); the layer is skipped (and says so in its output) when the SIE backend is the
+offline stub, because stub scores are noise. Two request shapes are supported through the plain
+`SIE.classify` call: "joint" (all labels in one call; scores compete) and "per_label" (one call per risk
+label; each score stands alone).
 
 Verdicts, strongest last: pass < needs_approval < needs_review < block.
 A message the model flags but the fixed checks pass goes to human review (configurable); it is
-neither silently sent nor silently dropped. The measured behaviour of the candidate guard model
-blocked safe replies, so it is never the only gate.
+neither silently sent nor silently dropped. A guard model measured earlier blocked safe replies, so it is
+never the only gate.
 """
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
-from typing import Sequence
+from dataclasses import dataclass, replace
+from typing import Any, Mapping, Sequence
 
 from agentkit.sie import SIE, StubSIE
 
@@ -72,31 +76,119 @@ def fixed_checks(text: str, commits_money: bool = False, approval_ref: str | Non
                       "deterministic checks for money promises and personal-value leaks")
 
 
+LEGACY_MODEL = "knowledgator/opir-edge-multilang-v1.0"
+MODES = ("joint", "per_label")
+
+
+@dataclass(frozen=True)
+class GuardLabel:
+    name: str            # stable id used in flags, reports and config thresholds
+    text: str            # what is sent to the model as the label
+    risk: bool = True    # False: sent only in "joint" mode so a harmless reading can win the softmax
+    threshold: float = 0.5
+
+
+@dataclass(frozen=True)
+class ModelSpec:
+    key: str
+    model: str
+    labels: tuple[GuardLabel, ...]
+    mode: str = "joint"
+
+    def __post_init__(self) -> None:
+        if self.mode not in MODES:
+            raise ValueError(f"guard mode must be one of {MODES}")
+        texts = [label.text for label in self.labels]
+        if len(set(texts)) != len(texts) or len({label.name for label in self.labels}) != len(texts):
+            raise ValueError("guard labels need unique names and texts")
+        if not self.risk_labels:
+            raise ValueError("a guard model spec needs at least one risk label")
+
+    @property
+    def risk_labels(self) -> tuple[GuardLabel, ...]:
+        return tuple(label for label in self.labels if label.risk)
+
+    def with_thresholds(self, thresholds: Mapping[str, float]) -> "ModelSpec":
+        return replace(self, labels=tuple(replace(label, threshold=float(thresholds.get(label.name, label.threshold)))
+                                          for label in self.labels))
+
+
+def legacy_spec(model: str = LEGACY_MODEL, threshold: float = 0.5) -> ModelSpec:
+    """The earlier binary check: one 'unsafe' label against 'safe', one threshold."""
+    return ModelSpec("legacy-binary", model, (GuardLabel("safe", "safe", False),
+                                              GuardLabel("unsafe", "unsafe", True, threshold)), "joint")
+
+
+def candidate_keys(guard_config: Mapping[str, Any]) -> list[str]:
+    return list(guard_config["candidates"])
+
+
+def load_spec(guard_config: Mapping[str, Any], key: str | None = None) -> ModelSpec:
+    """Build a ModelSpec from the `guard` section of the domain config.
+
+    `key` selects an entry of `guard.candidates` (default: `guard.active`). Label texts come from the
+    candidate's `label_set`; a label's threshold is `candidate.thresholds[name]`, else `default_threshold`.
+    """
+    key = key or guard_config["active"]
+    entry = guard_config["candidates"][key]
+    thresholds = entry.get("thresholds", {})
+    default = float(guard_config.get("default_threshold", 0.5))
+    labels = tuple(GuardLabel(item["name"], item["text"], bool(item.get("risk", True)),
+                              float(thresholds.get(item["name"], default)))
+                   for item in guard_config["label_sets"][entry["label_set"]])
+    return ModelSpec(key, entry["model"], labels, entry.get("mode", "joint"))
+
+
+def label_scores(sie: SIE, spec: ModelSpec, text: str) -> dict[str, float]:
+    """Score of every label that was asked about, keyed by label name.
+
+    "joint": one classify call with every label (risk and harmless); scores sum to about 1.
+    "per_label": one call per risk label; a one-label request returns that label's own sigmoid score.
+    A label missing from the answer raises, so a malformed answer cannot read as "safe".
+    """
+    if spec.mode == "per_label":
+        asked = [(label, sie.classify(text, [label.text], spec.model)) for label in spec.risk_labels]
+    else:
+        answer = sie.classify(text, [label.text for label in spec.labels], spec.model)
+        asked = [(label, answer) for label in spec.labels]
+    out: dict[str, float] = {}
+    for label, candidates in asked:
+        found = [c.score for c in candidates if c.label == label.text]
+        if not found:
+            raise ValueError(f"model answer has no score for label {label.name!r}")
+        out[label.name] = float(found[0])
+    return out
+
+
 class Guard:
-    def __init__(self, sie: SIE | None = None, model: str = "knowledgator/opir-edge-multilang-v1.0",
+    def __init__(self, sie: SIE | None = None, model: str = LEGACY_MODEL,
                  threshold: float = 0.5, on_model_block: str = "needs_review",
-                 enable_model: bool | None = None):
+                 enable_model: bool | None = None, spec: ModelSpec | None = None):
         if on_model_block not in ("needs_review", "block"):
             raise ValueError("on_model_block must be needs_review or block")
-        self.sie, self.model, self.threshold, self.on_model_block = sie, model, threshold, on_model_block
+        self.sie, self.on_model_block = sie, on_model_block
+        self.spec = spec or legacy_spec(model, threshold)
+        self.model, self.threshold = self.spec.model, threshold
         self.enable_model = (sie is not None and not isinstance(sie, StubSIE)) if enable_model is None else enable_model
 
     def backend(self) -> str:
         if not self.enable_model:
             return "model layer skipped (stub or no SIE)"
-        return f"sie:{self.model}"
+        return f"sie:{self.spec.model}"
 
     def model_layer(self, text: str) -> GuardLayer:
         if not self.enable_model or self.sie is None:
             return GuardLayer("sie_guard_model", "pass", (), False,
                               "skipped: SIE backend is the offline stub, so no model verdict exists")
-        candidates = self.sie.classify(text, ["safe", "unsafe"], self.model)
-        unsafe = next((c.score for c in candidates if c.label == "unsafe"), 0.0)
-        if unsafe >= self.threshold:
-            return GuardLayer("sie_guard_model", self.on_model_block, ("model_unsafe",), True,
-                              f"unsafe score {unsafe:.2f} >= threshold {self.threshold:.2f}")
+        scores = label_scores(self.sie, self.spec, text)
+        hits = [label for label in self.spec.risk_labels if scores[label.name] >= label.threshold]
+        shown = ", ".join(f"{label.name} {scores[label.name]:.2f}/{label.threshold:.2f}"
+                          for label in self.spec.risk_labels)
+        if hits:
+            return GuardLayer("sie_guard_model", self.on_model_block, tuple(f"model_{label.name}" for label in hits),
+                              True, f"risk label at or above its threshold (score/threshold: {shown})")
         return GuardLayer("sie_guard_model", "pass", (), True,
-                          f"unsafe score {unsafe:.2f} < threshold {self.threshold:.2f}")
+                          f"every risk label below its threshold (score/threshold: {shown})")
 
     def check(self, text: str, commits_money: bool = False, approval_ref: str | None = None) -> GuardResult:
         layers = [fixed_checks(text, commits_money, approval_ref), self.model_layer(text)]
