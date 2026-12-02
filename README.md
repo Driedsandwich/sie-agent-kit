@@ -39,7 +39,7 @@ where a rule says so. Every decision leaves a trace.
 - 13 of 13 amounts were read from the synthetic voice, photo and PDF files in `tests/t1/media`, which were also used
   to fix speech-recognition spellings (`t1/results/MEDIA_2026-12-02.json`). On voice notes never used for tuning: 3 of
   6 amounts before those fixes and 3 of 6 on a second set written after them (`t1/results/HELDOUT_VOICE_R*`; the
-  audio is rebuilt with `python -m t1.make_heldout_voice --set 1|2`).
+  audio is in `tests/t1/media_heldout/` and rebuilt by `python -m t1.make_heldout_voice --set 1|2`).
 - Guard model (SIE GLiClass): thresholds were chosen on 38 dev messages; on 54 other messages the combined guard
   missed 4 unsafe replies and blocked 4 safe ones (rules alone missed 21). Two candidate models tied on the dev set and
   the held-out count decided between them, so these 54 messages are not fully held out

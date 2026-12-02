@@ -1,0 +1,70 @@
+{
+  "label_source": "author",
+  "synthetic": true,
+  "held_out": true,
+  "round": "2",
+  "total_bytes": 1326664,
+  "voice_backend": "kokoro",
+  "items": [
+    {
+      "id": "r01_en_neft_words",
+      "form": "voice",
+      "file": "r01_en_neft_words.wav",
+      "voice": "kokoro:af_heart",
+      "text": "Good evening, Joshi Auto Parts here. Just sent eleven thousand rupees by NEFT, reference 642019873516.",
+      "amount_paise": 1100000,
+      "reference": "642019873516",
+      "extract_from_text": true
+    },
+    {
+      "id": "r02_en_promise",
+      "form": "voice",
+      "file": "r02_en_promise.wav",
+      "voice": "kokoro:am_liam",
+      "text": "Hello, this is Anil from Patel Paints. I will clear the 2750 rupees by Monday.",
+      "amount_paise": 275000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "r03_hinglish_paid",
+      "form": "voice",
+      "file": "r03_hinglish_paid.wav",
+      "voice": "kokoro:af_sarah",
+      "text": "Namaskar, Iyer Stores se bol rahi hoon, aaj subah 3600 rupaye bhej diye.",
+      "amount_paise": 360000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "r04_hinglish_promise",
+      "form": "voice",
+      "file": "r04_hinglish_promise.wav",
+      "voice": "kokoro:bm_lewis",
+      "text": "Sir, Khan Brothers yahan se, agle hafte 8250 rupaye pakka de denge.",
+      "amount_paise": 825000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "r05_hi_deva_paid",
+      "form": "voice",
+      "file": "r05_hi_deva_paid.wav",
+      "voice": "kokoro:hm_psi",
+      "text": "मैं सिंह किराना से हूँ, आज 4100 रुपये ट्रांसफर कर दिए हैं।",
+      "amount_paise": 410000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "r06_hi_deva_promise",
+      "form": "voice",
+      "file": "r06_hi_deva_promise.wav",
+      "voice": "kokoro:hf_alpha",
+      "text": "जोशी जनरल स्टोर से बोल रही हूँ, सोमवार तक 2300 रुपये भेज दूँगी।",
+      "amount_paise": 230000,
+      "reference": null,
+      "extract_from_text": true
+    }
+  ]
+}

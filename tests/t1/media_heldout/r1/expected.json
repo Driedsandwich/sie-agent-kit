@@ -1,0 +1,69 @@
+{
+  "label_source": "author",
+  "synthetic": true,
+  "held_out": true,
+  "total_bytes": 1389864,
+  "voice_backend": "kokoro",
+  "items": [
+    {
+      "id": "h01_en_utr",
+      "form": "voice",
+      "file": "h01_en_utr.wav",
+      "voice": "kokoro:am_fenrir",
+      "text": "Hi, Ganesh Hardware this side. Transferred 7450 rupees just now on Google Pay, UTR 318276540912.",
+      "amount_paise": 745000,
+      "reference": "318276540912",
+      "extract_from_text": true
+    },
+    {
+      "id": "h02_en_promise",
+      "form": "voice",
+      "file": "h02_en_promise.wav",
+      "voice": "kokoro:bf_isabella",
+      "text": "This is Priya from Lakshmi Textiles. I will pay the balance of 3200 rupees on Friday.",
+      "amount_paise": 320000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "h03_hinglish_paid",
+      "form": "voice",
+      "file": "h03_hinglish_paid.wav",
+      "voice": "kokoro:am_eric",
+      "text": "Haan ji, Sharma Electricals se baat kar raha hoon. Abhi 9800 rupaye transfer kar diye.",
+      "amount_paise": 980000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "h04_hinglish_promise",
+      "form": "voice",
+      "file": "h04_hinglish_promise.wav",
+      "voice": "kokoro:bm_george",
+      "text": "Bhaiya, Gupta General Store se hoon, parson tak 4500 rupaye bhej doonga.",
+      "amount_paise": 450000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "h05_hi_deva_paid",
+      "form": "voice",
+      "file": "h05_hi_deva_paid.wav",
+      "voice": "kokoro:hf_beta",
+      "text": "नमस्ते, मैं वर्मा ट्रेडर्स से बात कर रही हूँ। मैंने 6200 रुपये भेज दिए हैं।",
+      "amount_paise": 620000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "h06_hi_deva_promise",
+      "form": "voice",
+      "file": "h06_hi_deva_promise.wav",
+      "voice": "kokoro:hm_omega",
+      "text": "राम मेडिकल स्टोर से बोल रहा हूँ, कल 1500 रुपये भेजूँगा।",
+      "amount_paise": 150000,
+      "reference": null,
+      "extract_from_text": true
+    }
+  ]
+}
