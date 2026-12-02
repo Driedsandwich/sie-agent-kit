@@ -24,9 +24,10 @@
 - **Action**: four tools over MCP (`analyze_dependency`, `run_tests`, `upgrade_dependency`, `run_command`):
   upgrade / defer / stop per advisory, the project's own tests on the exact candidate lock, a diff and preconditions
   shown for approval, then the lock written; force push, `reset --hard` and deletes are refused and logged.
-- **Proof**: 4 real PRs end to end (`t2/results/`): two upgrades to the same versions as the real PRs with the
-  project's tests passing (pydantic-settings 1833 passed, urllib3 473 passed), one stop sent to a person, one
-  approval denied with nothing written; force push and `reset --hard` refused with HEAD and lock unchanged.
+- **Proof**: 4 real PRs end to end (`t2/results/`): pydantic-settings and urllib3 upgraded to the real PRs' versions
+  with the project's tests passing (1833 and 473 passed), oauthlib upgraded with an import-and-version check only,
+  starlette stopped and sent to a person; a second pydantic-settings run with the approval denied wrote nothing;
+  force push and `reset --hard` refused with HEAD and lock unchanged.
 
 Superlinked has permission to republish this project as an example.
 

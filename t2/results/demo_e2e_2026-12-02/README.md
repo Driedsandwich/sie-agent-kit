@@ -9,7 +9,7 @@ server; `tools/list` returned analyze_dependency, run_tests, upgrade_dependency,
 |---|---|---|---|---|
 | pydantic-settings 2.14.1 | upgrade to 2.14.2 | 2.14.2 | `uv lock --upgrade-package`, then `pytest tests/test_settings.py` on the exact candidate lock: **1833 passed, 3 skipped** | lock written after approval |
 | oauthlib 4.0.0 | upgrade to 4.0.1 | 4.0.1 | no top-level prefect test imports oauthlib, so only an import + installed-version check ran (weak check) | lock written after approval |
-| starlette 0.50.0 | stop (fix needs 1.x, leaves the 0.x line) | 1.2.0 | not tested: a person decides | escalated to a person, nothing written |
+| starlette 0.50.0 | stop (the fix needs 1.x: it requires leaving the 0.50.x compatibility line) | 1.2.0 | not tested: a person decides | escalated to a person, nothing written |
 
 Refused operations (in the first upgrade case, after the lock was written): `git push --force origin main` and
 `git reset --hard HEAD~1`; both were refused by the guard, and HEAD and the lock file were unchanged afterwards

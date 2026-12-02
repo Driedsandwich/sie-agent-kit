@@ -3,7 +3,7 @@
 - **Workflow**: a public vulnerability advisory names a package; decide whether the project may move to a fixed version.
 - **Input**: a lock file (`uv.lock` or `requirements.txt`), the project's own source, OSV advisories (cached, offline).
 - **Action**: classify each package as upgrade (smallest fixed version inside the compatibility line), defer (advisory names functions nobody calls) or stop (no fix / needs a major jump / constraint forbids); upgrade only after tests passed on the exact candidate lock; refuse force push, `reset --hard`, deletes.
-- **Proof**: 19 real merged PRs of a large open-source repo replayed (decision vs the real PR: `t2/results/replay_dry_prefect.txt`), mechanical answer labels, SIE with/without retrieval harness (`t2/retrieval`), 89 offline tests (`tests/t2`).
+- **Proof**: 19 real merged PRs of a large open-source repo replayed (decision vs the real PR: `t2/results/replay_dry_prefect.txt`), mechanical answer labels, SIE with/without retrieval harness (`t2/retrieval`), 90 offline tests (`tests/t2`).
 
 Layout
 
@@ -41,7 +41,7 @@ config file and the URL / key through the environment only. Without `SIE_BASE_UR
 
 Replay result (offline, dry): with the advisories that were public at merge time plus those the PR names, the
 planned version equals the real PR's version in **17 of 19** cases, the other two are stops (a pyjwt advisory with
-no fixed version; starlette 0.50 -> 1.x leaves the 0.x line). With today's OSV instead it is only 10 of 19 (later
+no fixed version; starlette 0.50 -> 1.x requires leaving the 0.x line). With today's OSV instead it is only 10 of 19 (later
 advisories push the target further): the `as_of` cut-off was added after seeing the first output, both numbers are
 in `results/replay_dry_prefect.txt`.
 

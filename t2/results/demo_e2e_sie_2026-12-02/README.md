@@ -14,6 +14,6 @@ they stay in BM25 order. The evidence never changes the decision.
 | starlette: first evidence item | `src/prefect/_internal/compatibility/starlette.py` (prefect's own starlette compatibility layer) | `src/prefect/server/api/validation.py` |
 | oauthlib | no own code mentions oauthlib (it comes in through another package): no candidates, no SIE call | same |
 
-What this shows: SIE runs inside the agent's path and picks shorter, more specific evidence; on three cases it is not
+What this shows: SIE runs inside the agent's path; its evidence is shorter for pydantic-settings only (starlette: about the same length) and costs about twice the run time on CPU; on three cases it is not
 shown to be better or worse than BM25 for a reviewer. The SIE call is visible in `trace.jsonl`
 (`kind=small_model`, `task=evidence_rerank`) and in `run_summary.json` (`sie_calls`, `sie_seconds`).
