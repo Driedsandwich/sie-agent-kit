@@ -1,6 +1,11 @@
 """Build the synthetic voice / photo / PDF test material in tests/t1/media (macOS: uses `say`).
 
     python -m t1.make_media_fixtures [--out DIR] [--case-media-only]
+        [--voice-backend say|kokoro] [--font PATH] [--devanagari-font PATH]
+
+Published material should be built with `--voice-backend kokoro` (Kokoro-82M, Apache-2.0 weights) and openly licensed
+fonts given with `--font` / `--devanagari-font` (e.g. DejaVu Sans, Noto Sans Devanagari, both free licences): the macOS
+system voices are licensed for personal, non-commercial use only and may not be published or redistributed.
 
 Everything is invented: shop names, payer names, amounts, dates and 12-digit reference numbers do not belong to
 anyone. Voices come from the macOS `say` speech synthesiser (English and Hindi voices that are installed are used;
@@ -36,6 +41,32 @@ MAX_TOTAL_BYTES = 3 * 1024 * 1024
 FONT_CANDIDATES = ("/System/Library/Fonts/Helvetica.ttc", "/System/Library/Fonts/Supplemental/Georgia.ttf",
                    "/Library/Fonts/Arial Unicode.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
 RUPEE = "₹"
+_OPTS = {"voice_backend": "say", "font": None, "devanagari_font": None}
+
+# say voice -> (Kokoro language code, Kokoro voice). Kokoro has no Indian-English voice; Hinglish is read by an
+# English voice, Devanagari by a Hindi voice.
+KOKORO_VOICES = {"Aman": ("a", "am_michael"), "Tara": ("b", "bf_emma"), "Rishi": ("a", "am_adam"),
+                 "Lekha": ("h", "hf_alpha")}
+_KOKORO = {}
+
+
+def _speak(voice: str, text: str, path: Path) -> str:
+    """Write 16 kHz mono 16-bit WAV of `text`; returns the voice actually used."""
+    if _OPTS["voice_backend"] == "say":
+        subprocess.run(["say", "-v", voice, "--file-format=WAVE", "--data-format=LEI16@16000", "-o", str(path), text],
+                       check=True)
+        return voice
+    import numpy as np
+    import soundfile as sf
+    from kokoro import KPipeline
+    lang, kvoice = KOKORO_VOICES[voice]
+    if lang not in _KOKORO:
+        _KOKORO[lang] = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
+    audio = np.concatenate([np.asarray(a, dtype=np.float32) for _, _, a in _KOKORO[lang](text, voice=kvoice)])
+    n = int(len(audio) * 16000 / 24000)            # Kokoro writes 24 kHz; linear resample to 16 kHz
+    audio = np.interp(np.linspace(0, len(audio) - 1, n), np.arange(len(audio)), audio)
+    sf.write(str(path), audio, 16000, subtype="PCM_16")
+    return f"kokoro:{kvoice}"
 
 # (id, voice, spoken, written ground truth, amount in paise, 12-digit reference)
 VOICE_ROWS = (
@@ -101,6 +132,17 @@ try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWith
 
 
 def _render_devanagari(lines, path: Path, size=(760, 520), bg=(245, 250, 247)) -> None:
+    if _OPTS["devanagari_font"]:                   # Pillow with the raqm layout engine shapes conjuncts correctly
+        if not ImageFont.core.HAVE_RAQM:
+            raise SystemExit("--devanagari-font needs Pillow built with raqm (complex-script layout)")
+        img = Image.new("RGB", size, tuple(bg))
+        d, y = ImageDraw.Draw(img), 50
+        for text, px, colour in lines:
+            f = ImageFont.truetype(_OPTS["devanagari_font"], px, layout_engine=ImageFont.Layout.RAQM)
+            d.text((40, y), text, font=f, fill=tuple(colour))
+            y += px + 20
+        img.save(path)
+        return
     import tempfile
     spec = {"width": size[0], "height": size[1], "bg": list(bg), "x": 40, "y": 50, "gap": 20,
             "font": DEVANAGARI_FONT, "lines": [{"text": t, "size": px, "color": list(c)} for t, px, c in lines]}
@@ -112,7 +154,7 @@ def _render_devanagari(lines, path: Path, size=(760, 520), bg=(245, 250, 247)) -
 
 
 def _font(size: int) -> ImageFont.FreeTypeFont:
-    for path in FONT_CANDIDATES:
+    for path in ((_OPTS["font"],) if _OPTS["font"] else FONT_CANDIDATES):
         try:
             return ImageFont.truetype(path, size)
         except OSError:
@@ -145,17 +187,19 @@ def _draw_lines(lines: list[tuple[str, int, tuple[int, int, int]]], size: tuple[
 
 
 def make_voice(out: Path) -> list[dict]:
-    voices = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, check=True).stdout
-    installed = {line.split()[0] for line in voices.splitlines() if line.strip()}
+    if _OPTS["voice_backend"] == "say":
+        voices = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, check=True).stdout
+        installed = {line.split()[0] for line in voices.splitlines() if line.strip()}
+    else:
+        installed = set(KOKORO_VOICES)
     rows = []
     for rid, voice, spoken, text, paise, ref in VOICE_ROWS:
         if voice not in installed:
             print(f"skip {rid}: voice {voice} is not installed", file=sys.stderr)
             continue
         path = out / f"{rid}.wav"
-        subprocess.run(["say", "-v", voice, "--file-format=WAVE", "--data-format=LEI16@16000", "-o", str(path),
-                        spoken], check=True)
-        rows.append({"id": rid, "form": "voice", "file": path.name, "voice": voice, "text": text,
+        used = _speak(voice, spoken, path)
+        rows.append({"id": rid, "form": "voice", "file": path.name, "voice": used, "text": text,
                      "amount_paise": paise, "reference": ref, "extract_from_text": True})
     return rows
 
@@ -257,9 +301,8 @@ def make_case_media(out: Path) -> list[dict]:
     """The three files the live demo reads: a Hinglish voice note, a Hindi payment screenshot, a bank-statement PDF."""
     rid, voice, case_id, spoken, text, paise, ref = CASE_VOICE
     path = out / f"{rid}.wav"
-    subprocess.run(["say", "-v", voice, "--file-format=WAVE", "--data-format=LEI16@16000", "-o", str(path), spoken],
-                   check=True)
-    rows = [{"id": rid, "case_id": case_id, "form": "voice", "file": path.name, "voice": voice, "text": text,
+    used = _speak(voice, spoken, path)
+    rows = [{"id": rid, "case_id": case_id, "form": "voice", "file": path.name, "voice": used, "text": text,
              "amount_paise": paise, "reference": ref, "extract_from_text": True}]
     _render_devanagari(CASE_PHOTO_LINES, out / "c03_photo_hindi.png")
     rows.append({"id": "c03_photo_hindi", "case_id": "case_03_photo_hindi", "form": "photo", "file": "c03_photo_hindi.png",
@@ -277,7 +320,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--case-media-only", action="store_true",
                     help="write only the three demo-case files and merge their rows into expected.json")
+    ap.add_argument("--voice-backend", choices=("say", "kokoro"), default="say")
+    ap.add_argument("--font", help="TrueType font for Latin text and the rupee sign (e.g. DejaVuSans.ttf)")
+    ap.add_argument("--devanagari-font", help="TrueType font for Devanagari, drawn with Pillow + raqm")
     args = ap.parse_args(argv)
+    _OPTS.update(voice_backend=args.voice_backend, font=args.font, devanagari_font=args.devanagari_font)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     if args.case_media_only:
@@ -290,7 +337,9 @@ def main(argv: list[str] | None = None) -> int:
     total = sum((out / r["file"]).stat().st_size for r in rows)
     if total > MAX_TOTAL_BYTES:
         raise SystemExit(f"media is {total} bytes; the limit is {MAX_TOTAL_BYTES}")
-    meta = {"label_source": "author", "synthetic": True, "total_bytes": total, "items": rows}
+    meta = {"label_source": "author", "synthetic": True, "total_bytes": total,
+            "voice_backend": args.voice_backend, "font": Path(args.font).name if args.font else None,
+            "devanagari_font": Path(args.devanagari_font).name if args.devanagari_font else None, "items": rows}
     (out / "expected.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {len(rows)} files, {total} bytes, to {out}")
     return 0

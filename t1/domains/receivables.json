@@ -13,7 +13,9 @@
       "sie": {"lexical": 0.5, "sie_embed": 0.2, "sie_rerank": 0.3},
       "sie_rerank": {
         "lexical": 0.6, "sie_embed": 0.0, "sie_rerank": 0.4,
-        "rerank_model": "Alibaba-NLP/gte-reranker-modernbert-base"
+        "rerank_model": "Alibaba-NLP/gte-reranker-modernbert-base",
+        "accept": 0.666,
+        "measured": "2026-12-02 real CPU SIE, python -m t1.calibrate match --profile sie_rerank: raw rerank 0.06..0.99 (inside 0..1); first half 15 rows 0 false accepts at 0.666; second half 15 rows: 9 correct, 5 correctly not matched, 1 false accept"
       }
     },
     "models": {"embed": "BAAI/bge-m3", "rerank": "BAAI/bge-reranker-v2-m3"},
@@ -23,7 +25,8 @@
     "voice_model": "openai/whisper-large-v3-turbo",
     "image_model": "lightonai/LightOnOCR-2-1B",
     "model_options": {
-      "microsoft/Florence-2-base": {"task": "<OCR>"}
+      "microsoft/Florence-2-base": {"task": "<OCR>"},
+      "lightonai/LightOnOCR-2-1B": {"profile": "transformers"}
     },
     "pdf": {"min_text_chars": 20, "max_pages": 5, "render_scale": 2.0}
   },

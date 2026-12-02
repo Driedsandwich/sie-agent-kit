@@ -46,6 +46,8 @@ def test_rerank_profile_names_the_gte_model_and_uses_no_embedding():
 
 def test_profile_own_threshold_is_used_only_for_that_profile():
     cfg = receivables.load_config()
+    assert match_config(cfg, "sie_rerank").accept == cfg["matching"]["profiles"]["sie_rerank"]["accept"]
+    del cfg["matching"]["profiles"]["sie_rerank"]["accept"]          # without its own value it falls back to the shared one
     assert match_config(cfg, "sie_rerank").accept == cfg["matching"]["accept"]
     cfg["matching"]["profiles"]["sie_rerank"]["accept"] = 0.71
     assert match_config(cfg, "sie_rerank").accept == 0.71 and match_config(cfg, "sie").accept == cfg["matching"]["accept"]

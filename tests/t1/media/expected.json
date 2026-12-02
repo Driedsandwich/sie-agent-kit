@@ -1,0 +1,139 @@
+{
+  "label_source": "author",
+  "synthetic": true,
+  "total_bytes": 1679367,
+  "voice_backend": "kokoro",
+  "font": "DejaVuSans.ttf",
+  "devanagari_font": "NotoSansDevanagari.ttf",
+  "items": [
+    {
+      "id": "v01_en_amount_ref",
+      "form": "voice",
+      "file": "v01_en_amount_ref.wav",
+      "voice": "kokoro:am_michael",
+      "text": "Hello, this is Sample Kirana Store. I sent 5000 rupees by UPI today. The reference number is 401234567890.",
+      "amount_paise": 500000,
+      "reference": "401234567890",
+      "extract_from_text": true
+    },
+    {
+      "id": "v02_en_promise",
+      "form": "voice",
+      "file": "v02_en_promise.wav",
+      "voice": "kokoro:bf_emma",
+      "text": "Sample Kirana Store here. I will send 2500 rupees tomorrow.",
+      "amount_paise": 250000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "v03_hinglish",
+      "form": "voice",
+      "file": "v03_hinglish.wav",
+      "voice": "kokoro:am_adam",
+      "text": "Namaste, main Demo Kirana se bol raha hoon. Maine aaj 5000 rupaye bhej diye hain.",
+      "amount_paise": 500000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "v04_hi_deva",
+      "form": "voice",
+      "file": "v04_hi_deva.wav",
+      "voice": "kokoro:hf_alpha",
+      "text": "नमस्ते, मैं डेमो किराना से बोल रहा हूँ। मैंने आज 5000 रुपये भेज दिए हैं।",
+      "amount_paise": 500000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "v05_en_ref",
+      "form": "voice",
+      "file": "v05_en_ref.wav",
+      "voice": "kokoro:am_michael",
+      "text": "Payment of 12500 rupees has been credited. UPI reference 502345678901.",
+      "amount_paise": 1250000,
+      "reference": "502345678901",
+      "extract_from_text": true
+    },
+    {
+      "id": "p01_upi_success",
+      "form": "photo",
+      "file": "p01_upi_success.png",
+      "text": "Payment Successful\n₹ 7,850\nPaid to Demo Traders\nUPI Ref No: 301234567891\n14 Nov 2026, 10:42 AM\nFrom: Sample Customer A",
+      "amount_paise": 785000,
+      "reference": "301234567891",
+      "extract_from_text": true
+    },
+    {
+      "id": "p02_bank_alert",
+      "form": "photo",
+      "file": "p02_bank_alert.png",
+      "text": "DEMO BANK  |  Credit Alert\nINR 15,000.00 credited to A/c XX1234\nNarration: UPI/CR/412345678902/SAMPLE STORES/\nDate: 15-11-2026   Avl Bal: INR 2,31,450.75",
+      "amount_paise": 1500000,
+      "reference": "412345678902",
+      "extract_from_text": true
+    },
+    {
+      "id": "p03_camera_jpeg",
+      "form": "photo",
+      "file": "p03_camera_jpeg.jpg",
+      "text": "Payment received\nRs. 2,40,000/-\nRef 503456789013\nFrom Demo Wholesale Co",
+      "amount_paise": 24000000,
+      "reference": "503456789013",
+      "extract_from_text": true
+    },
+    {
+      "id": "d01_invoice_text",
+      "form": "pdf",
+      "file": "d01_invoice_text.pdf",
+      "text": "TAX INVOICE\nInvoice total: Rs. 18,500.00\nInvoice No: INV-2026-0042\nBilled to: Demo Wholesale Co\nPayment reference: 601234567893\nDate: 16 Nov 2026",
+      "amount_paise": 1850000,
+      "reference": "601234567893",
+      "extract_from_text": true,
+      "text_layer": true
+    },
+    {
+      "id": "d02_invoice_scan",
+      "form": "pdf",
+      "file": "d02_invoice_scan.pdf",
+      "text": "TAX INVOICE\nInvoice total: ₹ 9,600.00\nInvoice No: INV-2026-0043\nBilled to: Sample Stores\nPayment reference: 701234567894\nDate: 17 Nov 2026",
+      "amount_paise": 960000,
+      "reference": "701234567894",
+      "extract_from_text": true,
+      "text_layer": false
+    },
+    {
+      "id": "c02_voice_hinglish",
+      "case_id": "case_02_voice_hinglish",
+      "form": "voice",
+      "file": "c02_voice_hinglish.wav",
+      "voice": "kokoro:am_adam",
+      "text": "Namaste, main Lantern Supply se bol raha hu. Kal tak 1,180 rupaye bhej dunga.",
+      "amount_paise": 118000,
+      "reference": null,
+      "extract_from_text": true
+    },
+    {
+      "id": "c03_photo_hindi",
+      "case_id": "case_03_photo_hindi",
+      "form": "photo",
+      "file": "c03_photo_hindi.png",
+      "text": "भुगतान सफल\n₹ १,१८०\nभेजने वाला: ज़ेड ट्रेडर्स\nUPI संदर्भ: 504813277702",
+      "amount_paise": 118000,
+      "reference": "504813277702",
+      "extract_from_text": true
+    },
+    {
+      "id": "c04_bank_statement",
+      "case_id": "case_04_pdf_overpayment",
+      "form": "pdf",
+      "file": "c04_bank_statement.pdf",
+      "text": "Synthetic Bank - Statement of account\nDate Narration Credit\n12/02/2025 NEFT-N0012-SYNTHETIC ZED KITE TRADERS-INV A:C03 Rs 1,300.00",
+      "amount_paise": 130000,
+      "reference": null,
+      "extract_from_text": true,
+      "text_layer": true
+    }
+  ]
+}
