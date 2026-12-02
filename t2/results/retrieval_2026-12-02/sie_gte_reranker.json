@@ -1,0 +1,182 @@
+{
+ "backend": "HttpSIE",
+ "cases_scored": 3,
+ "cases_skipped_empty_answer": 16,
+ "cases_total": 19,
+ "embed_model": null,
+ "per_case": [
+  {
+   "answer_files": 9,
+   "arms": {
+    "a_prime_bm25_then_sie_rerank": {
+     "candidate_recall": 1.0,
+     "candidate_source": "grep",
+     "candidates": 100,
+     "listed_files": 46,
+     "mrr": 0.25,
+     "read_chars": 10880,
+     "recall@10": 0.4444444444444444,
+     "recall@5": 0.1111111111111111,
+     "seconds": 175.4858,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "a_sie_embed_then_rerank": {
+     "skipped": "T2_EMBED_MODEL is not set"
+    },
+    "b_grep_package_name": {
+     "listed_files": 35,
+     "mrr": 0.5,
+     "read_chars": 165441,
+     "recall@10": 0.6666666666666666,
+     "recall@5": 0.1111111111111111,
+     "seconds": 0.3369,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "c_read_all_importers": {
+     "listed_files": 9,
+     "mrr": null,
+     "read_chars": 381573,
+     "recall@10": null,
+     "recall@5": null,
+     "recall_all": 1.0,
+     "seconds": 0.2321,
+     "success@10": null,
+     "success@5": null
+    }
+   },
+   "case_id": "prefect-22046-uv",
+   "chunks": 30508,
+   "query_chars": 667
+  },
+  {
+   "answer_files": 47,
+   "arms": {
+    "a_prime_bm25_then_sie_rerank": {
+     "candidate_recall": 1.0,
+     "candidate_source": "grep",
+     "candidates": 100,
+     "listed_files": 87,
+     "mrr": 0.5,
+     "read_chars": 3465,
+     "recall@10": 0.1702127659574468,
+     "recall@5": 0.06382978723404255,
+     "seconds": 183.0524,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "a_sie_embed_then_rerank": {
+     "skipped": "T2_EMBED_MODEL is not set"
+    },
+    "b_grep_package_name": {
+     "listed_files": 67,
+     "mrr": 1.0,
+     "read_chars": 283482,
+     "recall@10": 0.2127659574468085,
+     "recall@5": 0.10638297872340426,
+     "seconds": 0.2937,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "c_read_all_importers": {
+     "listed_files": 47,
+     "mrr": null,
+     "read_chars": 1279562,
+     "recall@10": null,
+     "recall@5": null,
+     "recall_all": 1.0,
+     "seconds": 0.2255,
+     "success@10": null,
+     "success@5": null
+    }
+   },
+   "case_id": "prefect-22145-starlette",
+   "chunks": 30691,
+   "query_chars": 1294
+  },
+  {
+   "answer_files": 40,
+   "arms": {
+    "a_prime_bm25_then_sie_rerank": {
+     "candidate_recall": 1.0,
+     "candidate_source": "grep",
+     "candidates": 100,
+     "listed_files": 75,
+     "mrr": 0.25,
+     "read_chars": 6623,
+     "recall@10": 0.15,
+     "recall@5": 0.05,
+     "seconds": 142.7312,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "a_sie_embed_then_rerank": {
+     "skipped": "T2_EMBED_MODEL is not set"
+    },
+    "b_grep_package_name": {
+     "listed_files": 41,
+     "mrr": 1.0,
+     "read_chars": 79690,
+     "recall@10": 0.225,
+     "recall@5": 0.125,
+     "seconds": 0.3378,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "c_read_all_importers": {
+     "listed_files": 40,
+     "mrr": null,
+     "read_chars": 310748,
+     "recall@10": null,
+     "recall@5": null,
+     "recall_all": 1.0,
+     "seconds": 0.234,
+     "success@10": null,
+     "success@5": null
+    }
+   },
+   "case_id": "prefect-22345-pydantic-settings",
+   "chunks": 31243,
+   "query_chars": 744
+  }
+ ],
+ "quality_numbers_valid": true,
+ "rerank_model": "Alibaba-NLP/gte-reranker-modernbert-base",
+ "summary": {
+  "a_prime_bm25_then_sie_rerank": {
+   "cases": 3,
+   "mrr": 0.3333,
+   "read_chars": 6989.3333,
+   "recall@10": 0.2549,
+   "recall@5": 0.075,
+   "seconds": 167.0898,
+   "success@10": 1.0,
+   "success@5": 1.0
+  },
+  "a_sie_embed_then_rerank": {
+   "cases": 0,
+   "skipped": true
+  },
+  "b_grep_package_name": {
+   "cases": 3,
+   "mrr": 0.8333,
+   "read_chars": 176204.3333,
+   "recall@10": 0.3681,
+   "recall@5": 0.1142,
+   "seconds": 0.3228,
+   "success@10": 1.0,
+   "success@5": 1.0
+  },
+  "c_read_all_importers": {
+   "cases": 3,
+   "mrr": null,
+   "read_chars": 657294.3333,
+   "recall@10": null,
+   "recall@5": null,
+   "seconds": 0.2305,
+   "success@10": null,
+   "success@5": null
+  }
+ }
+}

@@ -1,15 +1,61 @@
 # sie-agent-kit
 
-Generic building blocks for agents that let small, task-specific open models do most of the work
-(served through Superlinked's SIE) and escalate to a large LLM only when a measured rule says so.
-Every decision leaves a trace: candidates, scores, model, latency, cost, and why it escalated.
+Two agents built for the Infer-a-thon (Superlinked x GeekRoom), on a shared kit that lets small open models served by
+SIE do most of the work and calls a large LLM only where a measured rule says so. Every decision leaves a trace.
 
-> **Status: prepared before the problem statements were published.**
-> This repository holds only reusable infrastructure and synthetic sample data
-> (mock APIs and sample datasets). The task-specific agent is built after the
-> official problem statements are released, in a clearly separated commit range.
+Superlinked has permission to republish this project as an example.
 
-## Layout
+## Track 1 — payments in for a small Indian wholesaler (`t1/`)
+
+- **Workflow**: a customer sends "I paid" / "I will pay" / a bank statement on WhatsApp; the shop must match it to the
+  right customer and invoice, decide what to do, and answer in the customer's language without promising money it
+  has not approved.
+- **Input**: text, voice notes, payment screenshots and PDF statements, in English, Hinglish (Latin script) and Hindi
+  (Devanagari); a receivables ledger with history (promises, reminders sent, family events).
+- **Action**: transcribe (SIE: Whisper, LightOnOCR) → extract (fixed readers → SIE GLiNER → LLM, each only if the
+  previous one is not sure) → match the payer (lexical + SIE reranker; asks back instead of guessing) → decide by
+  written rules with history → draft the reply with the LLM → three guard layers (fixed checks, SIE GLiClass,
+  decision consistency) on every outgoing sentence → money-moving replies wait for the owner.
+- **Proof**: 5 cases end to end on real services (`t1/results/live_2026-12-02/`: 4 of 5 met their expected outcome,
+  the fifth is a safe reply held for review by a conservative guard); 13 of 13 amounts read from synthetic voice,
+  photo and PDF files (`t1/results/MEDIA_2026-12-02.json`); guard measured on a held-out set (54 messages: 4 misses,
+  4 false blocks; rules alone missed 21). Screen: `viewer/t1_desk.html`.
+
+## Track 2 — dependency-vulnerability fixes on a real repository (`t2/`)
+
+- **Workflow**: a public advisory names a dependency of PrefectHQ/prefect (742,540 lines of Python at the clone used); decide whether
+  to upgrade, defer or stop, and only change the lock file when tests pass on exactly that lock.
+- **Input**: the repository at the parent commit of 19 real merged security-upgrade PRs, its `uv.lock`, OSV advisories.
+- **Action**: four tools over MCP (`analyze_dependency`, `run_tests`, `upgrade_dependency`, `run_command`);
+  `upgrade_dependency` returns a diff and preconditions first, a person approves, the lock is written only for the
+  tested candidate; force push, `reset --hard` and deletes are refused and logged.
+- **Proof**: 3 PRs end to end on the real repository (`t2/results/demo_e2e_2026-12-02/`): pydantic-settings and
+  oauthlib upgraded to the same versions as the real PRs (1833 prefect tests passed for pydantic-settings), starlette
+  stopped and sent to a person, force push and `reset --hard` refused with HEAD and lock unchanged. Dry replay of all
+  19 PRs: the planned version equals the real PR in 17 (`t2/results/replay_dry_prefect.txt`).
+
+### With and without SIE (Track 2 retrieval: which code uses the vulnerable package)
+
+3 PRs whose answer is non-empty, same candidate chunks for every arm (`t2/results/retrieval_2026-12-02/`, CPU):
+
+| Arm | success@5 | recall@10 | MRR | characters read |
+|---|---|---|---|---|
+| No SIE: grep chunks in BM25 order | 1.0 | 0.19 | 1.00 | 16,479 |
+| SIE `gte-reranker-modernbert-base` | 1.0 | 0.25 | 0.33 | 6,989 |
+| SIE `jina-reranker-v2-base-multilingual` | 1.0 | 0.24 | 0.78 | 5,570 |
+| Read every importing file | — | — | — | 657,294 |
+
+With SIE the agent reads about a third of the text with slightly higher recall; the first hit is better without it on
+these three cases. Three cases decide nothing; the table is reported as measured.
+
+## How this repository was built
+
+Commits up to `d5145cb` (2026-11-21) are the reusable kit made before the problem statements were published:
+trace, evidence, cascade, SIE client, mock services, synthetic worlds. Everything task-specific starts at `c04d045`
+(2026-12-02). Synthetic data only; no real customer, payment or person.
+
+## Kit layout
+
 
 | Path | What it is |
 |---|---|

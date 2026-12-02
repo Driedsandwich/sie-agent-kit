@@ -1,0 +1,225 @@
+{
+ "backend": "StubSIE",
+ "cases_scored": 3,
+ "cases_skipped_empty_answer": 16,
+ "cases_total": 19,
+ "embed_model": null,
+ "per_case": [
+  {
+   "answer_files": 9,
+   "arms": {
+    "a_prime_bm25_then_sie_rerank": {
+     "candidate_recall": 0.1111111111111111,
+     "candidate_source": "bm25",
+     "candidates": 100,
+     "listed_files": 58,
+     "mrr": 0.14285714285714285,
+     "read_chars": 26712,
+     "recall@10": 0.1111111111111111,
+     "recall@5": 0.0,
+     "seconds": 0.1559,
+     "success@10": 1.0,
+     "success@5": 0.0
+    },
+    "a_sie_embed_then_rerank": {
+     "skipped": "T2_EMBED_MODEL is not set"
+    },
+    "b_grep_package_name": {
+     "listed_files": 35,
+     "mrr": 0.5,
+     "read_chars": 165441,
+     "recall@10": 0.6666666666666666,
+     "recall@5": 0.1111111111111111,
+     "seconds": 0.2916,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "b_prime_grep_chunks_bm25_order": {
+     "candidates": 83,
+     "listed_files": 33,
+     "mrr": 1.0,
+     "read_chars": 19595,
+     "recall@10": 0.2222222222222222,
+     "recall@5": 0.1111111111111111,
+     "seconds": 0.3995,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "c_read_all_importers": {
+     "listed_files": 9,
+     "mrr": null,
+     "read_chars": 381573,
+     "recall@10": null,
+     "recall@5": null,
+     "recall_all": 1.0,
+     "seconds": 0.2281,
+     "success@10": null,
+     "success@5": null
+    }
+   },
+   "case_id": "prefect-22046-uv",
+   "chunks": 30508,
+   "query_chars": 667
+  },
+  {
+   "answer_files": 47,
+   "arms": {
+    "a_prime_bm25_then_sie_rerank": {
+     "candidate_recall": 0.1276595744680851,
+     "candidate_source": "bm25",
+     "candidates": 100,
+     "listed_files": 67,
+     "mrr": 0.05555555555555555,
+     "read_chars": 19774,
+     "recall@10": 0.0,
+     "recall@5": 0.0,
+     "seconds": 0.2038,
+     "success@10": 0.0,
+     "success@5": 0.0
+    },
+    "a_sie_embed_then_rerank": {
+     "skipped": "T2_EMBED_MODEL is not set"
+    },
+    "b_grep_package_name": {
+     "listed_files": 67,
+     "mrr": 1.0,
+     "read_chars": 283482,
+     "recall@10": 0.2127659574468085,
+     "recall@5": 0.10638297872340426,
+     "seconds": 0.2928,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "b_prime_grep_chunks_bm25_order": {
+     "candidates": 68,
+     "listed_files": 67,
+     "mrr": 1.0,
+     "read_chars": 14719,
+     "recall@10": 0.1276595744680851,
+     "recall@5": 0.0851063829787234,
+     "seconds": 0.4491,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "c_read_all_importers": {
+     "listed_files": 47,
+     "mrr": null,
+     "read_chars": 1279562,
+     "recall@10": null,
+     "recall@5": null,
+     "recall_all": 1.0,
+     "seconds": 0.2237,
+     "success@10": null,
+     "success@5": null
+    }
+   },
+   "case_id": "prefect-22145-starlette",
+   "chunks": 30691,
+   "query_chars": 1294
+  },
+  {
+   "answer_files": 40,
+   "arms": {
+    "a_prime_bm25_then_sie_rerank": {
+     "candidate_recall": 0.075,
+     "candidate_source": "bm25",
+     "candidates": 100,
+     "listed_files": 52,
+     "mrr": 0.09090909090909091,
+     "read_chars": 21588,
+     "recall@10": 0.0,
+     "recall@5": 0.0,
+     "seconds": 0.233,
+     "success@10": 0.0,
+     "success@5": 0.0
+    },
+    "a_sie_embed_then_rerank": {
+     "skipped": "T2_EMBED_MODEL is not set"
+    },
+    "b_grep_package_name": {
+     "listed_files": 41,
+     "mrr": 1.0,
+     "read_chars": 79690,
+     "recall@10": 0.225,
+     "recall@5": 0.125,
+     "seconds": 0.2972,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "b_prime_grep_chunks_bm25_order": {
+     "candidates": 44,
+     "listed_files": 41,
+     "mrr": 1.0,
+     "read_chars": 15123,
+     "recall@10": 0.225,
+     "recall@5": 0.1,
+     "seconds": 0.4067,
+     "success@10": 1.0,
+     "success@5": 1.0
+    },
+    "c_read_all_importers": {
+     "listed_files": 40,
+     "mrr": null,
+     "read_chars": 310748,
+     "recall@10": null,
+     "recall@5": null,
+     "recall_all": 1.0,
+     "seconds": 0.236,
+     "success@10": null,
+     "success@5": null
+    }
+   },
+   "case_id": "prefect-22345-pydantic-settings",
+   "chunks": 31243,
+   "query_chars": 744
+  }
+ ],
+ "quality_numbers_valid": false,
+ "rerank_model": "Alibaba-NLP/gte-reranker-modernbert-base",
+ "summary": {
+  "a_prime_bm25_then_sie_rerank": {
+   "cases": 3,
+   "mrr": 0.0964,
+   "read_chars": 22691.3333,
+   "recall@10": 0.037,
+   "recall@5": 0.0,
+   "seconds": 0.1976,
+   "success@10": 0.3333,
+   "success@5": 0.0
+  },
+  "a_sie_embed_then_rerank": {
+   "cases": 0,
+   "skipped": true
+  },
+  "b_grep_package_name": {
+   "cases": 3,
+   "mrr": 0.8333,
+   "read_chars": 176204.3333,
+   "recall@10": 0.3681,
+   "recall@5": 0.1142,
+   "seconds": 0.2939,
+   "success@10": 1.0,
+   "success@5": 1.0
+  },
+  "b_prime_grep_chunks_bm25_order": {
+   "cases": 3,
+   "mrr": 1.0,
+   "read_chars": 16479.0,
+   "recall@10": 0.1916,
+   "recall@5": 0.0987,
+   "seconds": 0.4184,
+   "success@10": 1.0,
+   "success@5": 1.0
+  },
+  "c_read_all_importers": {
+   "cases": 3,
+   "mrr": null,
+   "read_chars": 657294.3333,
+   "recall@10": null,
+   "recall@5": null,
+   "seconds": 0.2293,
+   "success@10": null,
+   "success@5": null
+  }
+ }
+}
