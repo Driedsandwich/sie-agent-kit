@@ -152,6 +152,16 @@ def run_case(case: dict, snap: Snapshot, client, cfg: Config) -> dict:
     record("b_grep_package_name", grep_files, sum(len(snap.files[p]) for p in grep_files[:10]),
            time.perf_counter() - t)
 
+    # (b') same candidates and same unit as a' with grep candidates, but no SIE: chunks that mention
+    # the package, ordered by BM25 only. This is the ablation that isolates what the SIE rerank adds.
+    t = time.perf_counter()
+    scored = snap.bm25.scores(query)
+    hit = sorted((i for i, c in enumerate(snap.chunks) if word.search(c.text)), key=lambda i: (-scored[i], i))
+    hit = hit[: cfg.candidates]
+    record("b_prime_grep_chunks_bm25_order", _file_ranking([snap.chunks[i] for i in hit]),
+           sum(len(snap.chunks[i].text) for i in hit[:10]), time.perf_counter() - t,
+           {"candidates": len(hit)})
+
     try:
         _sie_arms(case, snap, client, cfg, query, names, answer, arms, record)
     except sie_mod.SIEError as exc:
