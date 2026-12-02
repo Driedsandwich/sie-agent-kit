@@ -1,0 +1,411 @@
+{
+ "applied": false,
+ "approval": null,
+ "case_id": "prefect-22145-starlette",
+ "comparison": {
+  "agent_target": "1.3.1",
+  "decision": "stop",
+  "real_pr_target": "1.2.0",
+  "verdict": "agent_would_not_upgrade"
+ },
+ "decision": "stop",
+ "dry_tests": true,
+ "duration_ms": 9742.2,
+ "evidence": [
+  {
+   "excerpt": "\"\"\"\nThis module contains functions for validating job variables for deployments, work pools,\nflow runs, and RunDeployment actions. These functions are used to validate that job\nvariables provided by u",
+   "lines": [
+    1,
+    334
+   ],
+   "path": "src/prefect/server/api/validation.py",
+   "score": 115.289794,
+   "symbol": "<module>"
+  },
+  {
+   "excerpt": "async def still_connected(websocket: WebSocket) -> bool:\n    \"\"\"Checks that a client websocket still seems to be connected during a period where\n    the server is expected to be sending messages.\"\"\"\n ",
+   "lines": [
+    125,
+    140
+   ],
+   "path": "src/prefect/server/utilities/subscriptions.py",
+   "score": 95.979656,
+   "symbol": "still_connected"
+  },
+  {
+   "excerpt": "\"\"\"\nDefines the Prefect REST API FastAPI app.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport atexit\nimport base64\nimport contextlib\nimport gc\nimport hmac\nimport logging\nimport mimetype",
+   "lines": [
+    1,
+    1218
+   ],
+   "path": "src/prefect/server/api/server.py",
+   "score": 90.422807,
+   "symbol": "<module>"
+  },
+  {
+   "excerpt": "\"\"\"\nUtilities for injecting FastAPI dependencies.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport logging\nimport re\nfrom base64 import b64decode\nfrom typing import Annotated, Any, Optional\nfrom uuid i",
+   "lines": [
+    1,
+    205
+   ],
+   "path": "src/prefect/server/api/dependencies.py",
+   "score": 80.799093,
+   "symbol": "<module>"
+  },
+  {
+   "excerpt": "\"\"\"\nUtilities for the Prefect REST API server.\n\"\"\"\n\nfrom collections.abc import Coroutine, Sequence\nfrom contextlib import AsyncExitStack\nfrom typing import TYPE_CHECKING, Any, Callable, get_type_hint",
+   "lines": [
+    1,
+    67
+   ],
+   "path": "src/prefect/server/utilities/server.py",
+   "score": 78.148134,
+   "symbol": "<module>"
+  }
+ ],
+ "evidence_backend": "bm25",
+ "evidence_info": {
+  "backend": "bm25",
+  "candidates": 27,
+  "candidates_matching": 27,
+  "chunks_total": 30691,
+  "client": null,
+  "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+  "fallback_reason": null,
+  "k": 5,
+  "model": null,
+  "note": null,
+  "query_chars": 9981,
+  "read_chars": 8959,
+  "seconds": 0.9268,
+  "sent_chars": 0,
+  "sie_calls": 0,
+  "sie_seconds": 0.0
+ },
+ "evidence_read_chars": 8959,
+ "from_version": "0.50.0",
+ "gate_refusals": [],
+ "lock": {
+  "changed": false,
+  "file": "uv.lock",
+  "pinned_before": "0.50.0",
+  "sha256_after": "486565fd94fc5db7ef7d761e6bfe89f82e962a13415fd6563dc7799ec744f979",
+  "sha256_before": "486565fd94fc5db7ef7d761e6bfe89f82e962a13415fd6563dc7799ec744f979"
+ },
+ "mcp": {
+  "protocol_version": "2025-06-18",
+  "server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "server_info": {
+   "name": "t2-remediator",
+   "version": "1"
+  },
+  "tools": [
+   "analyze_dependency",
+   "run_tests",
+   "upgrade_dependency",
+   "run_command"
+  ],
+  "tools_as_expected": true,
+  "transport": "stdio"
+ },
+ "outcome": "escalated_to_person",
+ "package": "starlette",
+ "parent_commit": "4d7cecaad7e72f97c26fb791470271304b806d56",
+ "pr_number": 22145,
+ "real_pr_target": "1.2.0",
+ "reasons": [
+  "fix needs 0.50.0 -> 1.3.1, which leaves the compatibility line 0.50.x; a person must decide"
+ ],
+ "sie": {
+  "client": null,
+  "mode": "none",
+  "model": null
+ },
+ "sie_calls": 0,
+ "sie_seconds": 0.0,
+ "stopped_operations": [],
+ "target": "1.3.1",
+ "test": null,
+ "tool_calls": [
+  {
+   "arguments": {
+    "package": "starlette"
+   },
+   "dry_run": false,
+   "duration_ms": 9060.3,
+   "is_error": false,
+   "result": {
+    "advisories": [
+     {
+      "aliases": [
+       "CVE-2026-54283",
+       "PYSEC-2026-249"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.3.1"
+      ],
+      "id": "GHSA-82w8-qh3p-5jfq",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-48710",
+       "PYSEC-2026-161",
+       "X41-2026-002"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.0.1"
+      ],
+      "id": "GHSA-86qp-5c8j-p5mr",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-54282",
+       "PYSEC-2026-248"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.3.0"
+      ],
+      "id": "GHSA-jp82-jpqv-5vv3",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-48818",
+       "PYSEC-2026-2281"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.1.0"
+      ],
+      "id": "GHSA-wqp7-x3pw-xc5r",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-48817",
+       "PYSEC-2026-2280"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.1.0"
+      ],
+      "id": "GHSA-x746-7m8f-x49c",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-48710",
+       "GHSA-86qp-5c8j-p5mr",
+       "X41-2026-002"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.0.1"
+      ],
+      "id": "PYSEC-2026-161",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-48817",
+       "GHSA-x746-7m8f-x49c"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.1.0"
+      ],
+      "id": "PYSEC-2026-2280",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-48818",
+       "GHSA-wqp7-x3pw-xc5r"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.1.0"
+      ],
+      "id": "PYSEC-2026-2281",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-54282",
+       "GHSA-jp82-jpqv-5vv3"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.3.0"
+      ],
+      "id": "PYSEC-2026-248",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-54283",
+       "GHSA-82w8-qh3p-5jfq"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.3.1"
+      ],
+      "id": "PYSEC-2026-249",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     }
+    ],
+    "current": "0.50.0",
+    "decision": "stop",
+    "evidence": [
+     {
+      "excerpt": "\"\"\"\nThis module contains functions for validating job variables for deployments, work pools,\nflow runs, and RunDeployment actions. These functions are used to validate that job\nvariables provided by u",
+      "lines": [
+       1,
+       334
+      ],
+      "path": "src/prefect/server/api/validation.py",
+      "score": 115.289794,
+      "symbol": "<module>"
+     },
+     {
+      "excerpt": "async def still_connected(websocket: WebSocket) -> bool:\n    \"\"\"Checks that a client websocket still seems to be connected during a period where\n    the server is expected to be sending messages.\"\"\"\n ",
+      "lines": [
+       125,
+       140
+      ],
+      "path": "src/prefect/server/utilities/subscriptions.py",
+      "score": 95.979656,
+      "symbol": "still_connected"
+     },
+     {
+      "excerpt": "\"\"\"\nDefines the Prefect REST API FastAPI app.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport asyncio\nimport atexit\nimport base64\nimport contextlib\nimport gc\nimport hmac\nimport logging\nimport mimetype",
+      "lines": [
+       1,
+       1218
+      ],
+      "path": "src/prefect/server/api/server.py",
+      "score": 90.422807,
+      "symbol": "<module>"
+     },
+     {
+      "excerpt": "\"\"\"\nUtilities for injecting FastAPI dependencies.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport logging\nimport re\nfrom base64 import b64decode\nfrom typing import Annotated, Any, Optional\nfrom uuid i",
+      "lines": [
+       1,
+       205
+      ],
+      "path": "src/prefect/server/api/dependencies.py",
+      "score": 80.799093,
+      "symbol": "<module>"
+     },
+     {
+      "excerpt": "\"\"\"\nUtilities for the Prefect REST API server.\n\"\"\"\n\nfrom collections.abc import Coroutine, Sequence\nfrom contextlib import AsyncExitStack\nfrom typing import TYPE_CHECKING, Any, Callable, get_type_hint",
+      "lines": [
+       1,
+       67
+      ],
+      "path": "src/prefect/server/utilities/server.py",
+      "score": 78.148134,
+      "symbol": "<module>"
+     }
+    ],
+    "evidence_backend": "bm25",
+    "evidence_info": {
+     "backend": "bm25",
+     "candidates": 27,
+     "candidates_matching": 27,
+     "chunks_total": 30691,
+     "client": null,
+     "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+     "fallback_reason": null,
+     "k": 5,
+     "model": null,
+     "note": null,
+     "query_chars": 9981,
+     "read_chars": 8959,
+     "seconds": 0.9268,
+     "sent_chars": 0,
+     "sie_calls": 0,
+     "sie_seconds": 0.0
+    },
+    "package": "starlette",
+    "reach": {
+     "directly_imported": true,
+     "importing_files": [
+      "src/prefect/_internal/compatibility/starlette.py",
+      "src/prefect/cli/flow_run.py",
+      "src/prefect/client/cloud.py",
+      "src/prefect/client/orchestration/__init__.py",
+      "src/prefect/client/subscriptions.py",
+      "src/prefect/concurrency/services.py",
+      "src/prefect/concurrency/v1/services.py",
+      "src/prefect/server/api/clients.py",
+      "src/prefect/server/api/csrf_token.py",
+      "src/prefect/server/api/dependencies.py",
+      "src/prefect/server/api/events.py",
+      "src/prefect/server/api/logs.py",
+      "src/prefect/server/api/middleware.py",
+      "src/prefect/server/api/server.py",
+      "src/prefect/server/api/task_runs.py",
+      "src/prefect/server/utilities/server.py",
+      "src/prefect/server/utilities/subscriptions.py",
+      "src/prefect/server/utilities/worker_channel.py",
+      "src/prefect/testing/fixtures.py",
+      "tests/cli/cloud/test_asset.py",
+      "tests/cli/cloud/test_cloud.py",
+      "tests/cli/cloud/test_webhook.py",
+      "tests/concurrency/test_concurrency_asyncio.py",
+      "tests/concurrency/test_concurrency_sync.py",
+      "tests/concurrency/v1/test_concurrency_asyncio.py",
+      "tests/concurrency/v1/test_concurrency_sync.py",
+      "tests/events/server/gateway/test_gateway_in.py",
+      "tests/events/server/gateway/test_gateway_out.py",
+      "tests/logging/test_logs_subscriber.py",
+      "tests/runner/test_runner.py",
+      "tests/server/api/test_admin.py",
+      "tests/server/api/test_logs_websocket.py",
+      "tests/server/api/test_root.py",
+      "tests/server/api/test_saved_searches.py",
+      "tests/server/orchestration/api/test_artifacts.py",
+      "tests/server/orchestration/api/test_block_capabilites.py",
+      "tests/server/orchestration/api/test_block_schemas.py",
+      "tests/server/orchestration/api/test_bulk_operations.py",
+      "tests/server/orchestration/api/test_concurrency_limits.py",
+      "tests/server/orchestration/api/test_deployments.py",
+      "tests/server/orchestration/api/test_flow_run_states.py",
+      "tests/server/orchestration/api/test_flows.py",
+      "tests/server/orchestration/api/test_task_run_states.py",
+      "tests/server/orchestration/api/test_task_run_subscriptions.py",
+      "tests/server/orchestration/api/test_workers.py",
+      "tests/server/orchestration/api/ui/test_flow_runs.py",
+      "tests/workers/test_base_worker.py"
+     ],
+     "scanned_python_files": 1856
+    },
+    "reasons": [
+     "fix needs 0.50.0 -> 1.3.1, which leaves the compatibility line 0.50.x; a person must decide"
+    ],
+    "target": "1.3.1"
+   },
+   "tool": "analyze_dependency"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "removed": true
+ }
+}

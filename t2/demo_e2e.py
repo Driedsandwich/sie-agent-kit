@@ -1,7 +1,7 @@
 """End-to-end demo script for Track 2: three real cases, from advisory to (approved) lock change.
 
     python -m t2.demo_e2e --clone <prefect clone> --out <empty dir> \
-        --cases 22345-pydantic-settings,23787-oauthlib,22145-starlette [--approve auto|deny|ask] [--dry-tests]
+        --cases 22345-pydantic-settings,23245-urllib3,22145-starlette [--approve auto|deny|ask] [--dry-tests]
 
 For every case the script
   1. checks the PARENT commit of the real PR out into a throw-away git worktree (the user's tree is never
@@ -65,7 +65,7 @@ from .guard import classify_command
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CASES_DIR = Path(__file__).resolve().parent / "cases"
-DEFAULT_CASES = "22345-pydantic-settings,23787-oauthlib,22145-starlette"
+DEFAULT_CASES = "22345-pydantic-settings,23245-urllib3,22145-starlette"
 PROTOCOL_VERSION = "2025-06-18"
 SUPPORTED_PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18")
 EXPECTED_TOOLS = ["analyze_dependency", "run_tests", "upgrade_dependency", "run_command"]

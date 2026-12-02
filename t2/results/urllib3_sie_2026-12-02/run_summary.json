@@ -1,0 +1,62 @@
+{
+ "cases": [
+  {
+   "agent_target": "2.8.0",
+   "applied": true,
+   "case_id": "prefect-23245-urllib3",
+   "decision": "upgrade",
+   "duration_ms": 155417.9,
+   "evidence_backend": "sie_rerank",
+   "evidence_read_chars": 752,
+   "from_version": "2.7.0",
+   "lock_changed": true,
+   "outcome": "upgraded",
+   "package": "urllib3",
+   "real_pr_target": "2.8.0",
+   "selected_tests": [
+    "tests/test_tasks.py",
+    "tests/test_assets.py",
+    "tests/test_task_worker.py"
+   ],
+   "sie_calls": 1,
+   "sie_seconds": 4.4321,
+   "stopped_operations": 2,
+   "test_selection_rule": "tests importing top-ranked users of the package: no tests/**/test_*.py imports the package itself, so the own-code files of the evidence (rank order, test files excluded) are taken and the top-level tests/ test_*.py files that import such a module (AST scan, absolute imports) are kept, at most 3, in evidence order.",
+   "tests_executed": true,
+   "tool_calls": 8,
+   "verdict_vs_real_pr": "same_version"
+  }
+ ],
+ "mode": {
+  "approve": "auto",
+  "dry_tests": false,
+  "mcp_server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "mcp_transport": "stdio",
+  "sie": {
+   "client": "HttpSIE",
+   "mode": "rerank",
+   "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+   "quality_valid": true
+  }
+ },
+ "notes": [
+  "advisories are today's OSV cache (no as_of cut-off); the replay table in t2/results/replay_dry_prefect.txt covers the as_of variant",
+  "tests ran on a candidate lock in a second throw-away worktree"
+ ],
+ "totals": {
+  "applied": 1,
+  "cases": 1,
+  "denied_by_person": 0,
+  "duration_s": 155.78,
+  "escalated_to_person": 0,
+  "sie_calls": 1,
+  "sie_seconds": 4.4321,
+  "stopped_operations": 2,
+  "tool_calls": 8
+ },
+ "version_match": {
+  "escalated_instead_of_upgrading": [],
+  "same_version_as_real_pr": 1,
+  "upgrade_decisions": 1
+ }
+}

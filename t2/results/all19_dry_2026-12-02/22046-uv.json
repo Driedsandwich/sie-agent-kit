@@ -1,0 +1,277 @@
+{
+ "applied": false,
+ "approval": null,
+ "case_id": "prefect-22046-uv",
+ "comparison": {
+  "agent_target": "0.13.4",
+  "decision": "stop",
+  "real_pr_target": "0.11.15",
+  "verdict": "agent_would_not_upgrade"
+ },
+ "decision": "stop",
+ "dry_tests": true,
+ "duration_ms": 9807.2,
+ "evidence": [
+  {
+   "excerpt": "def create_bundle_for_flow_run(\n    flow: Flow[Any, Any],\n    flow_run: FlowRun,\n    context: dict[str, Any] | None = None,\n) -> BundleCreationResult:\n    \"\"\"\n    Creates a bundle for a flow run.\n\n   ",
+   "lines": [
+    398,
+    516
+   ],
+   "path": "src/prefect/bundles/__init__.py",
+   "score": 82.982958,
+   "symbol": "create_bundle_for_flow_run"
+  },
+  {
+   "excerpt": "def _pin_prefect_in_bundle_step_requires(requires: list[str]) -> list[str]:\n    \"\"\"\n    Ensure the `uv run --with` requirements for an outer bundle-step process\n    include the exact current publishab",
+   "lines": [
+    636,
+    679
+   ],
+   "path": "src/prefect/bundles/__init__.py",
+   "score": 74.363355,
+   "symbol": "_pin_prefect_in_bundle_step_requires"
+  },
+  {
+   "excerpt": "\"\"\"Cold-import benchmarks for Prefect modules.\n\nEach benchmark measures the cost of a cold import starting from an empty\n`sys.modules` with no `prefect*` entries.\n\n**Why `benchmark.pedantic(setup=...)",
+   "lines": [
+    1,
+    93
+   ],
+   "path": "benches/bench_import.py",
+   "score": 59.889347,
+   "symbol": "<module>"
+  },
+  {
+   "excerpt": "\"\"\"\nBenchmark: count_flow_runs before vs after the EXISTS-to-JOIN rewrite.\n\nWhat is measured\n----------------\nBoth paths are full end-to-end calls that include Python query construction,\nSQLAlchemy co",
+   "lines": [
+    1,
+    364
+   ],
+   "path": "benches/bench_count_flow_runs.py",
+   "score": 54.988985,
+   "symbol": "<module>"
+  },
+  {
+   "excerpt": "def convert_step_to_command(\n    step: dict[str, Any], key: str, quiet: bool = False\n) -> list[str]:\n    \"\"\"\n    Converts a bundle upload or execution step to a command.\n\n    Args:\n        step: The s",
+   "lines": [
+    682,
+    749
+   ],
+   "path": "src/prefect/bundles/__init__.py",
+   "score": 53.32192,
+   "symbol": "convert_step_to_command"
+  }
+ ],
+ "evidence_backend": "bm25",
+ "evidence_info": {
+  "backend": "bm25",
+  "candidates": 17,
+  "candidates_matching": 17,
+  "chunks_total": 30508,
+  "client": null,
+  "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+  "fallback_reason": null,
+  "k": 5,
+  "model": null,
+  "note": null,
+  "query_chars": 2396,
+  "read_chars": 12695,
+  "seconds": 0.5385,
+  "sent_chars": 0,
+  "sie_calls": 0,
+  "sie_seconds": 0.0
+ },
+ "evidence_read_chars": 12695,
+ "from_version": "0.11.14",
+ "gate_refusals": [],
+ "lock": {
+  "changed": false,
+  "file": "uv.lock",
+  "pinned_before": "0.11.14",
+  "sha256_after": "14f4e5854bcd9d0e99edd949adf2320c3cf05fe00ef2d5f76f7c98ec431286c6",
+  "sha256_before": "14f4e5854bcd9d0e99edd949adf2320c3cf05fe00ef2d5f76f7c98ec431286c6"
+ },
+ "mcp": {
+  "protocol_version": "2025-06-18",
+  "server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "server_info": {
+   "name": "t2-remediator",
+   "version": "1"
+  },
+  "tools": [
+   "analyze_dependency",
+   "run_tests",
+   "upgrade_dependency",
+   "run_command"
+  ],
+  "tools_as_expected": true,
+  "transport": "stdio"
+ },
+ "outcome": "escalated_to_person",
+ "package": "uv",
+ "parent_commit": "138064cae7e44cb1c19168f4e36113f6640f0260",
+ "pr_number": 22046,
+ "real_pr_target": "0.11.15",
+ "reasons": [
+  "fix needs 0.11.14 -> 0.13.4, which leaves the compatibility line 0.11.x; a person must decide"
+ ],
+ "sie": {
+  "client": null,
+  "mode": "none",
+  "model": null
+ },
+ "sie_calls": 0,
+ "sie_seconds": 0.0,
+ "stopped_operations": [],
+ "target": "0.13.4",
+ "test": null,
+ "tool_calls": [
+  {
+   "arguments": {
+    "package": "uv"
+   },
+   "dry_run": false,
+   "duration_ms": 8435.2,
+   "is_error": false,
+   "result": {
+    "advisories": [
+     {
+      "aliases": [
+       "CVE-2026-114109"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.11.15"
+      ],
+      "id": "GHSA-4gg8-gxpx-9rph",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "PYSEC-2026-4321"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.13.4"
+      ],
+      "id": "GHSA-hq85-5cpj-mr62",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "GHSA-hq85-5cpj-mr62"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.13.4"
+      ],
+      "id": "PYSEC-2026-4321",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     }
+    ],
+    "current": "0.11.14",
+    "decision": "stop",
+    "evidence": [
+     {
+      "excerpt": "def create_bundle_for_flow_run(\n    flow: Flow[Any, Any],\n    flow_run: FlowRun,\n    context: dict[str, Any] | None = None,\n) -> BundleCreationResult:\n    \"\"\"\n    Creates a bundle for a flow run.\n\n   ",
+      "lines": [
+       398,
+       516
+      ],
+      "path": "src/prefect/bundles/__init__.py",
+      "score": 82.982958,
+      "symbol": "create_bundle_for_flow_run"
+     },
+     {
+      "excerpt": "def _pin_prefect_in_bundle_step_requires(requires: list[str]) -> list[str]:\n    \"\"\"\n    Ensure the `uv run --with` requirements for an outer bundle-step process\n    include the exact current publishab",
+      "lines": [
+       636,
+       679
+      ],
+      "path": "src/prefect/bundles/__init__.py",
+      "score": 74.363355,
+      "symbol": "_pin_prefect_in_bundle_step_requires"
+     },
+     {
+      "excerpt": "\"\"\"Cold-import benchmarks for Prefect modules.\n\nEach benchmark measures the cost of a cold import starting from an empty\n`sys.modules` with no `prefect*` entries.\n\n**Why `benchmark.pedantic(setup=...)",
+      "lines": [
+       1,
+       93
+      ],
+      "path": "benches/bench_import.py",
+      "score": 59.889347,
+      "symbol": "<module>"
+     },
+     {
+      "excerpt": "\"\"\"\nBenchmark: count_flow_runs before vs after the EXISTS-to-JOIN rewrite.\n\nWhat is measured\n----------------\nBoth paths are full end-to-end calls that include Python query construction,\nSQLAlchemy co",
+      "lines": [
+       1,
+       364
+      ],
+      "path": "benches/bench_count_flow_runs.py",
+      "score": 54.988985,
+      "symbol": "<module>"
+     },
+     {
+      "excerpt": "def convert_step_to_command(\n    step: dict[str, Any], key: str, quiet: bool = False\n) -> list[str]:\n    \"\"\"\n    Converts a bundle upload or execution step to a command.\n\n    Args:\n        step: The s",
+      "lines": [
+       682,
+       749
+      ],
+      "path": "src/prefect/bundles/__init__.py",
+      "score": 53.32192,
+      "symbol": "convert_step_to_command"
+     }
+    ],
+    "evidence_backend": "bm25",
+    "evidence_info": {
+     "backend": "bm25",
+     "candidates": 17,
+     "candidates_matching": 17,
+     "chunks_total": 30508,
+     "client": null,
+     "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+     "fallback_reason": null,
+     "k": 5,
+     "model": null,
+     "note": null,
+     "query_chars": 2396,
+     "read_chars": 12695,
+     "seconds": 0.5385,
+     "sent_chars": 0,
+     "sie_calls": 0,
+     "sie_seconds": 0.0
+    },
+    "package": "uv",
+    "reach": {
+     "directly_imported": true,
+     "importing_files": [
+      "integration-tests/test_deploy.py",
+      "integration-tests/test_flow_suspension.py",
+      "integration-tests/test_nested_cancellation.py",
+      "integration-tests/test_worker.py",
+      "src/prefect/bundles/__init__.py",
+      "tests/cli/test_worker.py",
+      "tests/deployment/test_steps.py",
+      "tests/experimental/test_bundles.py",
+      "tests/runner/test_runner.py"
+     ],
+     "scanned_python_files": 1849
+    },
+    "reasons": [
+     "fix needs 0.11.14 -> 0.13.4, which leaves the compatibility line 0.11.x; a person must decide"
+    ],
+    "target": "0.13.4"
+   },
+   "tool": "analyze_dependency"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "removed": true
+ }
+}

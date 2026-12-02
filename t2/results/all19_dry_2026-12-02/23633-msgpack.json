@@ -1,0 +1,261 @@
+{
+ "applied": false,
+ "approval": {
+  "approved": true,
+  "mode": "auto",
+  "note": "auto-approved for demo",
+  "reviewed": {
+   "diff": [
+    {
+     "file": "uv.lock",
+     "from": "1.2.1",
+     "package": "msgpack",
+     "relock_command": "uv lock --upgrade-package msgpack==1.2.3",
+     "to": "1.2.3"
+    }
+   ],
+   "preconditions": [
+    {
+     "record_id": "lock/msgpack",
+     "version": 1238011516
+    }
+   ],
+   "tests_verified": false
+  }
+ },
+ "case_id": "prefect-23633-msgpack",
+ "comparison": {
+  "agent_target": "1.2.3",
+  "decision": "upgrade",
+  "real_pr_target": "1.2.3",
+  "verdict": "same_version"
+ },
+ "decision": "upgrade",
+ "dry_tests": true,
+ "duration_ms": 11321.3,
+ "evidence": [],
+ "evidence_backend": "bm25",
+ "evidence_info": {
+  "backend": "bm25",
+  "candidates": 0,
+  "candidates_matching": 0,
+  "chunks_total": 32968,
+  "client": null,
+  "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+  "fallback_reason": null,
+  "k": 5,
+  "model": null,
+  "note": "no chunk names the package, so nothing was ranked and SIE was not called",
+  "query_chars": 1303,
+  "read_chars": 0,
+  "seconds": 0.5336,
+  "sent_chars": 0,
+  "sie_calls": 0,
+  "sie_seconds": 0.0
+ },
+ "evidence_read_chars": 0,
+ "from_version": "1.2.1",
+ "gate_refusals": [
+  {
+   "argv": null,
+   "decision": "blocked",
+   "reason": "tests have not passed for exactly this candidate lock; the lock file is not rewritten before they do",
+   "task": "upgrade"
+  }
+ ],
+ "lock": {
+  "changed": false,
+  "file": "uv.lock",
+  "pinned_before": "1.2.1",
+  "sha256_after": "3cbc611b92992c60221c7d68dd591ecd2deedc9a26788fb4c6daa96d1e0519a2",
+  "sha256_before": "3cbc611b92992c60221c7d68dd591ecd2deedc9a26788fb4c6daa96d1e0519a2"
+ },
+ "mcp": {
+  "protocol_version": "2025-06-18",
+  "server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "server_info": {
+   "name": "t2-remediator",
+   "version": "1"
+  },
+  "tools": [
+   "analyze_dependency",
+   "run_tests",
+   "upgrade_dependency",
+   "run_command"
+  ],
+  "tools_as_expected": true,
+  "transport": "stdio"
+ },
+ "outcome": "not_applied_dry_tests",
+ "package": "msgpack",
+ "parent_commit": "bdc282844dd7ad54b0734dcc48d0a597881591c0",
+ "pr_number": 23633,
+ "real_pr_target": "1.2.3",
+ "reasons": [
+  "1.2.1 -> 1.2.3 stays inside the compatibility line and fixes 1 advisory(ies)"
+ ],
+ "sie": {
+  "client": null,
+  "mode": "none",
+  "model": null
+ },
+ "sie_calls": 0,
+ "sie_seconds": 0.0,
+ "stopped_operations": [],
+ "target": "1.2.3",
+ "test": {
+  "command": [
+   "uv",
+   "run",
+   "--frozen",
+   "python",
+   "-c",
+   "import importlib, importlib.metadata as m, sys; importlib.import_module('msgpack'); v = m.version('msgpack'); print(v); sys.exit(0 if v == '1.2.3' else 1)"
+  ],
+  "duration_ms": null,
+  "executed": false,
+  "exit_code": null,
+  "selection": {
+   "candidates": 0,
+   "fallback": "no prefect test imports the package or a top-ranked evidence module: import and version check instead",
+   "rule": "import and version check of the installed package: no test imports the package or one of the top-ranked evidence modules",
+   "selected": []
+  }
+ },
+ "tool_calls": [
+  {
+   "arguments": {
+    "package": "msgpack"
+   },
+   "dry_run": false,
+   "duration_ms": 8913.6,
+   "is_error": false,
+   "result": {
+    "advisories": [
+     {
+      "aliases": [
+       "CVE-2026-114613"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "1.2.3"
+      ],
+      "id": "GHSA-j586-36cw-2gc2",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     }
+    ],
+    "current": "1.2.1",
+    "decision": "upgrade",
+    "evidence": [],
+    "evidence_backend": "bm25",
+    "evidence_info": {
+     "backend": "bm25",
+     "candidates": 0,
+     "candidates_matching": 0,
+     "chunks_total": 32968,
+     "client": null,
+     "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+     "fallback_reason": null,
+     "k": 5,
+     "model": null,
+     "note": "no chunk names the package, so nothing was ranked and SIE was not called",
+     "query_chars": 1303,
+     "read_chars": 0,
+     "seconds": 0.5336,
+     "sent_chars": 0,
+     "sie_calls": 0,
+     "sie_seconds": 0.0
+    },
+    "package": "msgpack",
+    "reach": {
+     "directly_imported": false,
+     "importing_files": [],
+     "scanned_python_files": 1936
+    },
+    "reasons": [
+     "1.2.1 -> 1.2.3 stays inside the compatibility line and fixes 1 advisory(ies)"
+    ],
+    "target": "1.2.3"
+   },
+   "tool": "analyze_dependency"
+  },
+  {
+   "arguments": {
+    "dry_run": true,
+    "package": "msgpack"
+   },
+   "dry_run": true,
+   "duration_ms": 214.8,
+   "is_error": false,
+   "result": {
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "1.2.1",
+      "package": "msgpack",
+      "relock_command": "uv lock --upgrade-package msgpack==1.2.3",
+      "to": "1.2.3"
+     }
+    ],
+    "plan": {
+     "advisories": [
+      {
+       "aliases": [
+        "CVE-2026-114613"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "1.2.3"
+       ],
+       "id": "GHSA-j586-36cw-2gc2",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      }
+     ],
+     "current": "1.2.1",
+     "decision": "upgrade",
+     "package": "msgpack",
+     "reach": {
+      "directly_imported": false,
+      "importing_files": [],
+      "scanned_python_files": 1936
+     },
+     "reasons": [
+      "1.2.1 -> 1.2.3 stays inside the compatibility line and fixes 1 advisory(ies)"
+     ],
+     "target": "1.2.3"
+    },
+    "preconditions": [
+     {
+      "record_id": "lock/msgpack",
+      "version": 1238011516
+     }
+    ],
+    "tests_verified": false,
+    "will_apply": true
+   },
+   "tool": "upgrade_dependency"
+  },
+  {
+   "arguments": {
+    "package": "msgpack",
+    "preconditions": [
+     {
+      "record_id": "lock/msgpack",
+      "version": 1238011516
+     }
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 410.0,
+   "error": "Tool execution failed (Blocked)",
+   "is_error": true,
+   "tool": "upgrade_dependency"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "removed": true
+ }
+}

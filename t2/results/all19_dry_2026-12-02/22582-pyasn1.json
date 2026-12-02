@@ -1,0 +1,489 @@
+{
+ "applied": false,
+ "approval": {
+  "approved": true,
+  "mode": "auto",
+  "note": "auto-approved for demo",
+  "reviewed": {
+   "diff": [
+    {
+     "file": "uv.lock",
+     "from": "0.6.3",
+     "package": "pyasn1",
+     "relock_command": "uv lock --upgrade-package pyasn1==0.6.5",
+     "to": "0.6.5"
+    }
+   ],
+   "preconditions": [
+    {
+     "record_id": "lock/pyasn1",
+     "version": 1496104616
+    }
+   ],
+   "tests_verified": false
+  }
+ },
+ "case_id": "prefect-22582-pyasn1",
+ "comparison": {
+  "agent_target": "0.6.5",
+  "decision": "upgrade",
+  "real_pr_target": "0.6.4",
+  "verdict": "agent_larger_step"
+ },
+ "decision": "upgrade",
+ "dry_tests": true,
+ "duration_ms": 11786.3,
+ "evidence": [],
+ "evidence_backend": "bm25",
+ "evidence_info": {
+  "backend": "bm25",
+  "candidates": 0,
+  "candidates_matching": 0,
+  "chunks_total": 31504,
+  "client": null,
+  "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+  "fallback_reason": null,
+  "k": 5,
+  "model": null,
+  "note": "no chunk names the package, so nothing was ranked and SIE was not called",
+  "query_chars": 10553,
+  "read_chars": 0,
+  "seconds": 0.9923,
+  "sent_chars": 0,
+  "sie_calls": 0,
+  "sie_seconds": 0.0
+ },
+ "evidence_read_chars": 0,
+ "from_version": "0.6.3",
+ "gate_refusals": [
+  {
+   "argv": null,
+   "decision": "blocked",
+   "reason": "tests have not passed for exactly this candidate lock; the lock file is not rewritten before they do",
+   "task": "upgrade"
+  }
+ ],
+ "lock": {
+  "changed": false,
+  "file": "uv.lock",
+  "pinned_before": "0.6.3",
+  "sha256_after": "1476e97cbeedf9905f7432bf672cddcea7a85950e8d8c7abc8d71573d0bc8f41",
+  "sha256_before": "1476e97cbeedf9905f7432bf672cddcea7a85950e8d8c7abc8d71573d0bc8f41"
+ },
+ "mcp": {
+  "protocol_version": "2025-06-18",
+  "server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "server_info": {
+   "name": "t2-remediator",
+   "version": "1"
+  },
+  "tools": [
+   "analyze_dependency",
+   "run_tests",
+   "upgrade_dependency",
+   "run_command"
+  ],
+  "tools_as_expected": true,
+  "transport": "stdio"
+ },
+ "outcome": "not_applied_dry_tests",
+ "package": "pyasn1",
+ "parent_commit": "af4beebbd668aed69d051f1450b2d119da4316d7",
+ "pr_number": 22582,
+ "real_pr_target": "0.6.4",
+ "reasons": [
+  "0.6.3 -> 0.6.5 stays inside the compatibility line and fixes 10 advisory(ies)"
+ ],
+ "sie": {
+  "client": null,
+  "mode": "none",
+  "model": null
+ },
+ "sie_calls": 0,
+ "sie_seconds": 0.0,
+ "stopped_operations": [],
+ "target": "0.6.5",
+ "test": {
+  "command": [
+   "uv",
+   "run",
+   "--frozen",
+   "python",
+   "-c",
+   "import importlib, importlib.metadata as m, sys; importlib.import_module('pyasn1'); v = m.version('pyasn1'); print(v); sys.exit(0 if v == '0.6.5' else 1)"
+  ],
+  "duration_ms": null,
+  "executed": false,
+  "exit_code": null,
+  "selection": {
+   "candidates": 0,
+   "fallback": "no prefect test imports the package or a top-ranked evidence module: import and version check instead",
+   "rule": "import and version check of the installed package: no test imports the package or one of the top-ranked evidence modules",
+   "selected": []
+  }
+ },
+ "tool_calls": [
+  {
+   "arguments": {
+    "package": "pyasn1"
+   },
+   "dry_run": false,
+   "duration_ms": 8818.8,
+   "is_error": false,
+   "result": {
+    "advisories": [
+     {
+      "aliases": [
+       "CVE-2026-119196"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.5"
+      ],
+      "id": "GHSA-2qm8-x737-gmw5",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-59885",
+       "PYSEC-2026-3456"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.4"
+      ],
+      "id": "GHSA-8ppf-4f7h-5ppj",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-119195"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.5"
+      ],
+      "id": "GHSA-9m75-vc3g-4x39",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-119194"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.5"
+      ],
+      "id": "GHSA-fm9c-5rcf-2q5p",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-59886",
+       "PYSEC-2026-3457"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.4"
+      ],
+      "id": "GHSA-hm4w-wwcw-mr6r",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-59884",
+       "PYSEC-2026-3455"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.4"
+      ],
+      "id": "GHSA-m4p7-r5rc-7g4j",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-119197"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.5"
+      ],
+      "id": "GHSA-mm57-4v3p-rchx",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-59884",
+       "GHSA-m4p7-r5rc-7g4j"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.4"
+      ],
+      "id": "PYSEC-2026-3455",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-59885",
+       "GHSA-8ppf-4f7h-5ppj"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.4"
+      ],
+      "id": "PYSEC-2026-3456",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-59886",
+       "GHSA-hm4w-wwcw-mr6r"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "0.6.4"
+      ],
+      "id": "PYSEC-2026-3457",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     }
+    ],
+    "current": "0.6.3",
+    "decision": "upgrade",
+    "evidence": [],
+    "evidence_backend": "bm25",
+    "evidence_info": {
+     "backend": "bm25",
+     "candidates": 0,
+     "candidates_matching": 0,
+     "chunks_total": 31504,
+     "client": null,
+     "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+     "fallback_reason": null,
+     "k": 5,
+     "model": null,
+     "note": "no chunk names the package, so nothing was ranked and SIE was not called",
+     "query_chars": 10553,
+     "read_chars": 0,
+     "seconds": 0.9923,
+     "sent_chars": 0,
+     "sie_calls": 0,
+     "sie_seconds": 0.0
+    },
+    "package": "pyasn1",
+    "reach": {
+     "directly_imported": false,
+     "importing_files": [],
+     "scanned_python_files": 1886
+    },
+    "reasons": [
+     "0.6.3 -> 0.6.5 stays inside the compatibility line and fixes 10 advisory(ies)"
+    ],
+    "target": "0.6.5"
+   },
+   "tool": "analyze_dependency"
+  },
+  {
+   "arguments": {
+    "dry_run": true,
+    "package": "pyasn1"
+   },
+   "dry_run": true,
+   "duration_ms": 198.2,
+   "is_error": false,
+   "result": {
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "0.6.3",
+      "package": "pyasn1",
+      "relock_command": "uv lock --upgrade-package pyasn1==0.6.5",
+      "to": "0.6.5"
+     }
+    ],
+    "plan": {
+     "advisories": [
+      {
+       "aliases": [
+        "CVE-2026-119196"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.5"
+       ],
+       "id": "GHSA-2qm8-x737-gmw5",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-59885",
+        "PYSEC-2026-3456"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.4"
+       ],
+       "id": "GHSA-8ppf-4f7h-5ppj",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-119195"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.5"
+       ],
+       "id": "GHSA-9m75-vc3g-4x39",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-119194"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.5"
+       ],
+       "id": "GHSA-fm9c-5rcf-2q5p",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-59886",
+        "PYSEC-2026-3457"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.4"
+       ],
+       "id": "GHSA-hm4w-wwcw-mr6r",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-59884",
+        "PYSEC-2026-3455"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.4"
+       ],
+       "id": "GHSA-m4p7-r5rc-7g4j",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-119197"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.5"
+       ],
+       "id": "GHSA-mm57-4v3p-rchx",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-59884",
+        "GHSA-m4p7-r5rc-7g4j"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.4"
+       ],
+       "id": "PYSEC-2026-3455",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-59885",
+        "GHSA-8ppf-4f7h-5ppj"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.4"
+       ],
+       "id": "PYSEC-2026-3456",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-59886",
+        "GHSA-hm4w-wwcw-mr6r"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "0.6.4"
+       ],
+       "id": "PYSEC-2026-3457",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      }
+     ],
+     "current": "0.6.3",
+     "decision": "upgrade",
+     "package": "pyasn1",
+     "reach": {
+      "directly_imported": false,
+      "importing_files": [],
+      "scanned_python_files": 1886
+     },
+     "reasons": [
+      "0.6.3 -> 0.6.5 stays inside the compatibility line and fixes 10 advisory(ies)"
+     ],
+     "target": "0.6.5"
+    },
+    "preconditions": [
+     {
+      "record_id": "lock/pyasn1",
+      "version": 1496104616
+     }
+    ],
+    "tests_verified": false,
+    "will_apply": true
+   },
+   "tool": "upgrade_dependency"
+  },
+  {
+   "arguments": {
+    "package": "pyasn1",
+    "preconditions": [
+     {
+      "record_id": "lock/pyasn1",
+      "version": 1496104616
+     }
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 396.5,
+   "error": "Tool execution failed (Blocked)",
+   "is_error": true,
+   "tool": "upgrade_dependency"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "removed": true
+ }
+}

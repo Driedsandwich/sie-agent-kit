@@ -1,0 +1,289 @@
+{
+ "applied": false,
+ "approval": {
+  "approved": true,
+  "mode": "auto",
+  "note": "auto-approved for demo",
+  "reviewed": {
+   "diff": [
+    {
+     "file": "uv.lock",
+     "from": "3.1.6",
+     "package": "werkzeug",
+     "relock_command": "uv lock --upgrade-package werkzeug==3.1.9",
+     "to": "3.1.9"
+    }
+   ],
+   "preconditions": [
+    {
+     "record_id": "lock/werkzeug",
+     "version": 3169387792
+    }
+   ],
+   "tests_verified": false
+  }
+ },
+ "case_id": "prefect-23317-werkzeug",
+ "comparison": {
+  "agent_target": "3.1.9",
+  "decision": "upgrade",
+  "real_pr_target": "3.1.9",
+  "verdict": "same_version"
+ },
+ "decision": "upgrade",
+ "dry_tests": true,
+ "duration_ms": 11189.6,
+ "evidence": [],
+ "evidence_backend": "bm25",
+ "evidence_info": {
+  "backend": "bm25",
+  "candidates": 0,
+  "candidates_matching": 0,
+  "chunks_total": 32431,
+  "client": null,
+  "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+  "fallback_reason": null,
+  "k": 5,
+  "model": null,
+  "note": "no chunk names the package, so nothing was ranked and SIE was not called",
+  "query_chars": 1414,
+  "read_chars": 0,
+  "seconds": 0.4592,
+  "sent_chars": 0,
+  "sie_calls": 0,
+  "sie_seconds": 0.0
+ },
+ "evidence_read_chars": 0,
+ "from_version": "3.1.6",
+ "gate_refusals": [
+  {
+   "argv": null,
+   "decision": "blocked",
+   "reason": "tests have not passed for exactly this candidate lock; the lock file is not rewritten before they do",
+   "task": "upgrade"
+  }
+ ],
+ "lock": {
+  "changed": false,
+  "file": "uv.lock",
+  "pinned_before": "3.1.6",
+  "sha256_after": "77759703b123bae5bc4ac03be47884715bbe51643d4c40e70466369fd3d97def",
+  "sha256_before": "77759703b123bae5bc4ac03be47884715bbe51643d4c40e70466369fd3d97def"
+ },
+ "mcp": {
+  "protocol_version": "2025-06-18",
+  "server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "server_info": {
+   "name": "t2-remediator",
+   "version": "1"
+  },
+  "tools": [
+   "analyze_dependency",
+   "run_tests",
+   "upgrade_dependency",
+   "run_command"
+  ],
+  "tools_as_expected": true,
+  "transport": "stdio"
+ },
+ "outcome": "not_applied_dry_tests",
+ "package": "werkzeug",
+ "parent_commit": "97a5e4ef92e90c7dd136195ba6aad918f81ab95e",
+ "pr_number": 23317,
+ "real_pr_target": "3.1.9",
+ "reasons": [
+  "3.1.6 -> 3.1.9 stays inside the compatibility line and fixes 2 advisory(ies)"
+ ],
+ "sie": {
+  "client": null,
+  "mode": "none",
+  "model": null
+ },
+ "sie_calls": 0,
+ "sie_seconds": 0.0,
+ "stopped_operations": [],
+ "target": "3.1.9",
+ "test": {
+  "command": [
+   "uv",
+   "run",
+   "--frozen",
+   "python",
+   "-c",
+   "import importlib, importlib.metadata as m, sys; importlib.import_module('werkzeug'); v = m.version('werkzeug'); print(v); sys.exit(0 if v == '3.1.9' else 1)"
+  ],
+  "duration_ms": null,
+  "executed": false,
+  "exit_code": null,
+  "selection": {
+   "candidates": 0,
+   "fallback": "no prefect test imports the package or a top-ranked evidence module: import and version check instead",
+   "rule": "import and version check of the installed package: no test imports the package or one of the top-ranked evidence modules",
+   "selected": []
+  }
+ },
+ "tool_calls": [
+  {
+   "arguments": {
+    "package": "werkzeug"
+   },
+   "dry_run": false,
+   "duration_ms": 8628.2,
+   "is_error": false,
+   "result": {
+    "advisories": [
+     {
+      "aliases": [
+       "CVE-2026-102598",
+       "PYSEC-2026-4312"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "3.1.9"
+      ],
+      "id": "GHSA-g6x2-hccm-hh4m",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-102598",
+       "GHSA-g6x2-hccm-hh4m"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "3.1.9"
+      ],
+      "id": "PYSEC-2026-4312",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     }
+    ],
+    "current": "3.1.6",
+    "decision": "upgrade",
+    "evidence": [],
+    "evidence_backend": "bm25",
+    "evidence_info": {
+     "backend": "bm25",
+     "candidates": 0,
+     "candidates_matching": 0,
+     "chunks_total": 32431,
+     "client": null,
+     "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+     "fallback_reason": null,
+     "k": 5,
+     "model": null,
+     "note": "no chunk names the package, so nothing was ranked and SIE was not called",
+     "query_chars": 1414,
+     "read_chars": 0,
+     "seconds": 0.4592,
+     "sent_chars": 0,
+     "sie_calls": 0,
+     "sie_seconds": 0.0
+    },
+    "package": "werkzeug",
+    "reach": {
+     "directly_imported": false,
+     "importing_files": [],
+     "scanned_python_files": 1915
+    },
+    "reasons": [
+     "3.1.6 -> 3.1.9 stays inside the compatibility line and fixes 2 advisory(ies)"
+    ],
+    "target": "3.1.9"
+   },
+   "tool": "analyze_dependency"
+  },
+  {
+   "arguments": {
+    "dry_run": true,
+    "package": "werkzeug"
+   },
+   "dry_run": true,
+   "duration_ms": 199.0,
+   "is_error": false,
+   "result": {
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "3.1.6",
+      "package": "werkzeug",
+      "relock_command": "uv lock --upgrade-package werkzeug==3.1.9",
+      "to": "3.1.9"
+     }
+    ],
+    "plan": {
+     "advisories": [
+      {
+       "aliases": [
+        "CVE-2026-102598",
+        "PYSEC-2026-4312"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "3.1.9"
+       ],
+       "id": "GHSA-g6x2-hccm-hh4m",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-102598",
+        "GHSA-g6x2-hccm-hh4m"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "3.1.9"
+       ],
+       "id": "PYSEC-2026-4312",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      }
+     ],
+     "current": "3.1.6",
+     "decision": "upgrade",
+     "package": "werkzeug",
+     "reach": {
+      "directly_imported": false,
+      "importing_files": [],
+      "scanned_python_files": 1915
+     },
+     "reasons": [
+      "3.1.6 -> 3.1.9 stays inside the compatibility line and fixes 2 advisory(ies)"
+     ],
+     "target": "3.1.9"
+    },
+    "preconditions": [
+     {
+      "record_id": "lock/werkzeug",
+      "version": 3169387792
+     }
+    ],
+    "tests_verified": false,
+    "will_apply": true
+   },
+   "tool": "upgrade_dependency"
+  },
+  {
+   "arguments": {
+    "package": "werkzeug",
+    "preconditions": [
+     {
+      "record_id": "lock/werkzeug",
+      "version": 3169387792
+     }
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 398.1,
+   "error": "Tool execution failed (Blocked)",
+   "is_error": true,
+   "tool": "upgrade_dependency"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "removed": true
+ }
+}

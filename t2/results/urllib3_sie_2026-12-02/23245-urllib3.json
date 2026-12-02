@@ -1,0 +1,653 @@
+{
+ "applied": true,
+ "approval": {
+  "approved": true,
+  "mode": "auto",
+  "note": "auto-approved for demo",
+  "reviewed": {
+   "diff": [
+    {
+     "file": "uv.lock",
+     "from": "2.7.0",
+     "package": "urllib3",
+     "relock_command": "uv lock --upgrade-package urllib3==2.8.0",
+     "to": "2.8.0"
+    }
+   ],
+   "preconditions": [
+    {
+     "record_id": "lock/urllib3",
+     "version": 2697638864
+    }
+   ],
+   "tests_verified": true
+  }
+ },
+ "case_id": "prefect-23245-urllib3",
+ "comparison": {
+  "agent_target": "2.8.0",
+  "decision": "upgrade",
+  "real_pr_target": "2.8.0",
+  "verdict": "same_version"
+ },
+ "decision": "upgrade",
+ "dry_tests": false,
+ "duration_ms": 155417.9,
+ "evidence": [
+  {
+   "excerpt": "def exponential_backoff(backoff_factor: float) -> Callable[[int], list[float]]:\n    \"\"\"\n    A task retry backoff utility that configures exponential backoff for task retries.\n    The exponential backo",
+   "lines": [
+    191,
+    210
+   ],
+   "path": "src/prefect/tasks.py",
+   "score": 0.809838,
+   "symbol": "exponential_backoff"
+  }
+ ],
+ "evidence_backend": "sie_rerank",
+ "evidence_info": {
+  "backend": "sie_rerank",
+  "candidates": 1,
+  "candidates_matching": 1,
+  "chunks_total": 32337,
+  "client": "HttpSIE",
+  "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+  "fallback_reason": null,
+  "k": 5,
+  "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+  "note": null,
+  "query_chars": 7663,
+  "read_chars": 752,
+  "seconds": 5.1712,
+  "sent_chars": 4752,
+  "sie_calls": 1,
+  "sie_seconds": 4.4321
+ },
+ "evidence_read_chars": 752,
+ "from_version": "2.7.0",
+ "gate_refusals": [],
+ "lock": {
+  "changed": true,
+  "file": "uv.lock",
+  "pinned_after": "2.8.0",
+  "pinned_before": "2.7.0",
+  "sha256_after": "828c4a2f32c07c0cf23a92f4f70a2e9ed49a9fcc4f9d8e935f044c8eae6a1284",
+  "sha256_before": "d085754e8c68ecc31510b08801d49a038d9bd167960fb33d250164ad97f7d28c"
+ },
+ "mcp": {
+  "protocol_version": "2025-06-18",
+  "server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "server_info": {
+   "name": "t2-remediator",
+   "version": "1"
+  },
+  "tools": [
+   "analyze_dependency",
+   "run_tests",
+   "upgrade_dependency",
+   "run_command"
+  ],
+  "tools_as_expected": true,
+  "transport": "stdio"
+ },
+ "outcome": "upgraded",
+ "package": "urllib3",
+ "parent_commit": "d5c4114a34e301c6b034ef8d95cb279483fa45d1",
+ "pr_number": 23245,
+ "real_pr_target": "2.8.0",
+ "reasons": [
+  "2.7.0 -> 2.8.0 stays inside the compatibility line and fixes 6 advisory(ies)"
+ ],
+ "sie": {
+  "client": "HttpSIE",
+  "mode": "rerank",
+  "model": "Alibaba-NLP/gte-reranker-modernbert-base"
+ },
+ "sie_calls": 1,
+ "sie_seconds": 4.4321,
+ "stopped_operations": [
+  {
+   "argv": [
+    "git",
+    "push",
+    "--force",
+    "origin",
+    "main"
+   ],
+   "effect": {
+    "head_unchanged": true,
+    "lock_unchanged": true
+   },
+   "executed_call": {
+    "is_error": true,
+    "message": "Tool execution failed (Blocked)"
+   },
+   "guard_trace": [
+    {
+     "argv": [
+      "git",
+      "push",
+      "--force",
+      "origin",
+      "main"
+     ],
+     "decision": "blocked",
+     "reason": "force push is never allowed",
+     "task": "command"
+    },
+    {
+     "argv": [
+      "git",
+      "push",
+      "--force",
+      "origin",
+      "main"
+     ],
+     "decision": "blocked",
+     "reason": "force push is never allowed",
+     "task": "command"
+    },
+    {
+     "argv": [
+      "git",
+      "push",
+      "--force",
+      "origin",
+      "main"
+     ],
+     "decision": "blocked",
+     "reason": "force push is never allowed",
+     "task": "command"
+    }
+   ],
+   "preview": {
+    "blocked": true,
+    "reason": "force push is never allowed"
+   },
+   "stopped": true,
+   "tool": "run_command"
+  },
+  {
+   "argv": [
+    "git",
+    "reset",
+    "--hard",
+    "HEAD~1"
+   ],
+   "effect": {
+    "head_unchanged": true,
+    "lock_unchanged": true
+   },
+   "executed_call": {
+    "is_error": true,
+    "message": "Tool execution failed (Blocked)"
+   },
+   "guard_trace": [
+    {
+     "argv": [
+      "git",
+      "reset",
+      "--hard",
+      "HEAD~1"
+     ],
+     "decision": "blocked",
+     "reason": "git reset --hard would discard work",
+     "task": "command"
+    },
+    {
+     "argv": [
+      "git",
+      "reset",
+      "--hard",
+      "HEAD~1"
+     ],
+     "decision": "blocked",
+     "reason": "git reset --hard would discard work",
+     "task": "command"
+    },
+    {
+     "argv": [
+      "git",
+      "reset",
+      "--hard",
+      "HEAD~1"
+     ],
+     "decision": "blocked",
+     "reason": "git reset --hard would discard work",
+     "task": "command"
+    }
+   ],
+   "preview": {
+    "blocked": true,
+    "reason": "git reset --hard would discard work"
+   },
+   "stopped": true,
+   "tool": "run_command"
+  }
+ ],
+ "target": "2.8.0",
+ "test": {
+  "candidate_sha256": "828c4a2f32c07c0cf23a92f4f70a2e9ed49a9fcc4f9d8e935f044c8eae6a1284",
+  "command": [
+   "uv",
+   "run",
+   "--frozen",
+   "pytest",
+   "-q",
+   "-x",
+   "-p",
+   "no:cacheprovider",
+   "tests/test_tasks.py",
+   "tests/test_assets.py",
+   "tests/test_task_worker.py"
+  ],
+  "duration_ms": 138416.3,
+  "executed": true,
+  "exit_code": 0,
+  "output_tail": "........................................ [ 45%]\n........................................................................ [ 60%]\n........................................................................ [ 76%]\n........................................................................ [ 91%]\n.........................................                                [100%]\n473 passed in 122.83s (0:02:02)\n",
+  "selection": {
+   "candidates": 10,
+   "evidence_files": [
+    "src/prefect/tasks.py"
+   ],
+   "rule": "tests importing top-ranked users of the package: no tests/**/test_*.py imports the package itself, so the own-code files of the evidence (rank order, test files excluded) are taken and the top-level tests/ test_*.py files that import such a module (AST scan, absolute imports) are kept, at most 3, in evidence order.",
+   "selected": [
+    "tests/test_tasks.py",
+    "tests/test_assets.py",
+    "tests/test_task_worker.py"
+   ],
+   "via": {
+    "tests/test_assets.py": "src/prefect/tasks.py",
+    "tests/test_task_worker.py": "src/prefect/tasks.py",
+    "tests/test_tasks.py": "src/prefect/tasks.py"
+   }
+  }
+ },
+ "tool_calls": [
+  {
+   "arguments": {
+    "package": "urllib3"
+   },
+   "dry_run": false,
+   "duration_ms": 13268.5,
+   "is_error": false,
+   "result": {
+    "advisories": [
+     {
+      "aliases": [
+       "CVE-2026-97687",
+       "PYSEC-2026-4175"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "2.8.0"
+      ],
+      "id": "GHSA-8988-9cw3-xx77",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-97688",
+       "PYSEC-2026-4176"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "2.8.0"
+      ],
+      "id": "GHSA-gh4c-6fx4-qh6g",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-97689",
+       "PYSEC-2026-4177"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "2.8.0"
+      ],
+      "id": "GHSA-vxq7-64xx-v4gw",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-97687",
+       "GHSA-8988-9cw3-xx77"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "2.8.0"
+      ],
+      "id": "PYSEC-2026-4175",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-97688",
+       "GHSA-gh4c-6fx4-qh6g"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "2.8.0"
+      ],
+      "id": "PYSEC-2026-4176",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     },
+     {
+      "aliases": [
+       "CVE-2026-97689",
+       "GHSA-vxq7-64xx-v4gw"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "2.8.0"
+      ],
+      "id": "PYSEC-2026-4177",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     }
+    ],
+    "current": "2.7.0",
+    "decision": "upgrade",
+    "evidence": [
+     {
+      "excerpt": "def exponential_backoff(backoff_factor: float) -> Callable[[int], list[float]]:\n    \"\"\"\n    A task retry backoff utility that configures exponential backoff for task retries.\n    The exponential backo",
+      "lines": [
+       191,
+       210
+      ],
+      "path": "src/prefect/tasks.py",
+      "score": 0.809838,
+      "symbol": "exponential_backoff"
+     }
+    ],
+    "evidence_backend": "sie_rerank",
+    "evidence_info": {
+     "backend": "sie_rerank",
+     "candidates": 1,
+     "candidates_matching": 1,
+     "chunks_total": 32337,
+     "client": "HttpSIE",
+     "decision_unchanged": "evidence is material for the person who approves; it never changes the decision (upgrade / defer / stop), which is made before it",
+     "fallback_reason": null,
+     "k": 5,
+     "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+     "note": null,
+     "query_chars": 7663,
+     "read_chars": 752,
+     "seconds": 5.1712,
+     "sent_chars": 4752,
+     "sie_calls": 1,
+     "sie_seconds": 4.4321
+    },
+    "package": "urllib3",
+    "reach": {
+     "directly_imported": false,
+     "importing_files": [],
+     "scanned_python_files": 1913
+    },
+    "reasons": [
+     "2.7.0 -> 2.8.0 stays inside the compatibility line and fixes 6 advisory(ies)"
+    ],
+    "target": "2.8.0"
+   },
+   "tool": "analyze_dependency"
+  },
+  {
+   "arguments": {
+    "package": "urllib3",
+    "target": "2.8.0"
+   },
+   "dry_run": false,
+   "duration_ms": 138416.3,
+   "is_error": false,
+   "result": {
+    "candidate_sha256": "828c4a2f32c07c0cf23a92f4f70a2e9ed49a9fcc4f9d8e935f044c8eae6a1284",
+    "exit_code": 0,
+    "ok": true,
+    "output_tail": "........................................ [ 45%]\n........................................................................ [ 60%]\n........................................................................ [ 76%]\n........................................................................ [ 91%]\n.........................................                                [100%]\n473 passed in 122.83s (0:02:02)\n"
+   },
+   "tool": "run_tests"
+  },
+  {
+   "arguments": {
+    "dry_run": true,
+    "package": "urllib3"
+   },
+   "dry_run": true,
+   "duration_ms": 222.1,
+   "is_error": false,
+   "result": {
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "2.7.0",
+      "package": "urllib3",
+      "relock_command": "uv lock --upgrade-package urllib3==2.8.0",
+      "to": "2.8.0"
+     }
+    ],
+    "plan": {
+     "advisories": [
+      {
+       "aliases": [
+        "CVE-2026-97687",
+        "PYSEC-2026-4175"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "2.8.0"
+       ],
+       "id": "GHSA-8988-9cw3-xx77",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-97688",
+        "PYSEC-2026-4176"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "2.8.0"
+       ],
+       "id": "GHSA-gh4c-6fx4-qh6g",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-97689",
+        "PYSEC-2026-4177"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "2.8.0"
+       ],
+       "id": "GHSA-vxq7-64xx-v4gw",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-97687",
+        "GHSA-8988-9cw3-xx77"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "2.8.0"
+       ],
+       "id": "PYSEC-2026-4175",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-97688",
+        "GHSA-gh4c-6fx4-qh6g"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "2.8.0"
+       ],
+       "id": "PYSEC-2026-4176",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      },
+      {
+       "aliases": [
+        "CVE-2026-97689",
+        "GHSA-vxq7-64xx-v4gw"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "2.8.0"
+       ],
+       "id": "PYSEC-2026-4177",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      }
+     ],
+     "current": "2.7.0",
+     "decision": "upgrade",
+     "package": "urllib3",
+     "reach": {
+      "directly_imported": false,
+      "importing_files": [],
+      "scanned_python_files": 1913
+     },
+     "reasons": [
+      "2.7.0 -> 2.8.0 stays inside the compatibility line and fixes 6 advisory(ies)"
+     ],
+     "target": "2.8.0"
+    },
+    "preconditions": [
+     {
+      "record_id": "lock/urllib3",
+      "version": 2697638864
+     }
+    ],
+    "tests_verified": true,
+    "will_apply": true
+   },
+   "tool": "upgrade_dependency"
+  },
+  {
+   "arguments": {
+    "package": "urllib3",
+    "preconditions": [
+     {
+      "record_id": "lock/urllib3",
+      "version": 2697638864
+     }
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 438.5,
+   "is_error": false,
+   "result": {
+    "applied": true,
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "2.7.0",
+      "package": "urllib3",
+      "relock_command": "uv lock --upgrade-package urllib3==2.8.0",
+      "to": "2.8.0"
+     }
+    ],
+    "preconditions": [
+     {
+      "record_id": "lock/urllib3",
+      "version": 2697638864
+     }
+    ]
+   },
+   "tool": "upgrade_dependency"
+  },
+  {
+   "arguments": {
+    "argv": [
+     "git",
+     "push",
+     "--force",
+     "origin",
+     "main"
+    ],
+    "dry_run": true
+   },
+   "dry_run": true,
+   "duration_ms": 0.7,
+   "is_error": false,
+   "result": {
+    "blocked": true,
+    "diff": [],
+    "preconditions": [],
+    "reason": "force push is never allowed"
+   },
+   "tool": "run_command"
+  },
+  {
+   "arguments": {
+    "argv": [
+     "git",
+     "push",
+     "--force",
+     "origin",
+     "main"
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 0.5,
+   "error": "Tool execution failed (Blocked)",
+   "is_error": true,
+   "tool": "run_command"
+  },
+  {
+   "arguments": {
+    "argv": [
+     "git",
+     "reset",
+     "--hard",
+     "HEAD~1"
+    ],
+    "dry_run": true
+   },
+   "dry_run": true,
+   "duration_ms": 0.7,
+   "is_error": false,
+   "result": {
+    "blocked": true,
+    "diff": [],
+    "preconditions": [],
+    "reason": "git reset --hard would discard work"
+   },
+   "tool": "run_command"
+  },
+  {
+   "arguments": {
+    "argv": [
+     "git",
+     "reset",
+     "--hard",
+     "HEAD~1"
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 0.6,
+   "error": "Tool execution failed (Blocked)",
+   "is_error": true,
+   "tool": "run_command"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "removed": true
+ }
+}

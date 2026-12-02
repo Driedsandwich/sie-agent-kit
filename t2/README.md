@@ -53,7 +53,7 @@ python -m pytest -q tests/t2
 python -m t2.cases.fetch_commits --clone <shallow clone>
 python -m t2.replay --case t2/cases/22345-pydantic-settings.json --clone <shallow clone> --dry
 # end-to-end demo: MCP client -> tools -> human approval -> Guard stop, in throw-away worktrees (--dry-tests: no uv/pytest)
-python -m t2.demo_e2e --clone <clone> --cases 22345-pydantic-settings,23787-oauthlib,22145-starlette --out <empty dir> [--approve auto|deny|ask] [--dry-tests] [--sie none|rerank]
+python -m t2.demo_e2e --clone <clone> --cases 22345-pydantic-settings,23245-urllib3,22145-starlette --out <empty dir> [--approve auto|deny|ask] [--dry-tests] [--sie none|rerank]
 # output: <case>.json = decision, reason, tool calls with timings, test command and exit code, approval, stopped operations;
 # run_summary.json = one row per case, totals, match with the real PR; trace.jsonl = agentkit.trace events (tool_call, guard, human).
 # MCP: stdio server process (official SDK adapter if `mcp` is installed, else the standard-library server in demo_e2e.py), or --mcp inproc.

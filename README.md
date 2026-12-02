@@ -34,13 +34,21 @@ Superlinked has permission to republish this project as an example.
 - **Action**: four tools over MCP (`analyze_dependency`, `run_tests`, `upgrade_dependency`, `run_command`);
   `upgrade_dependency` returns a diff and preconditions first, a person approves, the lock is written only for the
   tested candidate; force push, `reset --hard` and deletes are refused and logged.
-- **Proof**: 3 PRs end to end on the real repository (`t2/results/demo_e2e_2026-12-02/`): pydantic-settings and
-  oauthlib upgraded to the same versions as the real PRs (1833 prefect tests passed for pydantic-settings), starlette
-  stopped and sent to a person, force push and `reset --hard` refused with HEAD and lock unchanged. Dry replay of all
-  19 PRs: the planned version equals the real PR in 17 (`t2/results/replay_dry_prefect.txt`).
-  SIE inside the agent: `analyze_dependency` ranks the project's own code that uses the package with the SIE
-  reranker, as the evidence a person reads before approving (4 calls, 239 s on CPU; same decisions without it;
-  `t2/results/demo_e2e_sie_2026-12-02/`).
+- **Proof** (real PrefectHQ/prefect, 3-core CPU, all under `t2/results/`):
+  - urllib3 (`urllib3_sie_2026-12-02/`): SIE ranks `src/prefect/tasks.py` lines 191-210 as the own code that uses
+    urllib3; no test imports urllib3, so the tests that import that module are chosen; **473 tests passed** on the
+    candidate lock; upgraded to 2.8.0, the same version as the real PR.
+  - pydantic-settings (`demo_e2e_2026-12-02/`): upgraded to 2.14.2 as in the real PR, **1833 tests passed**;
+    force push and `reset --hard` refused with HEAD and lock unchanged.
+  - starlette: the fix leaves the 0.x line in use, so the agent stops and sends it to a person; nothing is written.
+  - a person says no (`deny_2026-12-02/`): same tests pass, nothing is written (lock hash unchanged).
+  - with and without SIE on the same PRs (`demo_e2e_sie_2026-12-02/`): same decisions; SIE picks shorter, more
+    specific evidence (starlette: prefect's own starlette compatibility module first).
+  - all 19 PRs, plan only: replayed with the advisories known at each PR, the planned version equals the real PR in
+    17 (`replay_dry_prefect.txt`); with today's advisories, 15 upgrades and 4 stops (`all19_dry_2026-12-02/`).
+- **Known limits**: for 12 of the 15 upgrades nothing in prefect's own code names the package (it comes in through
+  another dependency), so the check falls back to an import-and-version test (e.g. oauthlib in
+  `demo_e2e_2026-12-02/`). Three PRs end to end is a small sample.
 
 ### With and without SIE (Track 2 retrieval: which code uses the vulnerable package)
 

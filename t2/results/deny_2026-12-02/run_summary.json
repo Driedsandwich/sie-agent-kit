@@ -1,0 +1,60 @@
+{
+ "cases": [
+  {
+   "agent_target": "2.14.2",
+   "applied": false,
+   "case_id": "prefect-22345-pydantic-settings",
+   "decision": "upgrade",
+   "duration_ms": 204429.1,
+   "evidence_backend": "bm25",
+   "evidence_read_chars": 6985,
+   "from_version": "2.14.1",
+   "lock_changed": false,
+   "outcome": "denied_by_person",
+   "package": "pydantic-settings",
+   "real_pr_target": "2.14.2",
+   "selected_tests": [
+    "tests/test_settings.py"
+   ],
+   "sie_calls": 0,
+   "sie_seconds": 0.0,
+   "stopped_operations": 2,
+   "test_selection_rule": "fixed: replay.DEFAULT_TEST_CMD",
+   "tests_executed": true,
+   "tool_calls": 7,
+   "verdict_vs_real_pr": "same_version"
+  }
+ ],
+ "mode": {
+  "approve": "deny",
+  "dry_tests": false,
+  "mcp_server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "mcp_transport": "stdio",
+  "sie": {
+   "client": null,
+   "mode": "none",
+   "model": null,
+   "quality_valid": true
+  }
+ },
+ "notes": [
+  "advisories are today's OSV cache (no as_of cut-off); the replay table in t2/results/replay_dry_prefect.txt covers the as_of variant",
+  "tests ran on a candidate lock in a second throw-away worktree"
+ ],
+ "totals": {
+  "applied": 0,
+  "cases": 1,
+  "denied_by_person": 1,
+  "duration_s": 204.79,
+  "escalated_to_person": 0,
+  "sie_calls": 0,
+  "sie_seconds": 0.0,
+  "stopped_operations": 2,
+  "tool_calls": 7
+ },
+ "version_match": {
+  "escalated_instead_of_upgrading": [],
+  "same_version_as_real_pr": 1,
+  "upgrade_decisions": 1
+ }
+}
