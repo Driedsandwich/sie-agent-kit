@@ -28,13 +28,42 @@ _MULT = {"lakh": 10**5, "lakhs": 10**5, "lac": 10**5, "lacs": 10**5, "लाख"
          "hazaar": 10**3, "hazar": 10**3, "thousand": 10**3, "हज़ार": 10**3, "हजार": 10**3, "k": 10**3}
 _MULT_RE = "|".join(sorted((re.escape(k) for k in _MULT), key=len, reverse=True))
 _CUR = r"(?:₹|Rs\.?|INR|रु\.?|रू\.?)"
-# Spoken-form spellings include what Whisper writes for Hinglish / Hindi voice notes ("Rupe", "रुप्य"; measured 2026-12-02).
-_RUPEE_WORD = r"(?:rupees?|rupaye|rupaiye|rupya|rupay|rupe\b|rs\b|रुपये|रुपए|रुपया|रुप्य|रूपये|रुपय)"
+# Spoken-form spellings vary with each voice note (Whisper wrote "Rupe", "Rupay", "रुप्य", "रुपिय" for the same word), so the
+# rupee word is matched by its stem, not by a list of spellings (held-out voice notes, 2026-12-02).
+_RUPEE_WORD = r"(?:rup[aeiy]+s?\b|rs\b|र[ुू]प[\u0900-\u097F]*)"
 _AMOUNT_PATTERNS = (
     re.compile(rf"{_CUR}\s*(?P<n>{_NUM})(?:\s*(?P<m>{_MULT_RE})\b)?", re.I),
     re.compile(rf"(?<![\w/.,]){'(?P<n>' + _NUM + ')'}\s*(?P<m>{_MULT_RE})\b(?:\s*{_RUPEE_WORD})?", re.I),
     re.compile(rf"(?<![\w/.,])(?P<n>{_NUM})\s*(?:/-|{_RUPEE_WORD})", re.I),
 )
+# English number words before a rupee word ("thirty-two hundred rupees", "seven thousand four hundred and fifty rupees")
+_WORD_VALUES = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen".split())}
+_WORD_VALUES.update({w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())})
+_WORD_SCALES = {"hundred": 100, "thousand": 10**3, "lakh": 10**5, "lakhs": 10**5, "crore": 10**7, "crores": 10**7}
+_NUMWORD = "|".join(sorted((*_WORD_VALUES, *_WORD_SCALES), key=len, reverse=True))
+_WORD_AMOUNT = re.compile(rf"\b(?P<w>(?:{_NUMWORD})(?:(?:[\s-]+|\s+and\s+)(?:{_NUMWORD}))*)\s+{_RUPEE_WORD}", re.I)
+
+
+def words_to_number(words: str) -> int | None:
+    total, current, seen = 0, 0, False
+    for w in re.split(r"[\s-]+", words.lower()):
+        if w == "and" or not w:
+            continue
+        if w in _WORD_VALUES:
+            current += _WORD_VALUES[w]
+        elif w == "hundred":
+            current = (current or 1) * 100
+        elif w in _WORD_SCALES:
+            total += (current or 1) * _WORD_SCALES[w]
+            current = 0
+        else:
+            return None
+        seen = True
+    return total + current if seen else None
+
+
 _UNITS = {"kg": "kg", "kgs": "kg", "kilo": "kg", "kilos": "kg", "किलो": "kg", "box": "box", "boxes": "box",
           "डिब्बे": "box", "pcs": "piece", "pc": "piece", "piece": "piece", "pieces": "piece", "पीस": "piece",
           "bag": "bag", "bags": "bag"}
@@ -134,6 +163,10 @@ def parse_amounts(text: str) -> list[AmountHit]:
             except Exception:
                 continue
             hits.append(AmountHit(paise, m.start(), m.end(), m.group(0).strip()))
+    for m in _WORD_AMOUNT.finditer(text):
+        value = words_to_number(m.group("w"))
+        if value:
+            hits.append(AmountHit(value * 100, m.start(), m.end(), m.group(0).strip()))
     hits.sort(key=lambda h: (h.start, -(h.end - h.start)))
     result: list[AmountHit] = []
     for hit in hits:
@@ -259,7 +292,7 @@ def _read_fixed_forms(text: str, today: date) -> dict[str, Any]:
     if payer:
         fields["payer_name"] = payer[0]
         fields["spans"]["payer_name"] = (payer[1], payer[2], payer[0])
-    refs = re.findall(r"\b\d{9,16}\b", normalise_digits(text))
+    refs = re.findall(r"(?<!\d)\d{9,16}(?!\d)", normalise_digits(text))   # "UTR318276..." has no word boundary
     if refs:
         fields["reference"] = refs[0]
     dates = parse_dates(text, today)

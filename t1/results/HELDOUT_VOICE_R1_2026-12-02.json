@@ -1,0 +1,139 @@
+{
+  "backend": "sie",
+  "by_form": {
+    "voice": {
+      "amount_ok": 3,
+      "cer_mean": 0.113,
+      "cer_median": 0.1066,
+      "latency_ms_median": 63033.7,
+      "n": 6,
+      "reference_digits_in_text": 1,
+      "reference_n": 1,
+      "reference_ok": 0
+    }
+  },
+  "by_model": {
+    "openai/whisper-large-v3-turbo": {
+      "amount_ok": 3,
+      "cer_mean": 0.113,
+      "cer_median": 0.1066,
+      "latency_ms_median": 63033.7,
+      "n": 6,
+      "reference_digits_in_text": 1,
+      "reference_n": 1,
+      "reference_ok": 0
+    }
+  },
+  "image_model": "lightonai/LightOnOCR-2-1B:transformers",
+  "meaningful": true,
+  "model_options": {
+    "microsoft/Florence-2-base": {
+      "task": "<OCR>"
+    }
+  },
+  "n_errors": 0,
+  "n_rows": 6,
+  "note": "cer = edit distance on casefolded letters/digits / length of the written ground truth; the ground truth of voice rows is the sentence as written, speech models may write numbers differently; amount_ok / reference_ok use t1.extract on the transcript",
+  "overall": {
+    "amount_ok": 3,
+    "cer_mean": 0.113,
+    "cer_median": 0.1066,
+    "latency_ms_median": 63033.7,
+    "n": 6,
+    "reference_digits_in_text": 1,
+    "reference_n": 1,
+    "reference_ok": 0
+  },
+  "rows": [
+    {
+      "amount_expected": 745000,
+      "amount_found": 7450,
+      "amount_ok": false,
+      "cer": 0.0109,
+      "expected_text": "Hi, Ganesh Hardware this side. Transferred 7450 rupees just now on Google Pay, UTR 318276540912.",
+      "file": "h01_en_utr.wav",
+      "form": "voice",
+      "id": "h01_en_utr",
+      "latency_ms": 63107.8,
+      "model": "openai/whisper-large-v3-turbo",
+      "reference_digits_in_text": true,
+      "reference_expected": "318276540912",
+      "reference_found": null,
+      "reference_ok": false,
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "Hi, Ganesh Hardware this side. Transferred 74.50 rupees just now on Google Pay UTR318276540912."
+    },
+    {
+      "amount_expected": 320000,
+      "amount_found": null,
+      "amount_ok": false,
+      "cer": 0.2048,
+      "expected_text": "This is Priya from Lakshmi Textiles. I will pay the balance of 3200 rupees on Friday.",
+      "file": "h02_en_promise.wav",
+      "form": "voice",
+      "id": "h02_en_promise",
+      "latency_ms": 61916.9,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "This is Priya from Lakshmi Textiles. I will pay the balance of thirty-two hundred rupees on Friday."
+    },
+    {
+      "amount_expected": 980000,
+      "amount_found": 980000,
+      "amount_ok": true,
+      "cer": 0.1928,
+      "expected_text": "Haan ji, Sharma Electricals se baat kar raha hoon. Abhi 9800 rupaye transfer kar diye.",
+      "file": "h03_hinglish_paid.wav",
+      "form": "voice",
+      "id": "h03_hinglish_paid",
+      "latency_ms": 62959.6,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "Hanjai Sharma Electrical C-Bot Car Raha Hoon, Abhai 9,800 Rupe Transfer Car Day."
+    },
+    {
+      "amount_expected": 450000,
+      "amount_found": 450000,
+      "amount_ok": true,
+      "cer": 0.1159,
+      "expected_text": "Bhaiya, Gupta General Store se hoon, parson tak 4500 rupaye bhej doonga.",
+      "file": "h04_hinglish_promise.wav",
+      "form": "voice",
+      "id": "h04_hinglish_promise",
+      "latency_ms": 61704.9,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "Beya Gupta General Store Si Hoon, Parson Tak 4500 Rupay Bej Dunga"
+    },
+    {
+      "amount_expected": 620000,
+      "amount_found": null,
+      "amount_ok": false,
+      "cer": 0.0972,
+      "expected_text": "नमस्ते, मैं वर्मा ट्रेडर्स से बात कर रही हूँ। मैंने 6200 रुपये भेज दिए हैं।",
+      "file": "h05_hi_deva_paid.wav",
+      "form": "voice",
+      "id": "h05_hi_deva_paid",
+      "latency_ms": 70317.6,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "नमस्ते मैं वर्मा ट्रेडर से बात कर रही हूं मैंने 6200 रुपिय भेज दिये हैं।"
+    },
+    {
+      "amount_expected": 150000,
+      "amount_found": 150000,
+      "amount_ok": true,
+      "cer": 0.0566,
+      "expected_text": "राम मेडिकल स्टोर से बोल रहा हूँ, कल 1500 रुपये भेजूँगा।",
+      "file": "h06_hi_deva_promise.wav",
+      "form": "voice",
+      "id": "h06_hi_deva_promise",
+      "latency_ms": 70145.5,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "SIE openai/whisper-large-v3-turbo (audio)",
+      "text": "राम मेडिकल स्टोर से बोल रहा हूँ, कल 1500 रुप्य भेजूंगा।"
+    }
+  ],
+  "voice_model": "openai/whisper-large-v3-turbo",
+  "warm_up_errors": []
+}
