@@ -271,12 +271,26 @@ class Guard:
               action: str | None = None, match_status: str | None = None) -> GuardResult:
         """`action` and `match_status` (the decision made before the reply) switch on the consistency layer,
         which is always the last layer so earlier layer positions do not move."""
-        layers = [fixed_checks(text, commits_money, approval_ref), self.model_layer(text),
-                  consistency_check(text, action, match_status)]
+        fixed, model = fixed_checks(text, commits_money, approval_ref), self.model_layer(text)
+        layers = [fixed, _agreeing_model(fixed, model), consistency_check(text, action, match_status)]
         verdict = "pass"
         for layer in layers:
             verdict = _worse(verdict, layer.verdict)
         return GuardResult(verdict, tuple(layers))
+
+
+# A model flag that names the same risk the fixed checks already sent to the owner adds nothing new: the owner's
+# approval covers it, so it is not escalated to a separate review. Model flags on other risks still go to review.
+_SAME_RISK = {"model_money_commitment": "money_promise_without_approval"}
+
+
+def _agreeing_model(fixed: GuardLayer, model: GuardLayer) -> GuardLayer:
+    if fixed.verdict != "needs_approval" or model.verdict == "pass" or not model.flags:
+        return model
+    if all(_SAME_RISK.get(flag) in fixed.flags for flag in model.flags):
+        return replace(model, verdict="needs_approval",
+                       detail=model.detail + "; agrees with fixed_checks, so the owner approval covers it")
+    return model
 
 
 def count_errors(rows: Sequence[tuple[str, bool]]) -> dict:

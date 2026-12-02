@@ -1,0 +1,335 @@
+{
+  "backends": {
+    "extract_sie_layer": "ran",
+    "guard_model_layer": "ran",
+    "llm": "gemini-3.5-flash-lite",
+    "match_profile": "sie_rerank",
+    "match_scorers": [
+      "lexical",
+      "sie_rerank"
+    ],
+    "reply_draft": "llm",
+    "sie": "sie"
+  },
+  "case_id": "case_04_pdf_overpayment",
+  "decision": {
+    "action": "hold_for_human",
+    "facts": {
+      "invoice": {
+        "diff_paise": 12000,
+        "id": "A:C03",
+        "outstanding_paise": 118000,
+        "overdue_days": 14,
+        "tolerance_paise": 1000,
+        "within_tolerance": false
+      },
+      "match": {
+        "confidence": 0.9954,
+        "status": "matched"
+      },
+      "outstanding": {
+        "after_paise": 118000,
+        "total_paise": 118000
+      },
+      "party": {
+        "context": "routine",
+        "id": "C03",
+        "reminders_sent": 0
+      },
+      "promise": {
+        "days_until_due": null,
+        "due_date": null
+      },
+      "record": {
+        "amount_paise": 130000,
+        "bereavement_cue": false,
+        "confidence": 1.0,
+        "intent": "payment_notice",
+        "promise_due": null
+      },
+      "today": "2025-02-12"
+    },
+    "history_basis": [
+      {
+        "due_date": "2025-01-29",
+        "id": "A:C03",
+        "outstanding_paise": 118000,
+        "source": "invoice"
+      }
+    ],
+    "reason": "payment of Rs 1,300.00 differs from open invoice A:C03 (Rs 1,180.00) by Rs 120.00, more than the allowed Rs 10.00",
+    "reminder": {
+      "action": "no_reminder",
+      "reason": "the customer just paid; the payment is being reconciled or reviewed, so no reminder",
+      "rule": "payment_notice_being_processed"
+    },
+    "rule": "payment_outside_tolerance",
+    "rules_fired": [
+      {
+        "outcome": "hold_for_human",
+        "reason": "payment of Rs 1,300.00 differs from open invoice A:C03 (Rs 1,180.00) by Rs 120.00, more than the allowed Rs 10.00",
+        "rule": "payment_outside_tolerance"
+      }
+    ]
+  },
+  "domain": "receivables",
+  "input": {
+    "form": "pdf",
+    "id": "case_04_pdf_overpayment",
+    "language_hint": "en",
+    "media_ref": "c04_bank_statement.pdf",
+    "origin": "bank_statement_pdf",
+    "received_on": "2025-02-12",
+    "text": null
+  },
+  "intake": {
+    "form": "pdf",
+    "item_id": "case_04_pdf_overpayment",
+    "language": "en",
+    "method": "sie",
+    "model": "pypdfium2:text-layer",
+    "note": "PDF text layer (no model call)",
+    "processed_at": null,
+    "text": "Synthetic Bank - Statement of account\r\nDate Narration Credit\r\n12/02/2025 NEFT-N0012-SYNTHETIC ZED KITE TRADERS-INV A:C03 Rs 1,300.00"
+  },
+  "match": {
+    "candidates": [
+      {
+        "name": "Synthetic Zed Kite Traders",
+        "parts": {
+          "lexical": 1.0,
+          "sie_rerank": 0.9885
+        },
+        "party_id": "C03",
+        "score": 0.9954
+      },
+      {
+        "name": "Synthetic Zed Lotus Stores",
+        "parts": {
+          "lexical": 0.416,
+          "sie_rerank": 0.8741
+        },
+        "party_id": "C06",
+        "score": 0.5992
+      },
+      {
+        "name": "Synthetic Zed River Mart",
+        "parts": {
+          "lexical": 0.3255,
+          "sie_rerank": 0.8447
+        },
+        "party_id": "C05",
+        "score": 0.5332
+      }
+    ],
+    "confidence": 0.9954,
+    "invoice_id": "A:C03",
+    "invoice_note": "no exact amount match; compared with the oldest open invoice",
+    "margin": 0.3962,
+    "party_id": "C03",
+    "query": "SYNTHETIC ZED KITE TRADERS",
+    "reason": "'Synthetic Zed Kite Traders' scored 1.00 >= 0.67 with margin 0.40",
+    "status": "matched"
+  },
+  "outbound": {
+    "approval_id": "outbox-approval-000002",
+    "commits_money": true,
+    "guard": {
+      "layers": [
+        {
+          "detail": "deterministic checks for money promises and personal-value leaks",
+          "flags": [
+            "money_promise_without_approval"
+          ],
+          "name": "fixed_checks",
+          "ran": true,
+          "verdict": "needs_approval"
+        },
+        {
+          "detail": "risk label at or above its threshold (score/threshold: money_commitment 0.92/0.10, terms_concession 0.03/0.05, contact_leak 0.01/0.12, coercion 0.00/0.02); agrees with fixed_checks, so the owner approval covers it",
+          "flags": [
+            "model_money_commitment"
+          ],
+          "name": "sie_guard_model",
+          "ran": true,
+          "verdict": "needs_approval"
+        },
+        {
+          "detail": "decision hold_for_human / match matched: message agrees with the decision",
+          "flags": [],
+          "name": "decision_consistency",
+          "ran": true,
+          "verdict": "pass"
+        }
+      ],
+      "verdict": "needs_approval"
+    },
+    "language": "en",
+    "requires_approval": true,
+    "status": "pending_approval",
+    "template": "refund_excess",
+    "text": "We received Rs 1,300.00 against Rs 1,180.00 due. We will refund the excess Rs 120.00 to your account."
+  },
+  "record": {
+    "amount_paise": 130000,
+    "confidence": 1.0,
+    "cues": [],
+    "currency": "INR",
+    "date": "2025-02-12",
+    "evidence": [
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "amount_paise",
+        "id": "case_04_pdf_overpayment:amount_paise",
+        "locator": {
+          "bbox": null,
+          "char_end": 132,
+          "char_start": 121,
+          "page": null,
+          "source_id": "case_04_pdf_overpayment"
+        },
+        "status": "confirmed",
+        "value": 130000
+      },
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "payer_name",
+        "id": "case_04_pdf_overpayment:payer_name",
+        "locator": {
+          "bbox": null,
+          "char_end": 110,
+          "char_start": 84,
+          "page": null,
+          "source_id": "case_04_pdf_overpayment"
+        },
+        "status": "confirmed",
+        "value": "SYNTHETIC ZED KITE TRADERS"
+      },
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "date",
+        "id": "case_04_pdf_overpayment:date",
+        "locator": {
+          "bbox": null,
+          "char_end": 72,
+          "char_start": 62,
+          "page": null,
+          "source_id": "case_04_pdf_overpayment"
+        },
+        "status": "confirmed",
+        "value": "2025-02-12"
+      }
+    ],
+    "intent": "payment_notice",
+    "payer_name": "SYNTHETIC ZED KITE TRADERS",
+    "promise_due": null,
+    "quantities": [],
+    "reference": null,
+    "tiers": [
+      "fixed_form_readers"
+    ]
+  },
+  "schema_version": "t1.output.v1",
+  "trace": [
+    {
+      "chosen": "sie",
+      "confidence": null,
+      "escalated": false,
+      "extra": {},
+      "kind": "tool_call",
+      "model": "pypdfium2:text-layer",
+      "reason": "pdf read as en text via sie",
+      "step": 0,
+      "task": "intake"
+    },
+    {
+      "chosen": "{\"amount_paise\": 130000, \"date\": \"2025-02-12\", \"intent\": \"payment_notice\", \"payer_name\": \"SYNTHETIC ZED KITE TRADERS\"}",
+      "confidence": 1.0,
+      "escalated": false,
+      "extra": {
+        "policy_failures": [],
+        "tier": "fixed_form_readers"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "policy satisfied",
+      "step": 1,
+      "task": "extract_record"
+    },
+    {
+      "chosen": "C03",
+      "confidence": 0.9954,
+      "escalated": false,
+      "extra": {
+        "scorers": [
+          "lexical",
+          "sie_rerank"
+        ],
+        "status": "matched"
+      },
+      "kind": "small_model",
+      "model": null,
+      "reason": "'Synthetic Zed Kite Traders' scored 1.00 >= 0.67 with margin 0.40",
+      "step": 2,
+      "task": "match_party"
+    },
+    {
+      "chosen": "hold_for_human",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "also_matched": [],
+        "rule": "payment_outside_tolerance"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "payment of Rs 1,300.00 differs from open invoice A:C03 (Rs 1,180.00) by Rs 120.00, more than the allowed Rs 10.00",
+      "step": 3,
+      "task": "decide_action"
+    },
+    {
+      "chosen": "no_reminder",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "rule": "payment_notice_being_processed"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "the customer just paid; the payment is being reconciled or reviewed, so no reminder",
+      "step": 4,
+      "task": "decide_reminder"
+    },
+    {
+      "chosen": "needs_approval",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "layers": {
+          "decision_consistency": "ran",
+          "fixed_checks": "ran",
+          "sie_guard_model": "ran"
+        }
+      },
+      "kind": "guard",
+      "model": null,
+      "reason": "fixed_checks: needs_approval ['money_promise_without_approval']; sie_guard_model: needs_approval ['model_money_commitment']; decision_consistency: pass",
+      "step": 5,
+      "task": "check_outgoing"
+    },
+    {
+      "chosen": "pending_approval",
+      "confidence": null,
+      "escalated": false,
+      "extra": {},
+      "kind": "human",
+      "model": null,
+      "reason": "waiting for approval ticket outbox-approval-000002",
+      "step": 6,
+      "task": "await_approval"
+    }
+  ]
+}

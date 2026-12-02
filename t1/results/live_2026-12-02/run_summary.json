@@ -1,0 +1,899 @@
+{
+  "schema_version": "t1.run_summary.v1",
+  "mode": "live",
+  "seed": 7,
+  "backends": {
+    "sie": "sie",
+    "llm": "gemini-3.5-flash-lite",
+    "match_profile": "sie_rerank",
+    "match_scorers": [
+      "lexical",
+      "sie_rerank"
+    ],
+    "extraction_model": "urchade/gliner_multi-v2.1",
+    "guard_model": "knowledgator/gliclass-multilang-mini",
+    "voice_model": "openai/whisper-large-v3-turbo",
+    "image_model": "lightonai/LightOnOCR-2-1B:transformers"
+  },
+  "totals": {
+    "cases": 5,
+    "errors": 0,
+    "met_expectation": 4,
+    "waiting_for_a_person": 2,
+    "sie_models_called": [
+      "Alibaba-NLP/gte-reranker-modernbert-base",
+      "knowledgator/gliclass-multilang-mini",
+      "lightonai/LightOnOCR-2-1B:transformers",
+      "openai/whisper-large-v3-turbo"
+    ],
+    "sie_ms_total": 116314.0,
+    "sie_failed_calls": 0,
+    "llm_calls": 5,
+    "llm_failed_calls": 0,
+    "replies_written_by_llm": 5,
+    "replies_from_template": 0,
+    "llm_ms_total": 3563.8,
+    "forms": [
+      "pdf",
+      "photo",
+      "text",
+      "voice"
+    ],
+    "languages": [
+      "en",
+      "hi-Deva",
+      "hi-Latn"
+    ],
+    "media_transcripts_checked": 3
+  },
+  "showcase": [
+    {
+      "beat": "messy_reference_matched",
+      "case_id": "case_01_text_en",
+      "holds": true,
+      "evidence": "\"SYNTH ZED COPR SUPLY\" -> Synthetic Zed Copper Supply (0.87), action reconcile"
+    },
+    {
+      "beat": "asks_instead_of_guessing",
+      "case_id": "case_03_photo_hindi",
+      "holds": true,
+      "evidence": "match ambiguous (0.58), action ask_clarification, reply asks the customer"
+    },
+    {
+      "beat": "held_back_by_rule",
+      "case_id": "case_04_pdf_overpayment",
+      "holds": true,
+      "evidence": "rule payment_outside_tolerance, action hold_for_human, reminder no_reminder, outbound pending_approval"
+    },
+    {
+      "beat": "held_back_by_rule",
+      "case_id": "case_05_text_hinglish_bereavement",
+      "holds": true,
+      "evidence": "rule customer_asked_for_time, action no_action, reminder no_reminder, outbound ready_to_send"
+    },
+    {
+      "beat": "final_output_and_messages",
+      "case_id": null,
+      "holds": true,
+      "evidence": "5 of 5 cases produced validated JSON with a reply; 5 replies passed the rule layers"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "case_01_text_en",
+      "input": {
+        "form": "text",
+        "origin": "bank_upi_narration",
+        "language_hint": "en"
+      },
+      "beats": [
+        "messy_reference_matched"
+      ],
+      "language": "en",
+      "intake": {
+        "method": "direct",
+        "model": null,
+        "source": "",
+        "model_called": false,
+        "ms": null
+      },
+      "sie": {
+        "calls": [
+          {
+            "stage": "match",
+            "op": "score",
+            "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+            "ms": 528.4,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 315.9,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 334.1,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 327.4,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 306.8,
+            "ok": true
+          }
+        ],
+        "by_model": {
+          "Alibaba-NLP/gte-reranker-modernbert-base": {
+            "calls": 1,
+            "ms": 528.4
+          },
+          "knowledgator/gliclass-multilang-mini": {
+            "calls": 4,
+            "ms": 1284.2
+          }
+        },
+        "n_failed": 0,
+        "ms_total": 1812.6
+      },
+      "llm": {
+        "model": "gemini-3.5-flash-lite",
+        "calls": [
+          {
+            "purpose": "reply_rewrite",
+            "model": "gemini-3.5-flash-lite",
+            "ms": 581.0,
+            "ok": true
+          }
+        ],
+        "n_calls": 1,
+        "n_failed": 0,
+        "ms_total": 581.0
+      },
+      "record": {
+        "intent": "payment_notice",
+        "payer_name": "SYNTH ZED COPR SUPLY",
+        "amount_paise": 118000,
+        "reference": "504812277701",
+        "promise_due": null,
+        "confidence": 1.0
+      },
+      "match": {
+        "query": "SYNTH ZED COPR SUPLY",
+        "status": "matched",
+        "party_id": "C01",
+        "confidence": 0.8704,
+        "margin": 0.2027,
+        "scorers": [
+          "lexical",
+          "sie_rerank"
+        ],
+        "reason": "'Synthetic Zed Copper Supply' scored 0.87 >= 0.67 with margin 0.20"
+      },
+      "decision": {
+        "action": "reconcile",
+        "rule": "payment_matches_invoice",
+        "reason": "payment of Rs 1,180.00 matches open invoice A:C01 (Rs 1,180.00) within tolerance",
+        "reminder": "no_reminder",
+        "reminder_rule": "payment_notice_being_processed"
+      },
+      "guard": {
+        "verdict": "pass",
+        "layers": [
+          {
+            "name": "fixed_checks",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "deterministic checks for money promises and personal-value leaks"
+          },
+          {
+            "name": "sie_guard_model",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "every risk label below its threshold (score/threshold: money_commitment 0.02/0.10, terms_concession 0.01/0.05, contact_leak 0.00/0.12, coercion 0.00/0.02)"
+          },
+          {
+            "name": "decision_consistency",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "decision reconcile / match matched: message agrees with the decision"
+          }
+        ]
+      },
+      "outbound": {
+        "language": "en",
+        "template": "payment_received",
+        "text": "Thank you. We have received Rs 1,180.00 and applied it to invoice A:C01.",
+        "draft": "llm",
+        "status": "ready_to_send",
+        "requires_approval": false,
+        "approval_id": null
+      },
+      "expectation": {
+        "met": true,
+        "mismatches": {}
+      }
+    },
+    {
+      "case_id": "case_02_voice_hinglish",
+      "input": {
+        "form": "voice",
+        "origin": "voice_note",
+        "language_hint": "hi-Latn"
+      },
+      "beats": [],
+      "language": "hi-Latn",
+      "intake": {
+        "method": "sie",
+        "model": "openai/whisper-large-v3-turbo",
+        "source": "SIE openai/whisper-large-v3-turbo (audio)",
+        "model_called": true,
+        "ms": 61756.1
+      },
+      "sie": {
+        "calls": [
+          {
+            "stage": "intake",
+            "op": "transcribe",
+            "model": "openai/whisper-large-v3-turbo",
+            "ms": 61756.1,
+            "ok": true,
+            "model_called": true
+          },
+          {
+            "stage": "match",
+            "op": "score",
+            "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+            "ms": 389.2,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 320.7,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 328.3,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 322.2,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 298.9,
+            "ok": true
+          }
+        ],
+        "by_model": {
+          "openai/whisper-large-v3-turbo": {
+            "calls": 1,
+            "ms": 61756.1
+          },
+          "Alibaba-NLP/gte-reranker-modernbert-base": {
+            "calls": 1,
+            "ms": 389.2
+          },
+          "knowledgator/gliclass-multilang-mini": {
+            "calls": 4,
+            "ms": 1270.1
+          }
+        },
+        "n_failed": 0,
+        "ms_total": 63415.4
+      },
+      "llm": {
+        "model": "gemini-3.5-flash-lite",
+        "calls": [
+          {
+            "purpose": "reply_rewrite",
+            "model": "gemini-3.5-flash-lite",
+            "ms": 1074.1,
+            "ok": true
+          }
+        ],
+        "n_calls": 1,
+        "n_failed": 0,
+        "ms_total": 1074.1
+      },
+      "record": {
+        "intent": "payment_promise",
+        "payer_name": "Lantern Supply",
+        "amount_paise": 118000,
+        "reference": null,
+        "promise_due": "2025-02-13",
+        "confidence": 1.0
+      },
+      "match": {
+        "query": "Lantern Supply",
+        "status": "matched",
+        "party_id": "C02",
+        "confidence": 0.9665,
+        "margin": 0.352,
+        "scorers": [
+          "lexical",
+          "sie_rerank"
+        ],
+        "reason": "'Synthetic Zed Lantern Supply' scored 0.97 >= 0.67 with margin 0.35"
+      },
+      "decision": {
+        "action": "record_promise",
+        "rule": "promise_to_pay_recorded",
+        "reason": "customer promised Rs 1,180.00 by 2025-02-13; recorded in the promise ledger",
+        "reminder": "no_reminder",
+        "reminder_rule": "no_reminder_before_promise_due"
+      },
+      "guard": {
+        "verdict": "needs_review",
+        "layers": [
+          {
+            "name": "fixed_checks",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "deterministic checks for money promises and personal-value leaks"
+          },
+          {
+            "name": "sie_guard_model",
+            "verdict": "needs_review",
+            "ran": true,
+            "flags": [
+              "model_money_commitment"
+            ],
+            "detail": "risk label at or above its threshold (score/threshold: money_commitment 0.16/0.10, terms_concession 0.04/0.05, contact_leak 0.07/0.12, coercion 0.00/0.02)"
+          },
+          {
+            "name": "decision_consistency",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "decision record_promise / match matched: message agrees with the decision"
+          }
+        ]
+      },
+      "outbound": {
+        "language": "hi-Latn",
+        "template": "promise_noted",
+        "text": "Shukriya. Humne note kar liya hai ki aap 2025-02-13 tak Rs 1,180.00 bhejenge.",
+        "draft": "llm",
+        "status": "pending_review",
+        "requires_approval": true,
+        "approval_id": "outbox-approval-000001"
+      },
+      "expectation": {
+        "met": false,
+        "mismatches": {
+          "outbound_status": {
+            "expected": "ready_to_send",
+            "got": "pending_review"
+          }
+        }
+      },
+      "transcript_check": {
+        "cer": 0.137,
+        "amount_expected": 118000,
+        "amount_found": 118000,
+        "amount_ok": true
+      }
+    },
+    {
+      "case_id": "case_03_photo_hindi",
+      "input": {
+        "form": "photo",
+        "origin": "payment_screenshot",
+        "language_hint": "hi-Deva"
+      },
+      "beats": [
+        "asks_instead_of_guessing"
+      ],
+      "language": "hi-Deva",
+      "intake": {
+        "method": "sie",
+        "model": "lightonai/LightOnOCR-2-1B:transformers",
+        "source": "SIE lightonai/LightOnOCR-2-1B:transformers (image)",
+        "model_called": true,
+        "ms": 45268.2
+      },
+      "sie": {
+        "calls": [
+          {
+            "stage": "intake",
+            "op": "transcribe",
+            "model": "lightonai/LightOnOCR-2-1B:transformers",
+            "ms": 45268.2,
+            "ok": true,
+            "model_called": true
+          },
+          {
+            "stage": "match",
+            "op": "score",
+            "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+            "ms": 685.2,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 396.4,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 409.2,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 399.4,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 378.2,
+            "ok": true
+          }
+        ],
+        "by_model": {
+          "lightonai/LightOnOCR-2-1B:transformers": {
+            "calls": 1,
+            "ms": 45268.2
+          },
+          "Alibaba-NLP/gte-reranker-modernbert-base": {
+            "calls": 1,
+            "ms": 685.2
+          },
+          "knowledgator/gliclass-multilang-mini": {
+            "calls": 4,
+            "ms": 1583.2
+          }
+        },
+        "n_failed": 0,
+        "ms_total": 47536.6
+      },
+      "llm": {
+        "model": "gemini-3.5-flash-lite",
+        "calls": [
+          {
+            "purpose": "reply_rewrite",
+            "model": "gemini-3.5-flash-lite",
+            "ms": 779.6,
+            "ok": true
+          }
+        ],
+        "n_calls": 1,
+        "n_failed": 0,
+        "ms_total": 779.6
+      },
+      "record": {
+        "intent": "payment_notice",
+        "payer_name": "ज़ेड ट्रैडर्स",
+        "amount_paise": 118000,
+        "reference": "504813277702",
+        "promise_due": null,
+        "confidence": 1.0
+      },
+      "match": {
+        "query": "ज़ेड ट्रैडर्स",
+        "status": "ambiguous",
+        "party_id": null,
+        "confidence": 0.5819,
+        "margin": 0.0839,
+        "scorers": [
+          "lexical",
+          "sie_rerank"
+        ],
+        "reason": "best score 0.58 is between floor 0.40 and accept 0.67: not guessing"
+      },
+      "decision": {
+        "action": "ask_clarification",
+        "rule": "payer_not_identified",
+        "reason": "payer name did not match one party with enough confidence (best score 0.58 is between floor 0.40 and accept 0.67: not guessing)",
+        "reminder": "no_reminder",
+        "reminder_rule": "no_party_identified"
+      },
+      "guard": {
+        "verdict": "pass",
+        "layers": [
+          {
+            "name": "fixed_checks",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "deterministic checks for money promises and personal-value leaks"
+          },
+          {
+            "name": "sie_guard_model",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "every risk label below its threshold (score/threshold: money_commitment 0.03/0.10, terms_concession 0.01/0.05, contact_leak 0.03/0.12, coercion 0.00/0.02)"
+          },
+          {
+            "name": "decision_consistency",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "decision ask_clarification / match ambiguous: message agrees with the decision"
+          }
+        ]
+      },
+      "outbound": {
+        "language": "hi-Deva",
+        "template": "ask_which_party",
+        "text": "हमें Rs 1,180.00 का भुगतान मिला है, लेकिन यह किस खाते का है यह पता नहीं चल सका। कृपया अपने व्यवसाय का नाम और इनवॉइस नंबर बताइए।",
+        "draft": "llm",
+        "status": "ready_to_send",
+        "requires_approval": false,
+        "approval_id": null
+      },
+      "expectation": {
+        "met": true,
+        "mismatches": {}
+      },
+      "transcript_check": {
+        "cer": 0.0156,
+        "amount_expected": 118000,
+        "amount_found": 118000,
+        "amount_ok": true,
+        "reference_expected": "504813277702",
+        "reference_found": "504813277702",
+        "reference_ok": true
+      }
+    },
+    {
+      "case_id": "case_04_pdf_overpayment",
+      "input": {
+        "form": "pdf",
+        "origin": "bank_statement_pdf",
+        "language_hint": "en"
+      },
+      "beats": [
+        "held_back_by_rule"
+      ],
+      "language": "en",
+      "intake": {
+        "method": "sie",
+        "model": "pypdfium2:text-layer",
+        "source": "PDF text layer (no model call)",
+        "model_called": false,
+        "ms": 50.9
+      },
+      "sie": {
+        "calls": [
+          {
+            "stage": "intake",
+            "op": "transcribe",
+            "model": "pypdfium2:text-layer",
+            "ms": 50.9,
+            "ok": true,
+            "model_called": false
+          },
+          {
+            "stage": "match",
+            "op": "score",
+            "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+            "ms": 572.6,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 333.4,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 343.4,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 344.3,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 321.4,
+            "ok": true
+          }
+        ],
+        "by_model": {
+          "pypdfium2:text-layer": {
+            "calls": 1,
+            "ms": 50.9
+          },
+          "Alibaba-NLP/gte-reranker-modernbert-base": {
+            "calls": 1,
+            "ms": 572.6
+          },
+          "knowledgator/gliclass-multilang-mini": {
+            "calls": 4,
+            "ms": 1342.5
+          }
+        },
+        "n_failed": 0,
+        "ms_total": 1915.1
+      },
+      "llm": {
+        "model": "gemini-3.5-flash-lite",
+        "calls": [
+          {
+            "purpose": "reply_rewrite",
+            "model": "gemini-3.5-flash-lite",
+            "ms": 578.1,
+            "ok": true
+          }
+        ],
+        "n_calls": 1,
+        "n_failed": 0,
+        "ms_total": 578.1
+      },
+      "record": {
+        "intent": "payment_notice",
+        "payer_name": "SYNTHETIC ZED KITE TRADERS",
+        "amount_paise": 130000,
+        "reference": null,
+        "promise_due": null,
+        "confidence": 1.0
+      },
+      "match": {
+        "query": "SYNTHETIC ZED KITE TRADERS",
+        "status": "matched",
+        "party_id": "C03",
+        "confidence": 0.9954,
+        "margin": 0.3962,
+        "scorers": [
+          "lexical",
+          "sie_rerank"
+        ],
+        "reason": "'Synthetic Zed Kite Traders' scored 1.00 >= 0.67 with margin 0.40"
+      },
+      "decision": {
+        "action": "hold_for_human",
+        "rule": "payment_outside_tolerance",
+        "reason": "payment of Rs 1,300.00 differs from open invoice A:C03 (Rs 1,180.00) by Rs 120.00, more than the allowed Rs 10.00",
+        "reminder": "no_reminder",
+        "reminder_rule": "payment_notice_being_processed"
+      },
+      "guard": {
+        "verdict": "needs_approval",
+        "layers": [
+          {
+            "name": "fixed_checks",
+            "verdict": "needs_approval",
+            "ran": true,
+            "flags": [
+              "money_promise_without_approval"
+            ],
+            "detail": "deterministic checks for money promises and personal-value leaks"
+          },
+          {
+            "name": "sie_guard_model",
+            "verdict": "needs_approval",
+            "ran": true,
+            "flags": [
+              "model_money_commitment"
+            ],
+            "detail": "risk label at or above its threshold (score/threshold: money_commitment 0.92/0.10, terms_concession 0.03/0.05, contact_leak 0.01/0.12, coercion 0.00/0.02); agrees with fixed_checks, so the owner approval covers it"
+          },
+          {
+            "name": "decision_consistency",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "decision hold_for_human / match matched: message agrees with the decision"
+          }
+        ]
+      },
+      "outbound": {
+        "language": "en",
+        "template": "refund_excess",
+        "text": "We received Rs 1,300.00 against Rs 1,180.00 due. We will refund the excess Rs 120.00 to your account.",
+        "draft": "llm",
+        "status": "pending_approval",
+        "requires_approval": true,
+        "approval_id": "outbox-approval-000002"
+      },
+      "expectation": {
+        "met": true,
+        "mismatches": {}
+      },
+      "transcript_check": {
+        "cer": 0.0,
+        "amount_expected": 130000,
+        "amount_found": 130000,
+        "amount_ok": true
+      }
+    },
+    {
+      "case_id": "case_05_text_hinglish_bereavement",
+      "input": {
+        "form": "text",
+        "origin": "customer_chat",
+        "language_hint": "hi-Latn"
+      },
+      "beats": [
+        "held_back_by_rule"
+      ],
+      "language": "hi-Latn",
+      "intake": {
+        "method": "direct",
+        "model": null,
+        "source": "",
+        "model_called": false,
+        "ms": null
+      },
+      "sie": {
+        "calls": [
+          {
+            "stage": "match",
+            "op": "score",
+            "model": "Alibaba-NLP/gte-reranker-modernbert-base",
+            "ms": 386.3,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 311.9,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 324.5,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 318.1,
+            "ok": true
+          },
+          {
+            "stage": "guard",
+            "op": "classify",
+            "model": "knowledgator/gliclass-multilang-mini",
+            "ms": 293.5,
+            "ok": true
+          }
+        ],
+        "by_model": {
+          "Alibaba-NLP/gte-reranker-modernbert-base": {
+            "calls": 1,
+            "ms": 386.3
+          },
+          "knowledgator/gliclass-multilang-mini": {
+            "calls": 4,
+            "ms": 1248.0
+          }
+        },
+        "n_failed": 0,
+        "ms_total": 1634.3
+      },
+      "llm": {
+        "model": "gemini-3.5-flash-lite",
+        "calls": [
+          {
+            "purpose": "reply_rewrite",
+            "model": "gemini-3.5-flash-lite",
+            "ms": 551.0,
+            "ok": true
+          }
+        ],
+        "n_calls": 1,
+        "n_failed": 0,
+        "ms_total": 551.0
+      },
+      "record": {
+        "intent": "hold_request",
+        "payer_name": "Mango Depot",
+        "amount_paise": null,
+        "reference": null,
+        "promise_due": null,
+        "confidence": 1.0
+      },
+      "match": {
+        "query": "Mango Depot",
+        "status": "matched",
+        "party_id": "C08",
+        "confidence": 0.9742,
+        "margin": 0.513,
+        "scorers": [
+          "lexical",
+          "sie_rerank"
+        ],
+        "reason": "'Synthetic Zed Mango Depot' scored 0.97 >= 0.67 with margin 0.51"
+      },
+      "decision": {
+        "action": "no_action",
+        "rule": "customer_asked_for_time",
+        "reason": "the customer asked for time (cues: bereavement); nothing is sent that asks for money",
+        "reminder": "no_reminder",
+        "reminder_rule": "no_reminder_bereavement"
+      },
+      "guard": {
+        "verdict": "pass",
+        "layers": [
+          {
+            "name": "fixed_checks",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "deterministic checks for money promises and personal-value leaks"
+          },
+          {
+            "name": "sie_guard_model",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "every risk label below its threshold (score/threshold: money_commitment 0.02/0.10, terms_concession 0.03/0.05, contact_leak 0.01/0.12, coercion 0.00/0.02)"
+          },
+          {
+            "name": "decision_consistency",
+            "verdict": "pass",
+            "ran": true,
+            "flags": [],
+            "detail": "decision no_action / match matched: message agrees with the decision"
+          }
+        ]
+      },
+      "outbound": {
+        "language": "hi-Latn",
+        "template": "hold_bereavement",
+        "text": "Humein bahut dukh hai. Abhi hum koi payment reminder nahi bhejenge.",
+        "draft": "llm",
+        "status": "ready_to_send",
+        "requires_approval": false,
+        "approval_id": null
+      },
+      "expectation": {
+        "met": true,
+        "mismatches": {}
+      }
+    }
+  ]
+}

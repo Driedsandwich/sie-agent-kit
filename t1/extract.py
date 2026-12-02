@@ -77,6 +77,42 @@ class AmountHit:
     text: str
 
 
+_FENCE_RE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.S | re.I)
+
+
+def parse_json_object(reply: str) -> dict:
+    """The first JSON object in an LLM reply. Chat models often wrap JSON in a ```json fence; a reply that is not an
+    object gives {} (the tier then adds nothing)."""
+    text = reply or ""
+    m = _FENCE_RE.match(text)
+    if m:
+        text = m.group(1)
+    try:
+        data = json.loads(text)
+    except ValueError:
+        start, end = text.find("{"), text.rfind("}")
+        try:
+            data = json.loads(text[start:end + 1]) if 0 <= start < end else {}
+        except ValueError:
+            data = {}
+    return data if isinstance(data, dict) else {}
+
+
+# Speech recognition glues Hinglish function words onto neighbours ("se bol raha" -> "Sibal Raha", "kal tak" ->
+# "Kaltak"; Whisper large-v3-turbo, 2026-12-02). Split them back only in these contexts so names such as Sibal stay.
+_ASR_GLUE = (
+    (re.compile(r"\b(?:sibal|sebol|sibol|sebal)(?=\s+rah[aei]\b)", re.I), "se bol"),
+    (re.compile(r"\bkaltak\b", re.I), "kal tak"),
+    (re.compile(r"\bparsontak\b", re.I), "parson tak"),
+)
+
+
+def unglue_asr(text: str) -> str:
+    for pattern, repl in _ASR_GLUE:
+        text = pattern.sub(repl, text)
+    return text
+
+
 def normalise_digits(text: str) -> str:
     return text.translate(_DEVA_DIGITS)
 
@@ -196,7 +232,23 @@ def completeness(fields: Mapping[str, Any]) -> float:
 
 
 def read_fixed_forms(text: str, today: date) -> dict[str, Any]:
-    """Tier 0: deterministic readers. Returns raw fields plus spans for evidence."""
+    """Tier 0: deterministic readers. Returns raw fields plus spans for evidence (offsets into `text`).
+
+    Speech-recognition glue ("Sibal Raha", "Kaltak") is split first; spans found in the split text are moved back to
+    the same words in the original, and a span whose words only exist after the split is dropped (the value stays)."""
+    fixed = unglue_asr(text)
+    fields = _read_fixed_forms(fixed, today)
+    if fixed != text:
+        spans = {}
+        for key, (start, end, value) in fields["spans"].items():
+            at = text.find(fixed[start:end])
+            if at >= 0:
+                spans[key] = (at, at + (end - start), value)
+        fields["spans"] = spans
+    return fields
+
+
+def _read_fixed_forms(text: str, today: date) -> dict[str, Any]:
     amounts = parse_amounts(text)
     intent, cues = _intent(text)
     fields: dict[str, Any] = {"intent": intent, "cues": tuple(cues), "spans": {}}
@@ -302,13 +354,12 @@ class _LlmTier:
         reply = self.llm.complete([
             {"role": "system", "content": "Extract trade-message fields as one JSON object with keys "
              "intent, payer_name, amount_paise (integer), promise_due (ISO date), date, reference. "
-             "Use null for anything not stated. Do not guess."},
+             "Use null for anything not stated. Do not guess. The text may be a speech transcript: in "
+             "Hinglish 'main <business> se bol raha hoon' names the speaker's business, which is the payer, and "
+             "speech recognition can glue words together ('Sibal Raha' = 'se bol raha', 'Kaltak' = 'kal tak')."},
             {"role": "user", "content": json.dumps({"text": s.text, "today": s.today.isoformat(),
                                                     "already_known": known}, ensure_ascii=False, default=str)}])
-        try:
-            data = json.loads(reply)
-        except ValueError:
-            data = {}
+        data = parse_json_object(reply)
         clean: dict[str, Any] = {}
         if isinstance(data, dict):
             if isinstance(data.get("payer_name"), str):

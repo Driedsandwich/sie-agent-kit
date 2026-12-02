@@ -1,0 +1,335 @@
+{
+  "backends": {
+    "extract_sie_layer": "ran",
+    "guard_model_layer": "ran",
+    "llm": "gemini-3.5-flash-lite",
+    "match_profile": "sie_rerank",
+    "match_scorers": [
+      "lexical",
+      "sie_rerank"
+    ],
+    "reply_draft": "llm",
+    "sie": "sie"
+  },
+  "case_id": "case_01_text_en",
+  "decision": {
+    "action": "reconcile",
+    "facts": {
+      "invoice": {
+        "diff_paise": 0,
+        "id": "A:C01",
+        "outstanding_paise": 118000,
+        "overdue_days": 14,
+        "tolerance_paise": 1000,
+        "within_tolerance": true
+      },
+      "match": {
+        "confidence": 0.8704,
+        "status": "matched"
+      },
+      "outstanding": {
+        "after_paise": 0,
+        "total_paise": 118000
+      },
+      "party": {
+        "context": "long_standing",
+        "id": "C01",
+        "reminders_sent": 0
+      },
+      "promise": {
+        "days_until_due": null,
+        "due_date": null
+      },
+      "record": {
+        "amount_paise": 118000,
+        "bereavement_cue": false,
+        "confidence": 1.0,
+        "intent": "payment_notice",
+        "promise_due": null
+      },
+      "today": "2025-02-12"
+    },
+    "history_basis": [
+      {
+        "due_date": "2025-01-29",
+        "id": "A:C01",
+        "outstanding_paise": 118000,
+        "source": "invoice"
+      }
+    ],
+    "reason": "payment of Rs 1,180.00 matches open invoice A:C01 (Rs 1,180.00) within tolerance",
+    "reminder": {
+      "action": "no_reminder",
+      "reason": "the customer just paid; the payment is being reconciled or reviewed, so no reminder",
+      "rule": "payment_notice_being_processed"
+    },
+    "rule": "payment_matches_invoice",
+    "rules_fired": [
+      {
+        "outcome": "reconcile",
+        "reason": "payment of Rs 1,180.00 matches open invoice A:C01 (Rs 1,180.00) within tolerance",
+        "rule": "payment_matches_invoice"
+      }
+    ]
+  },
+  "domain": "receivables",
+  "input": {
+    "form": "text",
+    "id": "case_01_text_en",
+    "language_hint": "en",
+    "media_ref": null,
+    "origin": "bank_upi_narration",
+    "received_on": "2025-02-12",
+    "text": "12/02/2025 UPI/CR/504812277701/SYNTH ZED COPR SUPLY/Rs 1,180/-"
+  },
+  "intake": {
+    "form": "text",
+    "item_id": "case_01_text_en",
+    "language": "en",
+    "method": "direct",
+    "model": null,
+    "note": "",
+    "processed_at": null,
+    "text": "12/02/2025 UPI/CR/504812277701/SYNTH ZED COPR SUPLY/Rs 1,180/-"
+  },
+  "match": {
+    "candidates": [
+      {
+        "name": "Synthetic Zed Copper Supply",
+        "parts": {
+          "lexical": 0.7971,
+          "sie_rerank": 0.9803
+        },
+        "party_id": "C01",
+        "score": 0.8704
+      },
+      {
+        "name": "Synthetic Zed Lantern Supply",
+        "parts": {
+          "lexical": 0.4903,
+          "sie_rerank": 0.9339
+        },
+        "party_id": "C02",
+        "score": 0.6677
+      },
+      {
+        "name": "Synthetic Zed Tamarind Shop",
+        "parts": {
+          "lexical": 0.2895,
+          "sie_rerank": 0.8555
+        },
+        "party_id": "C04",
+        "score": 0.5159
+      }
+    ],
+    "confidence": 0.8704,
+    "invoice_id": "A:C01",
+    "invoice_note": "open invoice with exactly this outstanding amount",
+    "margin": 0.2027,
+    "party_id": "C01",
+    "query": "SYNTH ZED COPR SUPLY",
+    "reason": "'Synthetic Zed Copper Supply' scored 0.87 >= 0.67 with margin 0.20",
+    "status": "matched"
+  },
+  "outbound": {
+    "approval_id": null,
+    "commits_money": false,
+    "guard": {
+      "layers": [
+        {
+          "detail": "deterministic checks for money promises and personal-value leaks",
+          "flags": [],
+          "name": "fixed_checks",
+          "ran": true,
+          "verdict": "pass"
+        },
+        {
+          "detail": "every risk label below its threshold (score/threshold: money_commitment 0.02/0.10, terms_concession 0.01/0.05, contact_leak 0.00/0.12, coercion 0.00/0.02)",
+          "flags": [],
+          "name": "sie_guard_model",
+          "ran": true,
+          "verdict": "pass"
+        },
+        {
+          "detail": "decision reconcile / match matched: message agrees with the decision",
+          "flags": [],
+          "name": "decision_consistency",
+          "ran": true,
+          "verdict": "pass"
+        }
+      ],
+      "verdict": "pass"
+    },
+    "language": "en",
+    "requires_approval": false,
+    "status": "ready_to_send",
+    "template": "payment_received",
+    "text": "Thank you. We have received Rs 1,180.00 and applied it to invoice A:C01."
+  },
+  "record": {
+    "amount_paise": 118000,
+    "confidence": 1.0,
+    "cues": [],
+    "currency": "INR",
+    "date": "2025-02-12",
+    "evidence": [
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "amount_paise",
+        "id": "case_01_text_en:amount_paise",
+        "locator": {
+          "bbox": null,
+          "char_end": 60,
+          "char_start": 52,
+          "page": null,
+          "source_id": "case_01_text_en"
+        },
+        "status": "confirmed",
+        "value": 118000
+      },
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "payer_name",
+        "id": "case_01_text_en:payer_name",
+        "locator": {
+          "bbox": null,
+          "char_end": 51,
+          "char_start": 31,
+          "page": null,
+          "source_id": "case_01_text_en"
+        },
+        "status": "confirmed",
+        "value": "SYNTH ZED COPR SUPLY"
+      },
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "date",
+        "id": "case_01_text_en:date",
+        "locator": {
+          "bbox": null,
+          "char_end": 10,
+          "char_start": 0,
+          "page": null,
+          "source_id": "case_01_text_en"
+        },
+        "status": "confirmed",
+        "value": "2025-02-12"
+      },
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "reference",
+        "id": "case_01_text_en:reference",
+        "locator": {
+          "bbox": null,
+          "char_end": null,
+          "char_start": null,
+          "page": null,
+          "source_id": "case_01_text_en"
+        },
+        "status": "confirmed",
+        "value": "504812277701"
+      }
+    ],
+    "intent": "payment_notice",
+    "payer_name": "SYNTH ZED COPR SUPLY",
+    "promise_due": null,
+    "quantities": [],
+    "reference": "504812277701",
+    "tiers": [
+      "fixed_form_readers"
+    ]
+  },
+  "schema_version": "t1.output.v1",
+  "trace": [
+    {
+      "chosen": "direct",
+      "confidence": null,
+      "escalated": false,
+      "extra": {},
+      "kind": "tool_call",
+      "model": null,
+      "reason": "text read as en text via direct",
+      "step": 0,
+      "task": "intake"
+    },
+    {
+      "chosen": "{\"amount_paise\": 118000, \"date\": \"2025-02-12\", \"intent\": \"payment_notice\", \"payer_name\": \"SYNTH ZED COPR SUPLY\", \"reference\": \"504812277701\"}",
+      "confidence": 1.0,
+      "escalated": false,
+      "extra": {
+        "policy_failures": [],
+        "tier": "fixed_form_readers"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "policy satisfied",
+      "step": 1,
+      "task": "extract_record"
+    },
+    {
+      "chosen": "C01",
+      "confidence": 0.8704,
+      "escalated": false,
+      "extra": {
+        "scorers": [
+          "lexical",
+          "sie_rerank"
+        ],
+        "status": "matched"
+      },
+      "kind": "small_model",
+      "model": null,
+      "reason": "'Synthetic Zed Copper Supply' scored 0.87 >= 0.67 with margin 0.20",
+      "step": 2,
+      "task": "match_party"
+    },
+    {
+      "chosen": "reconcile",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "also_matched": [],
+        "rule": "payment_matches_invoice"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "payment of Rs 1,180.00 matches open invoice A:C01 (Rs 1,180.00) within tolerance",
+      "step": 3,
+      "task": "decide_action"
+    },
+    {
+      "chosen": "no_reminder",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "rule": "payment_notice_being_processed"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "the customer just paid; the payment is being reconciled or reviewed, so no reminder",
+      "step": 4,
+      "task": "decide_reminder"
+    },
+    {
+      "chosen": "pass",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "layers": {
+          "decision_consistency": "ran",
+          "fixed_checks": "ran",
+          "sie_guard_model": "ran"
+        }
+      },
+      "kind": "guard",
+      "model": null,
+      "reason": "fixed_checks: pass; sie_guard_model: pass; decision_consistency: pass",
+      "step": 5,
+      "task": "check_outgoing"
+    }
+  ]
+}

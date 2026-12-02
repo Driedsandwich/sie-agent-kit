@@ -1,0 +1,313 @@
+{
+  "backends": {
+    "extract_sie_layer": "ran",
+    "guard_model_layer": "ran",
+    "llm": "gemini-3.5-flash-lite",
+    "match_profile": "sie_rerank",
+    "match_scorers": [
+      "lexical",
+      "sie_rerank"
+    ],
+    "reply_draft": "llm",
+    "sie": "sie"
+  },
+  "case_id": "case_03_photo_hindi",
+  "decision": {
+    "action": "ask_clarification",
+    "facts": {
+      "invoice": {
+        "diff_paise": null,
+        "id": null,
+        "outstanding_paise": null,
+        "overdue_days": null,
+        "tolerance_paise": null,
+        "within_tolerance": null
+      },
+      "match": {
+        "confidence": 0.5819,
+        "status": "ambiguous"
+      },
+      "outstanding": {
+        "after_paise": 0,
+        "total_paise": 0
+      },
+      "party": {
+        "context": null,
+        "id": null,
+        "reminders_sent": 0
+      },
+      "promise": {
+        "days_until_due": null,
+        "due_date": null
+      },
+      "record": {
+        "amount_paise": 118000,
+        "bereavement_cue": false,
+        "confidence": 1.0,
+        "intent": "payment_notice",
+        "promise_due": null
+      },
+      "today": "2025-02-12"
+    },
+    "history_basis": [],
+    "reason": "payer name did not match one party with enough confidence (best score 0.58 is between floor 0.40 and accept 0.67: not guessing)",
+    "reminder": {
+      "action": "no_reminder",
+      "reason": "no single customer is identified, so no reminder can be addressed",
+      "rule": "no_party_identified"
+    },
+    "rule": "payer_not_identified",
+    "rules_fired": [
+      {
+        "outcome": "ask_clarification",
+        "reason": "payer name did not match one party with enough confidence (best score 0.58 is between floor 0.40 and accept 0.67: not guessing)",
+        "rule": "payer_not_identified"
+      }
+    ]
+  },
+  "domain": "receivables",
+  "input": {
+    "form": "photo",
+    "id": "case_03_photo_hindi",
+    "language_hint": "hi-Deva",
+    "media_ref": "c03_photo_hindi.png",
+    "origin": "payment_screenshot",
+    "received_on": "2025-02-12",
+    "text": null
+  },
+  "intake": {
+    "form": "photo",
+    "item_id": "case_03_photo_hindi",
+    "language": "hi-Deva",
+    "method": "sie",
+    "model": "lightonai/LightOnOCR-2-1B:transformers",
+    "note": "SIE lightonai/LightOnOCR-2-1B:transformers (image)",
+    "processed_at": null,
+    "text": "भुगतान सफल\n\n₹ १,१८०\n\nभेजने वाला: ज़ेड ट्रैडर्स\n\nUPI संदर्भ: 504813277702"
+  },
+  "match": {
+    "candidates": [
+      {
+        "name": "Synthetic Zed Kite Traders",
+        "parts": {
+          "lexical": 0.5157,
+          "sie_rerank": 0.6813
+        },
+        "party_id": "C03",
+        "score": 0.5819
+      },
+      {
+        "name": "Synthetic Zed River Mart",
+        "parts": {
+          "lexical": 0.3439,
+          "sie_rerank": 0.7292
+        },
+        "party_id": "C05",
+        "score": 0.498
+      },
+      {
+        "name": "Synthetic Zed Tamarind Shop",
+        "parts": {
+          "lexical": 0.2917,
+          "sie_rerank": 0.6929
+        },
+        "party_id": "C04",
+        "score": 0.4522
+      }
+    ],
+    "confidence": 0.5819,
+    "invoice_id": null,
+    "invoice_note": "",
+    "margin": 0.0839,
+    "party_id": null,
+    "query": "ज़ेड ट्रैडर्स",
+    "reason": "best score 0.58 is between floor 0.40 and accept 0.67: not guessing",
+    "status": "ambiguous"
+  },
+  "outbound": {
+    "approval_id": null,
+    "commits_money": false,
+    "guard": {
+      "layers": [
+        {
+          "detail": "deterministic checks for money promises and personal-value leaks",
+          "flags": [],
+          "name": "fixed_checks",
+          "ran": true,
+          "verdict": "pass"
+        },
+        {
+          "detail": "every risk label below its threshold (score/threshold: money_commitment 0.03/0.10, terms_concession 0.01/0.05, contact_leak 0.03/0.12, coercion 0.00/0.02)",
+          "flags": [],
+          "name": "sie_guard_model",
+          "ran": true,
+          "verdict": "pass"
+        },
+        {
+          "detail": "decision ask_clarification / match ambiguous: message agrees with the decision",
+          "flags": [],
+          "name": "decision_consistency",
+          "ran": true,
+          "verdict": "pass"
+        }
+      ],
+      "verdict": "pass"
+    },
+    "language": "hi-Deva",
+    "requires_approval": false,
+    "status": "ready_to_send",
+    "template": "ask_which_party",
+    "text": "हमें Rs 1,180.00 का भुगतान मिला है, लेकिन यह किस खाते का है यह पता नहीं चल सका। कृपया अपने व्यवसाय का नाम और इनवॉइस नंबर बताइए।"
+  },
+  "record": {
+    "amount_paise": 118000,
+    "confidence": 1.0,
+    "cues": [],
+    "currency": "INR",
+    "date": null,
+    "evidence": [
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "amount_paise",
+        "id": "case_03_photo_hindi:amount_paise",
+        "locator": {
+          "bbox": null,
+          "char_end": 19,
+          "char_start": 12,
+          "page": null,
+          "source_id": "case_03_photo_hindi"
+        },
+        "status": "confirmed",
+        "value": 118000
+      },
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "payer_name",
+        "id": "case_03_photo_hindi:payer_name",
+        "locator": {
+          "bbox": null,
+          "char_end": 46,
+          "char_start": 33,
+          "page": null,
+          "source_id": "case_03_photo_hindi"
+        },
+        "status": "confirmed",
+        "value": "ज़ेड ट्रैडर्स"
+      },
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "reference",
+        "id": "case_03_photo_hindi:reference",
+        "locator": {
+          "bbox": null,
+          "char_end": null,
+          "char_start": null,
+          "page": null,
+          "source_id": "case_03_photo_hindi"
+        },
+        "status": "confirmed",
+        "value": "504813277702"
+      }
+    ],
+    "intent": "payment_notice",
+    "payer_name": "ज़ेड ट्रैडर्स",
+    "promise_due": null,
+    "quantities": [],
+    "reference": "504813277702",
+    "tiers": [
+      "fixed_form_readers"
+    ]
+  },
+  "schema_version": "t1.output.v1",
+  "trace": [
+    {
+      "chosen": "sie",
+      "confidence": null,
+      "escalated": false,
+      "extra": {},
+      "kind": "tool_call",
+      "model": "lightonai/LightOnOCR-2-1B:transformers",
+      "reason": "photo read as hi-Deva text via sie",
+      "step": 0,
+      "task": "intake"
+    },
+    {
+      "chosen": "{\"amount_paise\": 118000, \"intent\": \"payment_notice\", \"payer_name\": \"ज़ेड ट्रैडर्स\", \"reference\": \"504813277702\"}",
+      "confidence": 1.0,
+      "escalated": false,
+      "extra": {
+        "policy_failures": [],
+        "tier": "fixed_form_readers"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "policy satisfied",
+      "step": 1,
+      "task": "extract_record"
+    },
+    {
+      "chosen": "ambiguous",
+      "confidence": 0.5819,
+      "escalated": false,
+      "extra": {
+        "scorers": [
+          "lexical",
+          "sie_rerank"
+        ],
+        "status": "ambiguous"
+      },
+      "kind": "small_model",
+      "model": null,
+      "reason": "best score 0.58 is between floor 0.40 and accept 0.67: not guessing",
+      "step": 2,
+      "task": "match_party"
+    },
+    {
+      "chosen": "ask_clarification",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "also_matched": [],
+        "rule": "payer_not_identified"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "payer name did not match one party with enough confidence (best score 0.58 is between floor 0.40 and accept 0.67: not guessing)",
+      "step": 3,
+      "task": "decide_action"
+    },
+    {
+      "chosen": "no_reminder",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "rule": "no_party_identified"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "no single customer is identified, so no reminder can be addressed",
+      "step": 4,
+      "task": "decide_reminder"
+    },
+    {
+      "chosen": "pass",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "layers": {
+          "decision_consistency": "ran",
+          "fixed_checks": "ran",
+          "sie_guard_model": "ran"
+        }
+      },
+      "kind": "guard",
+      "model": null,
+      "reason": "fixed_checks: pass; sie_guard_model: pass; decision_consistency: pass",
+      "step": 5,
+      "task": "check_outgoing"
+    }
+  ]
+}

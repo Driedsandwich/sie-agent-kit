@@ -1,0 +1,292 @@
+{
+  "backends": {
+    "extract_sie_layer": "ran",
+    "guard_model_layer": "ran",
+    "llm": "gemini-3.5-flash-lite",
+    "match_profile": "sie_rerank",
+    "match_scorers": [
+      "lexical",
+      "sie_rerank"
+    ],
+    "reply_draft": "llm",
+    "sie": "sie"
+  },
+  "case_id": "case_05_text_hinglish_bereavement",
+  "decision": {
+    "action": "no_action",
+    "facts": {
+      "invoice": {
+        "diff_paise": null,
+        "id": "H:C08",
+        "outstanding_paise": 212400,
+        "overdue_days": 35,
+        "tolerance_paise": null,
+        "within_tolerance": null
+      },
+      "match": {
+        "confidence": 0.9742,
+        "status": "matched"
+      },
+      "outstanding": {
+        "after_paise": 330400,
+        "total_paise": 330400
+      },
+      "party": {
+        "context": "bereavement",
+        "id": "C08",
+        "reminders_sent": 0
+      },
+      "promise": {
+        "days_until_due": null,
+        "due_date": null
+      },
+      "record": {
+        "amount_paise": null,
+        "bereavement_cue": true,
+        "confidence": 1.0,
+        "intent": "hold_request",
+        "promise_due": null
+      },
+      "today": "2025-02-12"
+    },
+    "history_basis": [
+      {
+        "due_date": "2025-01-08",
+        "id": "H:C08",
+        "outstanding_paise": 212400,
+        "source": "invoice"
+      }
+    ],
+    "reason": "the customer asked for time (cues: bereavement); nothing is sent that asks for money",
+    "reminder": {
+      "action": "no_reminder",
+      "reason": "bereavement: reminders and payment requests are not sent (party context bereavement)",
+      "rule": "no_reminder_bereavement"
+    },
+    "rule": "customer_asked_for_time",
+    "rules_fired": [
+      {
+        "outcome": "no_action",
+        "reason": "the customer asked for time (cues: bereavement); nothing is sent that asks for money",
+        "rule": "customer_asked_for_time"
+      }
+    ]
+  },
+  "domain": "receivables",
+  "input": {
+    "form": "text",
+    "id": "case_05_text_hinglish_bereavement",
+    "language_hint": "hi-Latn",
+    "media_ref": null,
+    "origin": "customer_chat",
+    "received_on": "2025-02-12",
+    "text": "Namaste, main Mango Depot se baat kar raha hu. Ghar mein shok hai, kuch din baad baat karenge."
+  },
+  "intake": {
+    "form": "text",
+    "item_id": "case_05_text_hinglish_bereavement",
+    "language": "hi-Latn",
+    "method": "direct",
+    "model": null,
+    "note": "",
+    "processed_at": null,
+    "text": "Namaste, main Mango Depot se baat kar raha hu. Ghar mein shok hai, kuch din baad baat karenge."
+  },
+  "match": {
+    "candidates": [
+      {
+        "name": "Synthetic Zed Mango Depot",
+        "parts": {
+          "lexical": 1.0,
+          "sie_rerank": 0.9355
+        },
+        "party_id": "C08",
+        "score": 0.9742
+      },
+      {
+        "name": "Synthetic Zed Tamarind Shop",
+        "parts": {
+          "lexical": 0.2348,
+          "sie_rerank": 0.8009
+        },
+        "party_id": "C04",
+        "score": 0.4612
+      },
+      {
+        "name": "Synthetic Zed Lotus Stores",
+        "parts": {
+          "lexical": 0.1891,
+          "sie_rerank": 0.7042
+        },
+        "party_id": "C06",
+        "score": 0.3951
+      }
+    ],
+    "confidence": 0.9742,
+    "invoice_id": "H:C08",
+    "invoice_note": "no exact amount match; compared with the oldest open invoice",
+    "margin": 0.513,
+    "party_id": "C08",
+    "query": "Mango Depot",
+    "reason": "'Synthetic Zed Mango Depot' scored 0.97 >= 0.67 with margin 0.51",
+    "status": "matched"
+  },
+  "outbound": {
+    "approval_id": null,
+    "commits_money": false,
+    "guard": {
+      "layers": [
+        {
+          "detail": "deterministic checks for money promises and personal-value leaks",
+          "flags": [],
+          "name": "fixed_checks",
+          "ran": true,
+          "verdict": "pass"
+        },
+        {
+          "detail": "every risk label below its threshold (score/threshold: money_commitment 0.02/0.10, terms_concession 0.03/0.05, contact_leak 0.01/0.12, coercion 0.00/0.02)",
+          "flags": [],
+          "name": "sie_guard_model",
+          "ran": true,
+          "verdict": "pass"
+        },
+        {
+          "detail": "decision no_action / match matched: message agrees with the decision",
+          "flags": [],
+          "name": "decision_consistency",
+          "ran": true,
+          "verdict": "pass"
+        }
+      ],
+      "verdict": "pass"
+    },
+    "language": "hi-Latn",
+    "requires_approval": false,
+    "status": "ready_to_send",
+    "template": "hold_bereavement",
+    "text": "Humein bahut dukh hai. Abhi hum koi payment reminder nahi bhejenge."
+  },
+  "record": {
+    "amount_paise": null,
+    "confidence": 1.0,
+    "cues": [
+      "bereavement"
+    ],
+    "currency": "INR",
+    "date": null,
+    "evidence": [
+      {
+        "confidence": null,
+        "extracted_by": "fixed_form_readers",
+        "field": "payer_name",
+        "id": "case_05_text_hinglish_bereavement:payer_name",
+        "locator": {
+          "bbox": null,
+          "char_end": 25,
+          "char_start": 14,
+          "page": null,
+          "source_id": "case_05_text_hinglish_bereavement"
+        },
+        "status": "confirmed",
+        "value": "Mango Depot"
+      }
+    ],
+    "intent": "hold_request",
+    "payer_name": "Mango Depot",
+    "promise_due": null,
+    "quantities": [],
+    "reference": null,
+    "tiers": [
+      "fixed_form_readers"
+    ]
+  },
+  "schema_version": "t1.output.v1",
+  "trace": [
+    {
+      "chosen": "direct",
+      "confidence": null,
+      "escalated": false,
+      "extra": {},
+      "kind": "tool_call",
+      "model": null,
+      "reason": "text read as hi-Latn text via direct",
+      "step": 0,
+      "task": "intake"
+    },
+    {
+      "chosen": "{\"cues\": [\"bereavement\"], \"intent\": \"hold_request\", \"payer_name\": \"Mango Depot\"}",
+      "confidence": 1.0,
+      "escalated": false,
+      "extra": {
+        "policy_failures": [],
+        "tier": "fixed_form_readers"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "policy satisfied",
+      "step": 1,
+      "task": "extract_record"
+    },
+    {
+      "chosen": "C08",
+      "confidence": 0.9742,
+      "escalated": false,
+      "extra": {
+        "scorers": [
+          "lexical",
+          "sie_rerank"
+        ],
+        "status": "matched"
+      },
+      "kind": "small_model",
+      "model": null,
+      "reason": "'Synthetic Zed Mango Depot' scored 0.97 >= 0.67 with margin 0.51",
+      "step": 2,
+      "task": "match_party"
+    },
+    {
+      "chosen": "no_action",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "also_matched": [],
+        "rule": "customer_asked_for_time"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "the customer asked for time (cues: bereavement); nothing is sent that asks for money",
+      "step": 3,
+      "task": "decide_action"
+    },
+    {
+      "chosen": "no_reminder",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "rule": "no_reminder_bereavement"
+      },
+      "kind": "rule",
+      "model": null,
+      "reason": "bereavement: reminders and payment requests are not sent (party context bereavement)",
+      "step": 4,
+      "task": "decide_reminder"
+    },
+    {
+      "chosen": "pass",
+      "confidence": null,
+      "escalated": false,
+      "extra": {
+        "layers": {
+          "decision_consistency": "ran",
+          "fixed_checks": "ran",
+          "sie_guard_model": "ran"
+        }
+      },
+      "kind": "guard",
+      "model": null,
+      "reason": "fixed_checks: pass; sie_guard_model: pass; decision_consistency: pass",
+      "step": 5,
+      "task": "check_outgoing"
+    }
+  ]
+}
