@@ -15,7 +15,7 @@ Superlinked has permission to republish this project as an example.
 - **Action**: transcribe (SIE: Whisper, LightOnOCR) → extract (fixed readers → SIE GLiNER → LLM, each only if the
   previous one is not sure) → match the payer (lexical + SIE reranker; asks back instead of guessing) → decide by
   written rules with history → draft the reply with the LLM → three guard layers (fixed checks, SIE GLiClass,
-  decision consistency) on every outgoing sentence → money-moving replies wait for the owner.
+  decision consistency) on every outgoing message → money-moving replies wait for the owner.
 - **Proof**: 5 cases end to end on real services (`t1/results/live_2026-12-02/`: 4 of 5 met their expected outcome,
   the fifth is a safe reply held for review by a conservative guard); 13 of 13 amounts read from synthetic voice,
   photo and PDF files (`t1/results/MEDIA_2026-12-02.json`); guard measured on a held-out set (54 messages: 4 misses,
@@ -47,6 +47,29 @@ Superlinked has permission to republish this project as an example.
 
 With SIE the agent reads about a third of the text with slightly higher recall; the first hit is better without it on
 these three cases. Three cases decide nothing; the table is reported as measured.
+
+## What already exists
+
+**Track 1.** The closest product we found is [GetPaidly](https://getpaidly.com/) (India, for small traders and
+wholesalers). Its page describes payment reminders over the official WhatsApp Business API, buyers uploading a
+payment screenshot that AI checks for amount, UTR and recipient before marking the invoice paid, and replies in
+Hindi, Hinglish and other languages. What this agent handles that the page does not describe: the customer's own
+voice notes and PDF statements as proof of payment; asking the customer back when the payer is not clear instead of
+picking one; rules from the customer's history before any reminder (a promised date, two reminders already sent →
+a person follows up, bereavement → no reminder); a guard model on every outgoing message; replies that commit money
+held for the owner; a structured record and a decision trace for every item. Nearby: Cashfree's
+[Relay](https://www.cashfree.com/blog/ai-superagent-that-runs-smb-payment-operations/) runs SMB payment operations
+and asks before money moves or a customer is contacted, working from transaction records rather than from what
+customers send; ledger apps such as [OkCredit](https://okcredit.in/payment-reminder-app) send WhatsApp reminders
+with a UPI link.
+
+**Track 2.** The closest product is
+[Dependabot security updates](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-dependabot-security-updates):
+it opens a pull request that bumps a vulnerable dependency and can show a compatibility score computed from CI runs of
+the same update in other public repositories. What this agent adds: a decision per advisory (upgrade; defer when the
+advisory names functions this code never uses; stop and ask a person when the fix leaves the version line in use),
+the project's own tests run on the exact candidate lock before anything is written, a person's approval before the
+write, and destructive git operations refused and logged.
 
 ## How this repository was built
 

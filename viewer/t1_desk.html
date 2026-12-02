@@ -49,7 +49,10 @@ button, select, input { font: inherit; color: inherit; }
 .item.needs[aria-current="true"] { box-shadow: none; border-left-color: var(--saffron); border-color: var(--saffron); }
 .filebox { margin-top: 24px; font-size: 13px; color: var(--ink-2); }
 .filebox label { display: block; margin-bottom: 6px; }
-.filebox input { width: 100%; max-width: 100%; font-size: 13px; }
+.filebox .filehint { margin: 0 0 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.filebtn { display: inline-block; border: 1px solid var(--indigo); color: var(--indigo); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; background: var(--card); }
+#file:focus-visible + .filebtn { outline: 2px solid var(--indigo); outline-offset: 2px; }
 
 .main { padding: 24px 24px 40px; min-width: 0; }
 .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
@@ -133,8 +136,9 @@ dd { margin: 0; overflow-wrap: anywhere; }
     <h2>Items</h2>
     <ul class="queue" id="queue"></ul>
     <div class="filebox">
-      <label for="file">Open another run_summary.json (read here, never uploaded)</label>
-      <input id="file" type="file" accept=".json,application/json">
+      <p class="filehint">Open another run_summary.json (read here, never uploaded)</p>
+      <input id="file" class="sr-only" type="file" accept=".json,application/json">
+      <label for="file" class="filebtn">Choose a file</label>
       <p id="filestatus" role="status"></p>
     </div>
   </nav>
