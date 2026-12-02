@@ -165,9 +165,14 @@ class SieRerankScorer:
         if hi <= lo:
             raise ValueError("calibration range needs hi > lo")
         self.sie, self.model, self.lo, self.hi = sie, model, lo, hi
+        self.raw_min: float | None = None       # smallest and largest raw score seen, to check lo / hi against
+        self.raw_max: float | None = None
 
     def score(self, query: str, index: PartyIndex) -> dict[str, float]:
         raw = self.sie.score(query, [p.name for p in index.parties], self.model)
+        if raw:
+            self.raw_min = min(raw) if self.raw_min is None else min(self.raw_min, min(raw))
+            self.raw_max = max(raw) if self.raw_max is None else max(self.raw_max, max(raw))
         return {p.id: round(min(1.0, max(0.0, (s - self.lo) / (self.hi - self.lo))), 4)
                 for p, s in zip(index.parties, raw)}
 

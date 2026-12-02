@@ -10,7 +10,11 @@
     "min_margin": 0.1,
     "profiles": {
       "offline": {"lexical": 1.0, "sie_embed": 0.0, "sie_rerank": 0.0},
-      "sie": {"lexical": 0.5, "sie_embed": 0.2, "sie_rerank": 0.3}
+      "sie": {"lexical": 0.5, "sie_embed": 0.2, "sie_rerank": 0.3},
+      "sie_rerank": {
+        "lexical": 0.6, "sie_embed": 0.0, "sie_rerank": 0.4,
+        "rerank_model": "Alibaba-NLP/gte-reranker-modernbert-base"
+      }
     },
     "models": {"embed": "BAAI/bge-m3", "rerank": "BAAI/bge-reranker-v2-m3"},
     "rerank_calibration": {"lo": 0.0, "hi": 1.0}

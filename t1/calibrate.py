@@ -96,7 +96,16 @@ def calibrate_match(parties: Sequence[Party], rows: Sequence[dict], scorers: Seq
             break
     chosen = 1.01 if chosen is None else chosen
     final = Matcher(index, scorers, MatchConfig(chosen, min(base.floor, chosen), base.min_margin, base.top_k))
+    rerank = next((s for s, w in scorers if w > 0 and hasattr(s, "raw_min") and s.raw_min is not None), None)
+    raw_range = None
+    if rerank is not None:
+        raw_range = {"model": rerank.model, "raw_min": round(rerank.raw_min, 4), "raw_max": round(rerank.raw_max, 4),
+                     "calibration_lo": rerank.lo, "calibration_hi": rerank.hi,
+                     "inside_calibration": rerank.lo <= rerank.raw_min and rerank.raw_max <= rerank.hi,
+                     "note": "raw reranker scores are rescaled with (s - lo) / (hi - lo) and clamped to 0..1; when "
+                             "they fall outside lo..hi set matching.rerank_calibration (or the profile's) first"}
     return {"backend": backend_name(sie), "scorers": [s.name for s, w in scorers if w > 0],
+            "rerank_raw_range": raw_range,
             "rule": "smallest accept threshold with zero false accepts on the first half",
             "chosen_accept": round(chosen, 4), "floor": base.floor, "min_margin": base.min_margin,
             "dev": _score_matching(_outcomes(final, dev)), "test": _score_matching(_outcomes(final, test)),
@@ -397,6 +406,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--image-model", help="media: SIE model id for photos and PDF pages (default: media.image_model)")
     ap.add_argument("--models", help="comma-separated candidate keys or SIE model ids (default: all candidates)")
     ap.add_argument("--fixtures", help="fixture directory (default: tests/t1/fixtures, or tests/t1/media for media)")
+    ap.add_argument("--profile", help="match: matching profile to fit (default: T1_MATCH_PROFILE, the config, then "
+                                      "sie for a real SIE or offline for the stub)")
     ap.add_argument("--out")
     args = ap.parse_args(argv)
     fx = Path(args.fixtures) if args.fixtures else (MEDIA if args.what == "media" else FIXTURES)
@@ -430,12 +441,15 @@ def _run_text_calibration(args: argparse.Namespace, fx: Path) -> dict:
         from worlds.india_trade import build_world
         obs = build_world(7).agent().observe()
         parties = [Party(k, v["name"]) for k, v in sorted(obs["parties"].items()) if v["role"] == "customer"]
-        cfg = receivables.load_config()["matching"]
-        base = MatchConfig(cfg["accept"], cfg["floor"], cfg["min_margin"])
-        from .pipeline import build_scorers
-        profile = "offline" if backend_name(sie) == "stub" else "sie"
-        scorers = build_scorers(receivables.load_config(), sie, profile)
+        from .pipeline import build_scorers, match_config, resolve_profile
+        config = receivables.load_config()
+        profile = resolve_profile(config, backend_name(sie) != "stub", args.profile)
+        base = match_config(config, profile)
+        scorers = build_scorers(config, sie, profile)
         report = calibrate_match(parties, load_jsonl(fx / "match_pairs.jsonl"), scorers, base, sie)
+        report["profile"] = profile
+        report["config_hint"] = (f"after reading dev/test below, put chosen_accept into matching.profiles.{profile}.accept "
+                                 "of domains/receivables.json; the pipeline then uses it for this profile only")
     elif args.what == "guard-models":
         wanted = [m.strip() for m in args.models.split(",") if m.strip()] if args.models else None
         specs = pick_specs(receivables.load_config()["guard"], wanted)

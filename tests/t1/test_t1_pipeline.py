@@ -59,8 +59,8 @@ def test_two_runs_are_byte_identical_and_carry_no_timing():
 
 def test_backends_are_stated_per_layer():
     out = run_demo()[0]["backends"]
-    assert out == {"sie": "stub", "match_scorers": ["lexical"], "extract_sie_layer": "skipped",
-                   "guard_model_layer": "skipped", "llm": "none"}
+    assert out == {"sie": "stub", "match_profile": "offline", "match_scorers": ["lexical"], "extract_sie_layer": "skipped",
+                   "guard_model_layer": "skipped", "reply_draft": "template", "llm": "none"}
     trace = run_demo()[0]["trace"]
     assert any(e["task"] == "extract_sie_layer" and e["chosen"] == "skipped" for e in trace)
 
@@ -108,9 +108,10 @@ def test_cli_writes_files_only_when_asked(tmp_path, monkeypatch, capsys):
     assert "case_04_pdf_overpayment" in capsys.readouterr().out
     out = tmp_path / "out"
     assert pipeline.main(["--demo", "--out", str(out), "--case", "case_01_text_en"]) == 0
-    files = list(out.iterdir())
-    assert [f.name for f in files] == ["case_01_text_en.json"]
+    files = sorted(out.iterdir())
+    assert [f.name for f in files] == ["case_01_text_en.json", "run_summary.json"]
     validate_output(json.loads(files[0].read_text(encoding="utf-8")))
+    assert json.loads(files[1].read_text(encoding="utf-8"))["mode"] == "demo"
     assert pipeline.main(["--demo", "--case", "nope"]) == 1
 
 

@@ -29,7 +29,9 @@ MatchResult --- ledger.py (invoices from the world's public view + promise/remin
    v                 action rules + reminder rules, each decision keeps rule name and reason
 Decision (+ history_basis)
    |  reply.py       template in the sender's language (optional LLM rewrite, same language only)
-   v  guard.py       layer 1 fixed checks, layer 2 SIE zero-shot model on shop-rule labels; verdict pass / needs_approval / needs_review / block
+   v  guard.py       layer 1 fixed checks, layer 2 SIE zero-shot model on shop-rule labels, layer 3 decision
+                     consistency (a reply may not confirm a payment the rules did not accept); verdict pass /
+                     needs_approval / needs_review / block
 OutboundMessage --> Outbox (agentkit.mockkit approval tickets: money promises wait for a human)
    v
 T1Output JSON (schema.py, validated against t1/output.schema.json)
@@ -51,7 +53,8 @@ T1Output JSON (schema.py, validated against t1/output.schema.json)
 ```
 python -m t1.pipeline --demo --summary          # one table row per case
 python -m t1.pipeline --demo                    # full JSON for the five cases on stdout
-python -m t1.pipeline --demo --out DIR          # also writes DIR/<case>.json (nothing is written without --out)
+python -m t1.pipeline --demo --out DIR          # also writes DIR/<case>.json and DIR/run_summary.json (nothing without --out)
+python -m t1.pipeline --demo --live --out DIR   # real SIE + real LLM, media transcribed (see "Live run")
 python -m t1.calibrate match                    # pick the accept threshold on half the fixed set, measure on the rest
 python -m t1.calibrate guard                    # the earlier binary safe/unsafe check: threshold on half the fixed set
 python -m t1.calibrate guard-models --out R.json  # compare the guard model candidates (needs SIE_BASE_URL; see below)
@@ -67,6 +70,7 @@ python -m pytest -q tests/t1
 | Large LLM, OpenAI-compatible base URL (ending in `/v1`) | `T1_LLM_BASE_URL` | `t1.llm.OpenAICompatLLM` |
 | Large LLM key | `T1_LLM_API_KEY` | same; sent only as a Bearer header, never logged or put in errors |
 | Large LLM model name | `T1_LLM_MODEL` | same |
+| Match profile (`offline`, `sie`, `sie_rerank`) | `T1_MATCH_PROFILE` | `t1.pipeline`, `python -m t1.calibrate match` |
 
 With a real SIE the pipeline switches by itself: matching uses the `sie` profile weights, span
 extraction and the guard model layer run, and `backends` in every output says which layers ran.
@@ -85,6 +89,42 @@ The wire format, its sources and what is still unconfirmed are in `SIE_MEDIA.md`
 synthetic files in `tests/t1/media/`; `python -m t1.calibrate media` transcribes them with a real SIE and reports error rate,
 amount and reference hits and time per file (it refuses to run without `SIE_BASE_URL` or `SIE_API_KEY`).
 Nothing in this path has run against a live SIE yet.
+
+## Live run
+
+`python -m t1.pipeline --demo --live --out DIR` runs the five demo cases against a real SIE and a real large LLM.
+Text cases are as before; the voice, photo and PDF cases read their own file (`live_media_ref` in `demo_cases/case_*.json`,
+files in `tests/t1/media/`, rebuilt with `python -m t1.make_media_fixtures --case-media-only`) through `SIETranscriber`, then
+go through extraction, matching, rules, reply and guard. It stops with exit code 2 and a message if `SIE_BASE_URL` / `SIE_API_KEY`
+or `T1_LLM_BASE_URL` + `T1_LLM_MODEL` are missing (`--no-llm` runs without the large LLM). A case that fails is recorded in
+the summary with its error and the others still run (exit code 2).
+
+`DIR` receives one JSON per case (no timings, same schema as the offline run) and `run_summary.json`
+(`t1.run_summary.v1`), written for a screen to draw without reading anything else: `backends`; `totals`; `showcase`
+(the four moments of the demo with a true/false and the evidence: a messy reference matched, an unclear case where the
+agent asks, a case held back by a rule, the final output and messages); and per case the input form, language, which SIE model
+ran at which stage and for how many ms, the LLM model and its calls, match confidence and verdict, every guard layer, whether a person must approve,
+whether the result met the case's `expect`, and for media cases how close the transcript is to the written truth (`transcript_check`).
+The SIE and LLM addresses, keys and local paths are never written. A PDF with a text layer shows `model_called: false`.
+Every model call carries `ok` (and the exception type when it failed): the reply writer and the extractor absorb an LLM
+failure and send the shop's template text, so `outbound.draft` (`llm`, `template`, `template_llm_failed`,
+`template_llm_rejected`) and `totals.llm_failed_calls` / `replies_from_template` are how a failed or ignored LLM shows.
+
+Order for the first real run (use an empty `DIR`: a case that fails leaves no JSON, and an old one would stay):
+1. `pip install pypdfium2` (without it the PDF case, the one held for approval, fails).
+2. Set `SIE_BASE_URL` (or `SIE_API_KEY`), `SIE_TIMEOUT` (seconds; a CPU server needs tens), `T1_LLM_BASE_URL`, `T1_LLM_API_KEY`,
+   `T1_LLM_MODEL`, and `T1_MATCH_PROFILE=sie_rerank` (without it a real SIE selects `sie`, which calls an embedding model).
+3. `python -m t1.calibrate match --profile sie_rerank --out match_rerank.json`; read `rerank_raw_range`, set
+   `rerank_calibration` and `accept` of the profile in `domains/receivables.json`; repeat step 3 until the range sits inside lo..hi.
+4. `python -m t1.pipeline --demo --live --out <empty DIR>`; read `run_summary.json` (`totals`, `showcase`, each case's `expectation`
+   and `transcript_check`).
+
+Which match profile runs is chosen by `--match-profile`, else `T1_MATCH_PROFILE`, else `matching.profile` in the config,
+else `sie` for a real SIE and `offline` for the stub. `sie_rerank` is lexical + the SIE reranker only (no embedding model; the
+reranker model is named in the profile). A profile may carry its own `accept`, `floor`, `min_margin`, `rerank_model` and
+`rerank_calibration`. Before relying on it: `python -m t1.calibrate match --profile sie_rerank` prints `chosen_accept` and
+`rerank_raw_range` (the smallest and largest raw reranker score it saw, to check against `rerank_calibration` lo / hi); put
+`chosen_accept` into `matching.profiles.sie_rerank.accept`, fix `rerank_calibration` if the raw range lies outside 0..1, then run `--live`.
 
 ## Comparing guard models
 
@@ -114,7 +154,8 @@ the dev fixture has no threat row, so `coercion` is chosen from rows about other
   Decisions in the demo come from the fixed-form readers, the lexical matcher and the rules.
 - Voice, photo and PDF text in `demo_cases/preprocessed/` is synthetic placeholder text standing in for
   a batch pre-processing run; no speech or OCR model was run for it. The synthetic media files used by
-  `t1.calibrate media` are in `tests/t1/media/` and are not wired into the demo cases.
+  `t1.calibrate media` are in `tests/t1/media/`; the three `c0N_*` files are the live inputs of demo cases 02, 03 and 04
+  (`--live` only; the offline run keeps the placeholder text).
 - `agentkit.sie` has no audio, image or PDF call. `t1/intake.py` reads pre-processed files or a `Transcriber`;
   `t1/transcribe.py` is that live path, written from SIE's source but not yet run against a server.
 - Confidence from the extractor is a completeness heuristic, not a calibrated probability. Matching and
@@ -124,8 +165,15 @@ the dev fixture has no threat row, so `coercion` is chosen from rows about other
   ("Zed Traders" accepted as Kite Traders) and one missed refund phrase. Reports name the backend and carry
   `meaningful: false` when it was the stub. The accept threshold 0.62 was set by hand; `t1.calibrate match`
   prints 0.63 for the lexical scorer, and it does not apply to the `sie` profile.
-- Switching to a real SIE silently moves matching to the unmeasured `sie` profile; fit it with
-  `python -m t1.calibrate match` first (it builds the same scorers as the pipeline).
+- Switching to a real SIE silently moves matching to the unmeasured `sie` profile (it needs an embedding model); pick
+  `sie_rerank` when only a reranker is served, and fit the profile with `python -m t1.calibrate match` first (it builds
+  the same scorers as the pipeline).
+- Layer 3 of the guard (`decision_consistency`) is a wording check, not a model: it knows English, Devanagari Hindi and
+  Hinglish phrases for "received / credited / applied". A confirmation phrased with none of them passes it. It sends a
+  reply that confirms a payment for an unplaced payer, a promise or a no-action decision to human review: a claim that the
+  money was applied or credited is always sent to review; a claim that a payment or an amount was received passes only
+  when the whole reply also says the payment cannot be placed and asks for a name or an invoice number; "we received your
+  message" is not a payment claim.
 - The regex money-promise check has known holes (a refund phrased with no word from its list, and words such
   as "nahi" in the same sentence count as a hedge).
 - The earlier guard model (an instruction-hijacking detector) blocked 3 of 4 safe replies in a CPU measurement, and in a

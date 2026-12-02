@@ -4,6 +4,17 @@
   "origin": "payment_screenshot",
   "language_hint": "hi-Deva",
   "media_ref": "payment_screenshot_03.png",
+  "live_media_ref": "c03_photo_hindi.png",
   "received_on": "2025-02-12",
-  "expect": {"match_status": "ambiguous", "party_id": null, "action": "ask_clarification", "reminder": "no_reminder", "language": "hi-Deva", "outbound_status": "ready_to_send"}
+  "beats": [
+    "asks_instead_of_guessing"
+  ],
+  "expect": {
+    "match_status": "ambiguous",
+    "party_id": null,
+    "action": "ask_clarification",
+    "reminder": "no_reminder",
+    "language": "hi-Deva",
+    "outbound_status": "ready_to_send"
+  }
 }

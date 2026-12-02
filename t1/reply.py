@@ -117,6 +117,7 @@ def pick_template(action: str, facts: Mapping[str, Any], reminder: str) -> str:
 class Replier:
     def __init__(self, guard: Guard, outbox: Outbox, llm: Any = None):
         self.guard, self.outbox, self.llm = guard, outbox, llm
+        self.last_draft = "template"     # where the text of the latest `compose` came from, see compose()
 
     def compose(self, template: str, language: str, facts: Mapping[str, Any]) -> tuple[str, str]:
         """Return (template actually used, text). A template with a missing value falls back to ask_details."""
@@ -131,6 +132,7 @@ class Replier:
         if any(not values[k] for k in REQUIRES.get(template, ())):
             template = "ask_details"
         text = TEMPLATES[template][lang].format(**{k: v or "" for k, v in values.items()})
+        self.last_draft = "template"
         if self.llm is not None:
             try:
                 rewritten = self.llm.complete([
@@ -139,13 +141,17 @@ class Replier:
                     {"role": "user", "content": text}]).strip()
                 if rewritten and detect_language(rewritten) == detect_language(text):
                     text = rewritten
+                    self.last_draft = "llm"
+                else:
+                    self.last_draft = "template_llm_rejected"     # empty, or written in another language
             except Exception:
-                pass
+                self.last_draft = "template_llm_failed"           # the template is sent; the failure is not an error
         return template, text
 
-    def send(self, item_id: str, party_id: str | None, language: str, template: str, text: str) -> OutboundMessage:
+    def send(self, item_id: str, party_id: str | None, language: str, template: str, text: str,
+             action: str | None = None, match_status: str | None = None) -> OutboundMessage:
         commits = template in _COMMITS_MONEY
-        verdict = self.guard.check(text, commits_money=commits)
+        verdict = self.guard.check(text, commits_money=commits, action=action, match_status=match_status)
         needs_gate = commits or verdict.verdict in ("needs_approval", "needs_review")
         if verdict.verdict == "block":
             return OutboundMessage(language, text, template, commits, verdict, False, "blocked")

@@ -6,7 +6,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def offline(monkeypatch):
-    for name in ("SIE_BASE_URL", "SIE_API_KEY", "T1_LLM_BASE_URL", "T1_LLM_API_KEY", "T1_LLM_MODEL"):
+    for name in ("SIE_BASE_URL", "SIE_API_KEY", "T1_LLM_BASE_URL", "T1_LLM_API_KEY", "T1_LLM_MODEL", "T1_MATCH_PROFILE"):
         monkeypatch.delenv(name, raising=False)
 
     def denied(*args, **kwargs):

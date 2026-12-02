@@ -1,16 +1,19 @@
 """One pipe: intake -> extract -> match -> decide (rules) -> reply (guard + approval gate).
 
     python -m t1.pipeline --demo [--out DIR] [--summary] [--case ID] [--seed 7]
+    python -m t1.pipeline --demo --live --out DIR      # real SIE + real LLM; voice / photo / PDF are transcribed
 
-Only `world.agent().observe()` is read from the synthetic world. Output JSON contains no wall-clock
-time and no measured latency, so two runs with the same seed print identical JSON.
+Only `world.agent().observe()` is read from the synthetic world. The per-case JSON contains no wall-clock
+time and no measured latency, so two runs with the same seed print identical JSON. With `--out`, a
+`run_summary.json` is written next to the case files; timings (live runs only) appear there and nowhere else.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -39,16 +42,42 @@ def _backend_name(sie: SIE | None) -> str:
     return "none" if sie is None else ("stub" if isinstance(sie, StubSIE) else "sie")
 
 
+PROFILE_ENV = "T1_MATCH_PROFILE"
+
+
+def resolve_profile(config: Mapping[str, Any], sie_is_real: bool, explicit: str | None = None) -> str:
+    """Which `matching.profiles` entry to use. Order: the `explicit` argument, the T1_MATCH_PROFILE environment
+    variable, `matching.profile` in the domain config, then "sie" for a real SIE and "offline" otherwise.
+    One function, so the pipeline and `t1.calibrate` always pick the same weights."""
+    m = config["matching"]
+    name = explicit or os.environ.get(PROFILE_ENV) or m.get("profile") or ("sie" if sie_is_real else "offline")
+    if name not in m["profiles"]:
+        raise ValueError(f"unknown match profile {name!r}; choose one of {sorted(m['profiles'])}")
+    return name
+
+
+def match_config(config: Mapping[str, Any], profile: str) -> MatchConfig:
+    """Thresholds: the profile's own `accept` / `floor` / `min_margin` when it has them, else the shared ones.
+    A profile that adds a scorer needs its own `accept` (see `python -m t1.calibrate match`)."""
+    m = config["matching"]
+    p = m["profiles"][profile]
+    return MatchConfig(p.get("accept", m["accept"]), p.get("floor", m["floor"]), p.get("min_margin", m["min_margin"]))
+
+
 def build_scorers(config: Mapping[str, Any], sie: SIE, profile: str) -> list:
-    """Scorers and weights for a profile; shared with t1.calibrate so thresholds are fitted on what runs."""
+    """Scorers and weights for a profile; shared with t1.calibrate so thresholds are fitted on what runs.
+
+    A profile may carry `rerank_model` and `rerank_calibration` to override the shared ones: the reranker, and
+    the raw-score range that is rescaled to 0..1."""
     m = config["matching"]
     weights = m["profiles"][profile]
     scorers = [(LexicalScorer(), weights.get("lexical", 0.0))]
     if weights.get("sie_embed", 0.0) > 0:
         scorers.append((SieEmbedScorer(sie, m["models"]["embed"]), weights["sie_embed"]))
     if weights.get("sie_rerank", 0.0) > 0:
-        cal = m["rerank_calibration"]
-        scorers.append((SieRerankScorer(sie, m["models"]["rerank"], cal["lo"], cal["hi"]), weights["sie_rerank"]))
+        cal = weights.get("rerank_calibration", m["rerank_calibration"])
+        scorers.append((SieRerankScorer(sie, weights.get("rerank_model", m["models"]["rerank"]),
+                                        cal["lo"], cal["hi"]), weights["sie_rerank"]))
     return scorers
 
 
@@ -60,7 +89,7 @@ class Pipeline:
         self.sie = sie if sie is not None else StubSIE()
         self.llm = llm
         self.sie_is_real = not isinstance(self.sie, StubSIE)
-        self.profile = profile or ("sie" if self.sie_is_real else "offline")
+        self.profile = resolve_profile(self.config, self.sie_is_real, profile)
         self.ledger = Ledger.from_observation(observation, overlay, self.config["party_role"])
         self.intake = Intake(store, transcriber)
         ext = self.config["extraction"]
@@ -74,9 +103,8 @@ class Pipeline:
         self.matcher = self._build_matcher()
 
     def _build_matcher(self) -> Matcher:
-        m = self.config["matching"]
         return Matcher(PartyIndex(self.ledger.party_index_parties()),
-                       build_scorers(self.config, self.sie, self.profile), MatchConfig(m["accept"], m["floor"], m["min_margin"]))
+                       build_scorers(self.config, self.sie, self.profile), match_config(self.config, self.profile))
 
     # -- trace helper --------------------------------------------------------------------------
     def _emit(self, run_id: str, step: int, kind: str, task: str, *, chosen: str | None, reason: str,
@@ -125,7 +153,7 @@ class Pipeline:
         template = pick_template(action.value, facts, reminder.value)
         template, text = self.replier.compose(template, info.language, facts)
         out = self.replier.send(item.id, match.party_id, info.language if info.language != "unknown" else "en",
-                                template, text)
+                                template, text, action.value, match.status)
         layers = {l.name: ("ran" if l.ran else "skipped") for l in out.guard.layers}
         step = self._emit(run_id, step, "guard", "check_outgoing", chosen=out.guard.verdict,
                           reason="; ".join(f"{l.name}: {l.verdict}" + (f" {list(l.flags)}" if l.flags else "")
@@ -136,9 +164,10 @@ class Pipeline:
 
         trace = tuple({k: v for k, v in json_value(e).items() if k in _TRACE_KEYS}
                       for e in self.sink.events(run_id))
-        backends = {"sie": _backend_name(self.sie), "match_scorers": scorers,
+        backends = {"sie": _backend_name(self.sie), "match_profile": self.profile, "match_scorers": scorers,
                     "extract_sie_layer": "ran" if self.extractor.use_sie else "skipped",
                     "guard_model_layer": layers.get("sie_guard_model", "skipped"),
+                    "reply_draft": self.replier.last_draft,
                     "llm": getattr(self.llm, "model", None) if self.llm is not None else "none"}
         return T1Output(SCHEMA_VERSION, item.id, self.config["domain"], item, info, record, match, decision,
                         out, trace, backends)
@@ -159,25 +188,50 @@ def _plain_facts(facts: Mapping[str, Any]) -> dict:
     return out
 
 
-def load_demo_items(directory: Path = DEMO_DIR) -> list[tuple[InputItem, dict]]:
-    items = []
+MEDIA_DIR = Path(__file__).resolve().parents[1] / "tests" / "t1" / "media"
+
+
+@dataclass(frozen=True)
+class DemoCase:
+    item: InputItem
+    expect: dict
+    beats: tuple[str, ...] = ()          # which of the showcase moments this case stands for
+
+
+def load_demo_cases(directory: Path = DEMO_DIR, live: bool = False) -> list[DemoCase]:
+    """The demo cases. In a live run a voice / photo / PDF case reads its own file (`live_media_ref`, relative to
+    the media directory) instead of the pre-processed stand-in named by `media_ref`."""
+    cases = []
     for path in sorted(directory.glob("case_*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         expect = data.pop("expect", {})
-        items.append((InputItem(**data), expect))
-    return items
+        beats = tuple(data.pop("beats", ()))
+        live_ref = data.pop("live_media_ref", None)
+        if live and data["form"] != "text":
+            if not live_ref:
+                raise ValueError(f"{path.stem}: a live run needs live_media_ref for a {data['form']} case")
+            data["media_ref"] = live_ref
+        cases.append(DemoCase(InputItem(**data), expect, beats))
+    return cases
 
 
-def build_demo_pipeline(seed: int = 7, sie: SIE | None = None, llm: Any = None) -> Pipeline:
+def load_demo_items(directory: Path = DEMO_DIR, live: bool = False) -> list[tuple[InputItem, dict]]:
+    return [(c.item, c.expect) for c in load_demo_cases(directory, live)]
+
+
+def build_demo_pipeline(seed: int = 7, sie: SIE | None = None, llm: Any = None, *, live: bool = False,
+                        transcriber: Any = None, profile: str | None = None, llm_from_env: bool = True) -> Pipeline:
     from worlds.india_trade import build_world
     observation = build_world(seed).agent().observe()     # the agent's public view only
     overlay = json.loads((DEMO_DIR / "ledger_overlay.json").read_text(encoding="utf-8"))
     # Customers carry a few master-list aliases, as a real ledger would.
     for pid, aliases in overlay.get("aliases", {}).items():
         observation["parties"][pid]["aliases"] = aliases
-    store = PreprocessedStore(DEMO_DIR / "preprocessed")
+    # A live run has no pre-processed store, so intake falls through to the transcriber.
+    store = PreprocessedStore() if live else PreprocessedStore(DEMO_DIR / "preprocessed")
     return Pipeline(observation, overlay, sie=sie if sie is not None else sie_from_env(),
-                    llm=llm if llm is not None else llm_module.from_env(), store=store)
+                    llm=llm if llm is not None or not llm_from_env else llm_module.from_env(), store=store,
+                    transcriber=transcriber, profile=profile)
 
 
 def run_demo(seed: int = 7, case: str | None = None, sie: SIE | None = None, llm: Any = None) -> list[dict]:
@@ -190,6 +244,16 @@ def run_demo(seed: int = 7, case: str | None = None, sie: SIE | None = None, llm
         validate_output(data)
         results.append(data)
     return results
+
+
+def write_outputs(out: Path, results: Sequence[dict], summary: Mapping[str, Any]) -> None:
+    """<case>.json for every result plus run_summary.json (the one file a screen needs)."""
+    out.mkdir(parents=True, exist_ok=True)
+    for r in results:
+        (out / f"{r['case_id']}.json").write_text(
+            json.dumps(r, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "run_summary.json").write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")     # key order is meant to be read
 
 
 def _summary(results: Sequence[dict]) -> str:
@@ -210,19 +274,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--case", help="run one case id")
     ap.add_argument("--out", help="directory to write <case>.json files (nothing is written without this)")
     ap.add_argument("--summary", action="store_true", help="print a table instead of full JSON")
+    ap.add_argument("--live", action="store_true",
+                    help="use the real SIE (SIE_BASE_URL or SIE_API_KEY) and the real LLM (T1_LLM_*); voice / photo / "
+                         "PDF cases are transcribed from the files in --media-dir")
+    ap.add_argument("--media-dir", default=str(MEDIA_DIR), help="live: directory of the demo media files")
+    ap.add_argument("--no-llm", action="store_true", help="live: run without the large LLM")
+    ap.add_argument("--match-profile", help="matching profile (default: T1_MATCH_PROFILE, the config, then automatic)")
     args = ap.parse_args(argv)
     if not args.demo:
         ap.error("only --demo is supported from the command line")
-    results = run_demo(args.seed, args.case)
+    if args.live:
+        from .live import run_live_cli
+        return run_live_cli(args)
+    from .live import build_summary
+    cases = [c for c in load_demo_cases() if not args.case or c.item.id == args.case]
+    pipe = build_demo_pipeline(args.seed, profile=args.match_profile)
+    results = []
+    for c in cases:
+        data = pipe.process(c.item).to_json()
+        validate_output(data)
+        results.append(data)
     if not results:
         print("no case matched", file=sys.stderr)
         return 1
     if args.out:
-        out = Path(args.out)
-        out.mkdir(parents=True, exist_ok=True)
-        for r in results:
-            (out / f"{r['case_id']}.json").write_text(
-                json.dumps(r, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_outputs(Path(args.out), results, build_summary("demo", cases, results, pipe, seed=args.seed))
     print(_summary(results) if args.summary else
           json.dumps(results, indent=2, sort_keys=True, ensure_ascii=False))
     return 0

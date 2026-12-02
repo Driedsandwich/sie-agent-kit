@@ -1,6 +1,6 @@
 """Build the synthetic voice / photo / PDF test material in tests/t1/media (macOS: uses `say`).
 
-    python -m t1.make_media_fixtures [--out DIR]
+    python -m t1.make_media_fixtures [--out DIR] [--case-media-only]
 
 Everything is invented: shop names, payer names, amounts, dates and 12-digit reference numbers do not belong to
 anyone. Voices come from the macOS `say` speech synthesiser (English and Hindi voices that are installed are used;
@@ -10,6 +10,13 @@ and 12-digit reference a reader should find. The files together stay below 3 MB.
 
 Voice rows give the ground truth in written form (`text`) and the sentence handed to the synthesiser (`spoken`),
 which differs only by spacing the digits of a reference number.
+
+The three `c0N_*` files are the live inputs of demo cases 02, 03 and 04 (`t1/demo_cases/`): what they say or show is the
+same text as the pre-processed stand-ins in `t1/demo_cases/preprocessed/`, with payer names that exist in the synthetic
+ledger. Their rows carry a `case_id`. `--case-media-only` writes just those three files and merges their rows into
+`expected.json`, leaving every other file untouched (a full run rewrites all audio, which is not byte-stable).
+The Hindi picture is drawn by the macOS text engine through a small Swift program (Pillow here has no complex-script
+layout, so conjuncts such as ट्र would come out broken).
 """
 from __future__ import annotations
 
@@ -50,6 +57,58 @@ VOICE_ROWS = (
      "Payment of 12500 rupees has been credited. UPI reference 5 0 2 3 4 5 6 7 8 9 0 1.",
      "Payment of 12500 rupees has been credited. UPI reference 502345678901.", 1250000, "502345678901"),
 )
+
+
+# --- demo-case media (one file per non-text demo case) ------------------------------------------------------
+CASE_VOICE = ("c02_voice_hinglish", "Rishi", "case_02_voice_hinglish",
+              "Namaste, main Lantern Supply se bol raha hoon. Kal tak 1180 rupaye bhej dunga.",
+              "Namaste, main Lantern Supply se bol raha hu. Kal tak 1,180 rupaye bhej dunga.", 118000, None)
+CASE_PHOTO_LINES = (("भुगतान सफल", 48, (20, 120, 60)), ("₹ १,१८०", 64, (0, 0, 0)),
+                    ("भेजने वाला: ज़ेड ट्रेडर्स", 36, (40, 40, 40)), ("UPI संदर्भ: 504813277702", 36, (40, 40, 40)))
+CASE_PDF_LINES = ["Synthetic Bank - Statement of account", "Date Narration Credit",
+                  "12/02/2025 NEFT-N0012-SYNTHETIC ZED KITE TRADERS-INV A:C03 Rs 1,300.00"]
+DEVANAGARI_FONT = "KohinoorDevanagari-Regular"
+_SWIFT_RENDER = r"""
+import AppKit
+import Foundation
+// stdin: JSON {width,height,bg,x,y,gap,font,lines:[{text,size,color}]}; argv[1]: output PNG.
+let spec = try! JSONSerialization.jsonObject(with: FileHandle.standardInput.readDataToEndOfFile()) as! [String: Any]
+let width = spec["width"] as! Int, height = spec["height"] as! Int
+let bg = spec["bg"] as! [Double]
+let x = spec["x"] as! Double, gap = spec["gap"] as! Double
+var y = spec["y"] as! Double
+let fontName = spec["font"] as! String
+guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8,
+                                 samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                 bytesPerRow: 0, bitsPerPixel: 0) else { fatalError("bitmap") }
+NSGraphicsContext.saveGraphicsState()
+NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+NSColor(deviceRed: bg[0]/255, green: bg[1]/255, blue: bg[2]/255, alpha: 1).setFill()
+NSRect(x: 0, y: 0, width: width, height: height).fill()
+for line in spec["lines"] as! [[String: Any]] {
+    let size = line["size"] as! Double
+    let c = line["color"] as! [Double]
+    guard let font = NSFont(name: fontName, size: size) else { fatalError("font not found: " + fontName) }
+    let attrs: [NSAttributedString.Key: Any] = [.font: font,
+        .foregroundColor: NSColor(deviceRed: c[0]/255, green: c[1]/255, blue: c[2]/255, alpha: 1)]
+    let s = NSAttributedString(string: line["text"] as! String, attributes: attrs)
+    s.draw(at: NSPoint(x: x, y: Double(height) - y - s.size().height))
+    y += s.size().height + gap
+}
+NSGraphicsContext.restoreGraphicsState()
+try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
+"""
+
+
+def _render_devanagari(lines, path: Path, size=(760, 520), bg=(245, 250, 247)) -> None:
+    import tempfile
+    spec = {"width": size[0], "height": size[1], "bg": list(bg), "x": 40, "y": 50, "gap": 20,
+            "font": DEVANAGARI_FONT, "lines": [{"text": t, "size": px, "color": list(c)} for t, px, c in lines]}
+    with tempfile.TemporaryDirectory() as tmp:
+        src, exe = Path(tmp) / "render.swift", Path(tmp) / "render"
+        src.write_text(_SWIFT_RENDER, encoding="utf-8")
+        subprocess.run(["swiftc", "-O", "-o", str(exe), str(src)], check=True, capture_output=True)
+        subprocess.run([str(exe), str(path)], input=json.dumps(spec, ensure_ascii=False).encode("utf-8"), check=True)
 
 
 def _font(size: int) -> ImageFont.FreeTypeFont:
@@ -194,13 +253,40 @@ def make_pdfs(out: Path) -> list[dict]:
     ]
 
 
+def make_case_media(out: Path) -> list[dict]:
+    """The three files the live demo reads: a Hinglish voice note, a Hindi payment screenshot, a bank-statement PDF."""
+    rid, voice, case_id, spoken, text, paise, ref = CASE_VOICE
+    path = out / f"{rid}.wav"
+    subprocess.run(["say", "-v", voice, "--file-format=WAVE", "--data-format=LEI16@16000", "-o", str(path), spoken],
+                   check=True)
+    rows = [{"id": rid, "case_id": case_id, "form": "voice", "file": path.name, "voice": voice, "text": text,
+             "amount_paise": paise, "reference": ref, "extract_from_text": True}]
+    _render_devanagari(CASE_PHOTO_LINES, out / "c03_photo_hindi.png")
+    rows.append({"id": "c03_photo_hindi", "case_id": "case_03_photo_hindi", "form": "photo", "file": "c03_photo_hindi.png",
+                 "text": "\n".join(t for t, _, _ in CASE_PHOTO_LINES), "amount_paise": 118000,
+                 "reference": "504813277702", "extract_from_text": True})
+    (out / "c04_bank_statement.pdf").write_bytes(_text_pdf(CASE_PDF_LINES))
+    rows.append({"id": "c04_bank_statement", "case_id": "case_04_pdf_overpayment", "form": "pdf",
+                 "file": "c04_bank_statement.pdf", "text": "\n".join(CASE_PDF_LINES), "amount_paise": 130000,
+                 "reference": None, "extract_from_text": True, "text_layer": True})
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m t1.make_media_fixtures")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--case-media-only", action="store_true",
+                    help="write only the three demo-case files and merge their rows into expected.json")
     args = ap.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    rows = [*make_voice(out), *make_photos(out), *make_pdfs(out)]
+    if args.case_media_only:
+        meta = json.loads((out / "expected.json").read_text(encoding="utf-8"))
+        new = make_case_media(out)
+        ids = {r["id"] for r in new}
+        rows = [r for r in meta["items"] if r["id"] not in ids] + new
+    else:
+        rows = [*make_voice(out), *make_photos(out), *make_pdfs(out), *make_case_media(out)]
     total = sum((out / r["file"]).stat().st_size for r in rows)
     if total > MAX_TOTAL_BYTES:
         raise SystemExit(f"media is {total} bytes; the limit is {MAX_TOTAL_BYTES}")
