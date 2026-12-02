@@ -15,6 +15,14 @@
     "models": {"embed": "BAAI/bge-m3", "rerank": "BAAI/bge-reranker-v2-m3"},
     "rerank_calibration": {"lo": 0.0, "hi": 1.0}
   },
+  "media": {
+    "voice_model": "openai/whisper-large-v3-turbo",
+    "image_model": "lightonai/LightOnOCR-2-1B",
+    "model_options": {
+      "microsoft/Florence-2-base": {"task": "<OCR>"}
+    },
+    "pdf": {"min_text_chars": 20, "max_pages": 5, "render_scale": 2.0}
+  },
   "extraction": {"sie_model": "urchade/gliner_multi-v2.1", "min_confidence": 0.8, "span_threshold": 0.5},
   "guard": {
     "on_model_block": "needs_review",

@@ -75,6 +75,17 @@ thresholds (0.5 each) in `receivables.json` are placeholders: the extraction and
 earlier, the embedding model and the new guard candidates were not, and none of these numbers has been fitted on a real SIE.
 Change them there.
 
+## Voice, photos and PDFs through SIE
+
+`t1.transcribe.SIETranscriber` implements the `Transcriber` protocol with `POST /v1/extract/{model}`; pass it as
+`Pipeline(..., transcriber=SIETranscriber.from_env(media_root=<folder holding the files>))`. Models and per-model options sit in `receivables.json` under `media`
+(`voice_model`, `image_model`, `model_options`, `pdf`). A PDF with a text layer is read with `pypdfium2` and makes no model call;
+a scanned PDF is rendered page by page and sent to the image model (`pip install pypdfium2 pillow` for that path).
+The wire format, its sources and what is still unconfirmed are in `SIE_MEDIA.md`. `python -m t1.make_media_fixtures` rebuilds the
+synthetic files in `tests/t1/media/`; `python -m t1.calibrate media` transcribes them with a real SIE and reports error rate,
+amount and reference hits and time per file (it refuses to run without `SIE_BASE_URL` or `SIE_API_KEY`).
+Nothing in this path has run against a live SIE yet.
+
 ## Comparing guard models
 
 Layer 2 asks a zero-shot classifier whether a message breaks the shop's rules (money promised without approval,
@@ -102,9 +113,10 @@ the dev fixture has no threat row, so `coercion` is chosen from rows about other
   SIE extraction, SIE matching tiers and the guard model layer, and says so per case (`backends`, trace).
   Decisions in the demo come from the fixed-form readers, the lexical matcher and the rules.
 - Voice, photo and PDF text in `demo_cases/preprocessed/` is synthetic placeholder text standing in for
-  a batch pre-processing run; no speech or OCR model was run for it. The media files are not shipped.
-- `agentkit.sie` has no audio, image or PDF call. `t1/intake.py` defines a `Transcriber` protocol and
-  reads pre-processed files; a live path needs that protocol implemented against the real service.
+  a batch pre-processing run; no speech or OCR model was run for it. The synthetic media files used by
+  `t1.calibrate media` are in `tests/t1/media/` and are not wired into the demo cases.
+- `agentkit.sie` has no audio, image or PDF call. `t1/intake.py` reads pre-processed files or a `Transcriber`;
+  `t1/transcribe.py` is that live path, written from SIE's source but not yet run against a server.
 - Confidence from the extractor is a completeness heuristic, not a calibrated probability. Matching and
   guard thresholds come from small author-labelled sets in `tests/t1/fixtures/`. Those sets were looked at
   while the scorer and the regexes were being written, so a "zero errors" line on them is a fit, not a

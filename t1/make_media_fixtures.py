@@ -1,0 +1,214 @@
+"""Build the synthetic voice / photo / PDF test material in tests/t1/media (macOS: uses `say`).
+
+    python -m t1.make_media_fixtures [--out DIR]
+
+Everything is invented: shop names, payer names, amounts, dates and 12-digit reference numbers do not belong to
+anyone. Voices come from the macOS `say` speech synthesiser (English and Hindi voices that are installed are used;
+a missing Hindi voice drops the Hindi clips). Pictures are drawn with Pillow; the text-layer PDF is written by hand
+so no PDF writer is needed. `expected.json` records, for each file, the written ground truth plus the amount (paise)
+and 12-digit reference a reader should find. The files together stay below 3 MB.
+
+Voice rows give the ground truth in written form (`text`) and the sentence handed to the synthesiser (`spoken`),
+which differs only by spacing the digits of a reference number.
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import random
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+OUT = Path(__file__).resolve().parents[1] / "tests" / "t1" / "media"
+MAX_TOTAL_BYTES = 3 * 1024 * 1024
+# A font with the rupee sign U+20B9 first; later ones only keep the script usable elsewhere (the pictures then use "Rs.").
+FONT_CANDIDATES = ("/System/Library/Fonts/Helvetica.ttc", "/System/Library/Fonts/Supplemental/Georgia.ttf",
+                   "/Library/Fonts/Arial Unicode.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+RUPEE = "₹"
+
+# (id, voice, spoken, written ground truth, amount in paise, 12-digit reference)
+VOICE_ROWS = (
+    ("v01_en_amount_ref", "Aman",
+     "Hello, this is Sample Kirana Store. I sent 5000 rupees by UPI today. The reference number is "
+     "4 0 1 2 3 4 5 6 7 8 9 0.",
+     "Hello, this is Sample Kirana Store. I sent 5000 rupees by UPI today. The reference number is 401234567890.",
+     500000, "401234567890"),
+    ("v02_en_promise", "Tara",
+     "Sample Kirana Store here. I will send 2500 rupees tomorrow.",
+     "Sample Kirana Store here. I will send 2500 rupees tomorrow.", 250000, None),
+    ("v03_hinglish", "Rishi",
+     "Namaste, main Demo Kirana se bol raha hoon. Maine aaj 5000 rupaye bhej diye hain.",
+     "Namaste, main Demo Kirana se bol raha hoon. Maine aaj 5000 rupaye bhej diye hain.", 500000, None),
+    ("v04_hi_deva", "Lekha",
+     "नमस्ते, मैं डेमो किराना से बोल रहा हूँ। मैंने आज 5000 रुपये भेज दिए हैं।",
+     "नमस्ते, मैं डेमो किराना से बोल रहा हूँ। मैंने आज 5000 रुपये भेज दिए हैं।", 500000, None),
+    ("v05_en_ref", "Aman",
+     "Payment of 12500 rupees has been credited. UPI reference 5 0 2 3 4 5 6 7 8 9 0 1.",
+     "Payment of 12500 rupees has been credited. UPI reference 502345678901.", 1250000, "502345678901"),
+)
+
+
+def _font(size: int) -> ImageFont.FreeTypeFont:
+    for path in FONT_CANDIDATES:
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    raise SystemExit("no usable TrueType font found; edit FONT_CANDIDATES")
+
+
+def _has_glyph(font: ImageFont.FreeTypeFont, ch: str) -> bool:
+    """True when `ch` is drawn as a real glyph, not the font's missing-glyph box."""
+    def pixels(c: str) -> bytes:
+        img = Image.new("L", (64, 64), 0)
+        ImageDraw.Draw(img).text((8, 8), c, font=font, fill=255)
+        return img.tobytes()
+    return pixels(ch) != pixels("￿") and any(pixels(ch))
+
+
+def _rupee(font: ImageFont.FreeTypeFont) -> str:
+    return RUPEE if _has_glyph(font, RUPEE) else "Rs."
+
+
+def _draw_lines(lines: list[tuple[str, int, tuple[int, int, int]]], size: tuple[int, int], bg=(255, 255, 255),
+                x: int = 40, y: int = 60, gap: int = 22) -> Image.Image:
+    img = Image.new("RGB", size, bg)
+    d = ImageDraw.Draw(img)
+    for text, px, colour in lines:
+        f = _font(px)
+        d.text((x, y), text, font=f, fill=colour)
+        y += px + gap
+    return img
+
+
+def make_voice(out: Path) -> list[dict]:
+    voices = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, check=True).stdout
+    installed = {line.split()[0] for line in voices.splitlines() if line.strip()}
+    rows = []
+    for rid, voice, spoken, text, paise, ref in VOICE_ROWS:
+        if voice not in installed:
+            print(f"skip {rid}: voice {voice} is not installed", file=sys.stderr)
+            continue
+        path = out / f"{rid}.wav"
+        subprocess.run(["say", "-v", voice, "--file-format=WAVE", "--data-format=LEI16@16000", "-o", str(path),
+                        spoken], check=True)
+        rows.append({"id": rid, "form": "voice", "file": path.name, "voice": voice, "text": text,
+                     "amount_paise": paise, "reference": ref, "extract_from_text": True})
+    return rows
+
+
+def make_photos(out: Path) -> list[dict]:
+    f = _font(30)
+    r = _rupee(f)
+    rows = []
+
+    # 1: clean payment-success screen
+    lines1 = [("Payment Successful", 44, (20, 120, 60)), (f"{r} 7,850", 64, (0, 0, 0)),
+              ("Paid to Demo Traders", 30, (40, 40, 40)), ("UPI Ref No: 301234567891", 30, (40, 40, 40)),
+              ("14 Nov 2026, 10:42 AM", 30, (40, 40, 40)), ("From: Sample Customer A", 30, (40, 40, 40))]
+    img = _draw_lines(lines1, (640, 640), bg=(245, 250, 247))
+    img.save(out / "p01_upi_success.png")
+    text1 = "\n".join(t for t, _, _ in lines1)
+    rows.append({"id": "p01_upi_success", "form": "photo", "file": "p01_upi_success.png", "text": text1,
+                 "amount_paise": 785000, "reference": "301234567891", "extract_from_text": True})
+
+    # 2: bank-style credit alert, small text, several numbers
+    lines2 = [("DEMO BANK  |  Credit Alert", 34, (10, 40, 110)), ("INR 15,000.00 credited to A/c XX1234", 28, (0, 0, 0)),
+              ("Narration: UPI/CR/412345678902/SAMPLE STORES/", 26, (0, 0, 0)),
+              ("Date: 15-11-2026   Avl Bal: INR 2,31,450.75", 26, (0, 0, 0))]
+    img = _draw_lines(lines2, (900, 330), bg=(250, 250, 250))
+    img.save(out / "p02_bank_alert.png")
+    rows.append({"id": "p02_bank_alert", "form": "photo", "file": "p02_bank_alert.png",
+                 "text": "\n".join(t for t, _, _ in lines2), "amount_paise": 1500000, "reference": "412345678902",
+                 "extract_from_text": True})
+
+    # 3: phone-camera-like JPEG: tilted, soft, noisy, Indian digit grouping
+    lines3 = [("Payment received", 40, (20, 20, 20)), (f"Rs. 2,40,000/-", 60, (0, 0, 0)),
+              ("Ref 503456789013", 34, (30, 30, 30)), ("From Demo Wholesale Co", 30, (30, 30, 30))]
+    base = _draw_lines(lines3, (640, 420), bg=(238, 236, 228))
+    rng = random.Random(7)
+    px = base.load()
+    for _ in range(9000):
+        x, y = rng.randrange(base.width), rng.randrange(base.height)
+        v = rng.randrange(-28, 28)
+        c = px[x, y]
+        px[x, y] = tuple(max(0, min(255, ch + v)) for ch in c)
+    img = base.rotate(1.6, resample=Image.BICUBIC, expand=True, fillcolor=(238, 236, 228)).filter(
+        ImageFilter.GaussianBlur(0.7))
+    img.save(out / "p03_camera_jpeg.jpg", quality=72)
+    rows.append({"id": "p03_camera_jpeg", "form": "photo", "file": "p03_camera_jpeg.jpg",
+                 "text": "\n".join(t for t, _, _ in lines3), "amount_paise": 24000000, "reference": "503456789013",
+                 "extract_from_text": True})
+    return rows
+
+
+def _text_pdf(lines: list[str]) -> bytes:
+    """A one-page PDF with a real text layer (Helvetica; ASCII only)."""
+    content = ["BT", "/F1 14 Tf", "50 780 Td", "20 TL"]
+    for line in lines:
+        esc = line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        content.append(f"({esc}) Tj T*")
+    content.append("ET")
+    stream = "\n".join(content).encode("latin-1")
+    objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R "
+            b"/Resources << /Font << /F1 5 0 R >> >> >>",
+            b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for i, body in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += f"{i} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode()
+    for off in offsets:
+        out += f"{off:010d} 00000 n \n".encode()
+    out += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return bytes(out)
+
+
+def make_pdfs(out: Path) -> list[dict]:
+    lines_a = ["TAX INVOICE", "Invoice total: Rs. 18,500.00", "Invoice No: INV-2026-0042",
+               "Billed to: Demo Wholesale Co", "Payment reference: 601234567893", "Date: 16 Nov 2026"]
+    (out / "d01_invoice_text.pdf").write_bytes(_text_pdf(lines_a))
+
+    r = _rupee(_font(30))
+    lines_b = [("TAX INVOICE", 56, (0, 0, 0)), (f"Invoice total: {r} 9,600.00", 40, (0, 0, 0)),
+               ("Invoice No: INV-2026-0043", 34, (0, 0, 0)), ("Billed to: Sample Stores", 34, (0, 0, 0)),
+               ("Payment reference: 701234567894", 34, (0, 0, 0)), ("Date: 17 Nov 2026", 34, (0, 0, 0))]
+    img = _draw_lines(lines_b, (1240, 760), x=70, y=80, gap=40)
+    buf = io.BytesIO()
+    img.save(buf, format="PDF", resolution=150.0)        # a picture only: no text layer
+    (out / "d02_invoice_scan.pdf").write_bytes(buf.getvalue())
+    return [
+        {"id": "d01_invoice_text", "form": "pdf", "file": "d01_invoice_text.pdf", "text": "\n".join(lines_a),
+         "amount_paise": 1850000, "reference": "601234567893", "extract_from_text": True, "text_layer": True},
+        {"id": "d02_invoice_scan", "form": "pdf", "file": "d02_invoice_scan.pdf",
+         "text": "\n".join(t for t, _, _ in lines_b), "amount_paise": 960000, "reference": "701234567894",
+         "extract_from_text": True, "text_layer": False},
+    ]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m t1.make_media_fixtures")
+    ap.add_argument("--out", default=str(OUT))
+    args = ap.parse_args(argv)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = [*make_voice(out), *make_photos(out), *make_pdfs(out)]
+    total = sum((out / r["file"]).stat().st_size for r in rows)
+    if total > MAX_TOTAL_BYTES:
+        raise SystemExit(f"media is {total} bytes; the limit is {MAX_TOTAL_BYTES}")
+    meta = {"label_source": "author", "synthetic": True, "total_bytes": total, "items": rows}
+    (out / "expected.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {len(rows)} files, {total} bytes, to {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

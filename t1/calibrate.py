@@ -3,6 +3,7 @@
     python -m t1.calibrate match [--fixtures DIR] [--out FILE]
     python -m t1.calibrate guard [--fixtures DIR] [--out FILE]
     python -m t1.calibrate guard-models [--fixtures DIR] [--models KEY_OR_MODEL,...] [--out FILE]
+    python -m t1.calibrate media [--fixtures DIR] [--voice-model ID] [--image-model ID] [--out FILE]
 
 Fixtures live in tests/t1/fixtures (synthetic, label_source = author). The split is by file order:
 rows [0, n/2) choose the threshold, rows [n/2, n) are only measured. Every report names its backend;
@@ -11,24 +12,38 @@ numbers produced with the offline StubSIE describe plumbing, not model quality.
 `guard-models` compares the guard model candidates listed in `domains/receivables.json`. Thresholds are
 chosen on every row of guard_cases.jsonl; guard_heldout.jsonl is only measured, never used for a choice.
 The SIE server is read from SIE_BASE_URL (and SIE_TIMEOUT, seconds) through `agentkit.sie.from_env()`.
+
+`media` transcribes the synthetic voice / photo / PDF files in tests/t1/media (see `t1.make_media_fixtures`) with
+`t1.transcribe.SIETranscriber` and reports, per file, the character error rate against the written ground truth,
+whether `t1.extract` finds the right amount and 12-digit reference in the transcript, and the time taken. It needs a
+real SIE server (SIE_BASE_URL or SIE_API_KEY): there is no offline stand-in for speech or OCR, so it stops instead
+of printing numbers that would describe nothing. One untimed warm-up call per model comes first.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import time
+import unicodedata
+from datetime import date
 from pathlib import Path
 from typing import Any, Sequence
 
 from agentkit.sie import SIE, SIEError, StubSIE
 from agentkit.sie import from_env as sie_from_env
 
+from agentkit.trace import MemoryTraceSink
+
 from .domains import receivables
+from .extract import Extractor, normalise_digits
 from .guard import Guard, ModelSpec, candidate_keys, count_errors, fixed_checks, label_scores, load_spec
 from .match import LexicalScorer, MatchConfig, Matcher, NameScorer, Party, PartyIndex
 
 FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "t1" / "fixtures"
+MEDIA = Path(__file__).resolve().parents[1] / "tests" / "t1" / "media"
+MEDIA_TODAY = date(2026, 11, 20)      # fixed "today" for date words; amounts and references do not depend on it
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -283,14 +298,133 @@ def pick_specs(guard_config: dict, wanted: Sequence[str] | None) -> list[ModelSp
     return [load_spec(guard_config, k) for k in keys]
 
 
+# --- media transcription ----------------------------------------------------------------------
+def _cer_text(text: str) -> str:
+    """Casefolded text without punctuation and symbols, single-spaced (so punctuation and layout do not count)."""
+    folded = unicodedata.normalize("NFKC", text).casefold()
+    kept = "".join(" " if c.isspace() else c for c in folded if unicodedata.category(c)[0] not in "PS")
+    return " ".join(kept.split())
+
+
+def edit_distance(a: str, b: str) -> int:
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def char_error_rate(got: str, truth: str) -> float:
+    """Edit distance over the normalised characters divided by the length of the truth (can exceed 1.0)."""
+    got, truth = _cer_text(got), _cer_text(truth)
+    return edit_distance(got, truth) / max(1, len(truth))
+
+
+def _digits_in(text: str, number: str) -> bool:
+    """The digit string appears once spaces, commas and hyphens between digits are removed (speech often spaces them)."""
+    return number in re.sub(r"[\s,\-]", "", normalise_digits(text))
+
+
+def _score_media_row(row: dict, text: str) -> dict:
+    record, _ = Extractor().extract(row["id"], text, MEDIA_TODAY, MemoryTraceSink(), "media", 0)
+    out = {"cer": round(char_error_rate(text, row["text"]), 4), "text": text,
+           "amount_expected": row["amount_paise"], "amount_found": record.amount_paise,
+           "amount_ok": record.amount_paise == row["amount_paise"]}
+    if row.get("reference"):
+        out.update(reference_expected=row["reference"], reference_found=record.reference,
+                   reference_ok=record.reference == row["reference"],
+                   reference_digits_in_text=_digits_in(text, row["reference"]))
+    return out
+
+
+def calibrate_media(transcriber: Any, rows: Sequence[dict], sie_backend: str = "sie") -> dict:
+    """Transcribe every row once (after one untimed warm-up per model) and score the text. A failed row is recorded
+    with its error and counted; it is never turned into an empty-text success."""
+    warm_up = []
+    seen: set[str] = set()
+    for row in rows:
+        form = row["form"]
+        if form == "pdf" or form in seen:
+            continue
+        seen.add(form)
+        try:
+            transcriber.transcribe(form, row["file"])
+        except Exception as exc:                      # recorded, not fatal: the timed pass reports the same failure
+            warm_up.append({"form": form, "error": f"{type(exc).__name__}: {exc}"})
+    results = []
+    for row in rows:
+        entry: dict[str, Any] = {"id": row["id"], "form": row["form"], "file": row["file"],
+                                 "expected_text": row["text"]}
+        try:
+            t = transcriber.transcribe(row["form"], row["file"])
+        except Exception as exc:
+            entry["error"] = f"{type(exc).__name__}: {exc}"
+            results.append(entry)
+            continue
+        entry.update(model=t.model, source=t.source, latency_ms=t.latency_ms, **_score_media_row(row, t.text))
+        results.append(entry)
+    ok = [r for r in results if "error" not in r]
+
+    def summary(part: Sequence[dict]) -> dict:
+        refs = [r for r in part if "reference_ok" in r]
+        cers = [r["cer"] for r in part]
+        lat = [r["latency_ms"] for r in part if r.get("latency_ms") is not None]
+        return {"n": len(part), "amount_ok": sum(r["amount_ok"] for r in part),
+                "reference_ok": sum(r["reference_ok"] for r in refs), "reference_n": len(refs),
+                "reference_digits_in_text": sum(r["reference_digits_in_text"] for r in refs),
+                "cer_mean": round(statistics.mean(cers), 4) if cers else None,
+                "cer_median": round(statistics.median(cers), 4) if cers else None,
+                "latency_ms_median": round(statistics.median(lat), 1) if lat else None}
+    by_form = {f: summary([r for r in ok if r["form"] == f]) for f in sorted({r["form"] for r in ok})}
+    by_model = {m: summary([r for r in ok if r.get("model") == m]) for m in sorted({r["model"] for r in ok})}
+    return {"backend": sie_backend, "meaningful": True, "n_rows": len(rows), "n_errors": len(results) - len(ok),
+            "voice_model": getattr(transcriber, "voice_model", None),
+            "image_model": getattr(transcriber, "image_model", None),
+            "model_options": getattr(transcriber, "model_options", {}),
+            "note": "cer = edit distance on casefolded letters/digits / length of the written ground truth; the "
+                    "ground truth of voice rows is the sentence as written, speech models may write numbers "
+                    "differently; amount_ok / reference_ok use t1.extract on the transcript",
+            "warm_up_errors": warm_up, "overall": summary(ok), "by_form": by_form, "by_model": by_model,
+            "rows": results}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m t1.calibrate")
-    ap.add_argument("what", choices=["match", "guard", "guard-models"])
+    ap.add_argument("what", choices=["match", "guard", "guard-models", "media"])
+    ap.add_argument("--voice-model", help="media: SIE model id for voice (default: media.voice_model in the config)")
+    ap.add_argument("--image-model", help="media: SIE model id for photos and PDF pages (default: media.image_model)")
     ap.add_argument("--models", help="comma-separated candidate keys or SIE model ids (default: all candidates)")
-    ap.add_argument("--fixtures", default=str(FIXTURES))
+    ap.add_argument("--fixtures", help="fixture directory (default: tests/t1/fixtures, or tests/t1/media for media)")
     ap.add_argument("--out")
     args = ap.parse_args(argv)
-    fx = Path(args.fixtures)
+    fx = Path(args.fixtures) if args.fixtures else (MEDIA if args.what == "media" else FIXTURES)
+    if args.what == "media":
+        report = _run_media(fx, args.voice_model, args.image_model)
+    else:
+        report = _run_text_calibration(args, fx)
+    text = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=args.what != "media")
+    if args.out:
+        Path(args.out).write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 0
+
+
+def _run_media(fx: Path, voice_model: str | None, image_model: str | None) -> dict:
+    from .intake import IntakeUnavailable
+    from .transcribe import SIETranscriber
+    try:
+        transcriber = SIETranscriber.from_env(media_root=fx, voice_model=voice_model, image_model=image_model)
+    except IntakeUnavailable as exc:
+        raise SystemExit(f"media calibration needs a real SIE server: {exc}")
+    meta = json.loads((fx / "expected.json").read_text(encoding="utf-8"))
+    if meta.get("label_source") != "author":
+        raise SystemExit("expected.json must carry label_source == 'author'")
+    return calibrate_media(transcriber, meta["items"])
+
+
+def _run_text_calibration(args: argparse.Namespace, fx: Path) -> dict:
     sie = sie_from_env()
     if args.what == "match":
         from worlds.india_trade import build_world
@@ -309,11 +443,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                                         sie, specs)
     else:
         report = calibrate_guard(load_jsonl(fx / "guard_cases.jsonl"), sie)
-    text = json.dumps(report, indent=2, sort_keys=True)
-    if args.out:
-        Path(args.out).write_text(text + "\n", encoding="utf-8")
-    print(text)
-    return 0
+    return report
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 """Input door: typed text, voice notes, photos and PDFs all end up as text plus provenance.
 
-`agentkit.sie.SIE` has no audio / image / PDF entry point, so this module does not invent wire
-endpoints. Non-text inputs are read from files produced by a batch pre-processing run (the file
-records which model produced the text and when) or through a `Transcriber` supplied by the caller.
+`agentkit.sie.SIE` has no audio / image / PDF entry point. Non-text inputs are read from files produced
+by a batch pre-processing run (the file records which model produced the text and when) or through a
+`Transcriber` supplied by the caller; `t1.transcribe.SIETranscriber` is the SIE-backed one.
 """
 from __future__ import annotations
 
@@ -44,6 +44,8 @@ class Transcription:
     model: str
     language: str = "unknown"
     processed_at: str | None = None
+    latency_ms: float | None = None      # wall time of the transcription call(s), set by SIETranscriber
+    source: str = ""                     # which SIE model (or the PDF text layer) produced the text
 
 
 class Transcriber(Protocol):
@@ -99,6 +101,6 @@ class Intake:
             result = self.transcriber.transcribe(item.form, item.media_ref)
             language = result.language if result.language != "unknown" else detect_language(result.text)
             return IntakeInfo(item.id, item.form, language, result.text.strip(), "sie",
-                              model=result.model, processed_at=result.processed_at)
+                              model=result.model, processed_at=result.processed_at, note=result.source)
         raise IntakeUnavailable(
             f"no pre-processed text and no transcriber for {item.form} input {item.id}")
