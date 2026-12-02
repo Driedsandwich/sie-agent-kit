@@ -68,7 +68,7 @@ def run_commands(argvs: Sequence[Sequence[str]], cwd: Path,
             results.append({"argv": list(argv), "exit_code": 127, "output_tail": f"{argv[0]} is not installed"})
             continue
         results.append({"argv": list(argv), "exit_code": proc.returncode,
-                        "output_tail": (proc.stdout + proc.stderr)[-400:]})
+                        "output_tail": (proc.stderr + proc.stdout)[-400:]})   # summary on stdout stays in the tail
     return results
 
 

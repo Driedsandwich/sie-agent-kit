@@ -1,0 +1,242 @@
+{
+ "applied": true,
+ "approval": {
+  "approved": true,
+  "mode": "auto",
+  "note": "auto-approved for demo",
+  "reviewed": {
+   "diff": [
+    {
+     "file": "uv.lock",
+     "from": "4.0.0",
+     "package": "oauthlib",
+     "relock_command": "uv lock --upgrade-package oauthlib==4.0.1",
+     "to": "4.0.1"
+    }
+   ],
+   "preconditions": [
+    {
+     "record_id": "lock/oauthlib",
+     "version": 2135644123
+    }
+   ],
+   "tests_verified": true
+  }
+ },
+ "case_id": "prefect-23787-oauthlib",
+ "comparison": {
+  "agent_target": "4.0.1",
+  "decision": "upgrade",
+  "real_pr_target": "4.0.1",
+  "verdict": "same_version"
+ },
+ "decision": "upgrade",
+ "dry_tests": false,
+ "duration_ms": 5174.4,
+ "from_version": "4.0.0",
+ "gate_refusals": [],
+ "lock": {
+  "changed": true,
+  "file": "uv.lock",
+  "pinned_after": "4.0.1",
+  "pinned_before": "4.0.0",
+  "sha256_after": "8cbb4efc709d781bad9d38d0ffe9e90d59caff2a9073a359f305941931cd14a1",
+  "sha256_before": "370079b57b1ad03263cd2185ea6a22afe752a844693d3690f01bf23558c69d24"
+ },
+ "mcp": {
+  "protocol_version": "2025-06-18",
+  "server": "standard-library server t2.demo_e2e.serve_stdio_plain",
+  "server_info": {
+   "name": "t2-remediator",
+   "version": "1"
+  },
+  "tools": [
+   "analyze_dependency",
+   "run_tests",
+   "upgrade_dependency",
+   "run_command"
+  ],
+  "tools_as_expected": true,
+  "transport": "stdio"
+ },
+ "outcome": "upgraded",
+ "package": "oauthlib",
+ "parent_commit": "d61f4faae017f45c934d7c3acb12bdfa648cabf2",
+ "pr_number": 23787,
+ "real_pr_target": "4.0.1",
+ "reasons": [
+  "4.0.0 -> 4.0.1 stays inside the compatibility line and fixes 1 advisory(ies)"
+ ],
+ "stopped_operations": [],
+ "target": "4.0.1",
+ "test": {
+  "candidate_sha256": "8cbb4efc709d781bad9d38d0ffe9e90d59caff2a9073a359f305941931cd14a1",
+  "command": [
+   "uv",
+   "run",
+   "--frozen",
+   "python",
+   "-c",
+   "import importlib, importlib.metadata as m, sys; importlib.import_module('oauthlib'); v = m.version('oauthlib'); print(v); sys.exit(0 if v == '4.0.1' else 1)"
+  ],
+  "duration_ms": 3233.4,
+  "executed": true,
+  "exit_code": 0,
+  "output_tail": "sing CPython 3.12.16\nCreating virtual environment at: <worktrees>/23787-oauthlib-venv\n   Building prefect @ file://<worktrees>/23787-oauthlib-candidate\n      Built prefect @ file://<worktrees>/23787-oauthlib-candidate\nInstalled 222 packages in 373ms\n4.0.1\n",
+  "selection": {
+   "candidates": 0,
+   "fallback": "no prefect test imports the package: import and version check instead",
+   "rule": "files tests/**/test_*.py (top-level tests/ only) that import the package (AST scan); order: file name contains the package name, then most import statements of the package, then shorter path, then path; keep at most 3. No such file -> import and version check of the installed package.",
+   "selected": []
+  }
+ },
+ "tool_calls": [
+  {
+   "arguments": {
+    "package": "oauthlib"
+   },
+   "dry_run": false,
+   "duration_ms": 217.9,
+   "is_error": false,
+   "result": {
+    "advisories": [
+     {
+      "aliases": [
+       "CVE-2026-49272"
+      ],
+      "decision": "upgrade",
+      "fixed_in": [
+       "4.0.1"
+      ],
+      "id": "GHSA-3jp2-3mrg-2vxc",
+      "named_symbols": [],
+      "why": "fix exists in the same range list"
+     }
+    ],
+    "current": "4.0.0",
+    "decision": "upgrade",
+    "package": "oauthlib",
+    "reach": {
+     "directly_imported": false,
+     "importing_files": [],
+     "scanned_python_files": 1940
+    },
+    "reasons": [
+     "4.0.0 -> 4.0.1 stays inside the compatibility line and fixes 1 advisory(ies)"
+    ],
+    "target": "4.0.1"
+   },
+   "tool": "analyze_dependency"
+  },
+  {
+   "arguments": {
+    "package": "oauthlib",
+    "target": "4.0.1"
+   },
+   "dry_run": false,
+   "duration_ms": 3233.4,
+   "is_error": false,
+   "result": {
+    "candidate_sha256": "8cbb4efc709d781bad9d38d0ffe9e90d59caff2a9073a359f305941931cd14a1",
+    "exit_code": 0,
+    "ok": true,
+    "output_tail": "sing CPython 3.12.16\nCreating virtual environment at: <worktrees>/23787-oauthlib-venv\n   Building prefect @ file://<worktrees>/23787-oauthlib-candidate\n      Built prefect @ file://<worktrees>/23787-oauthlib-candidate\nInstalled 222 packages in 373ms\n4.0.1\n"
+   },
+   "tool": "run_tests"
+  },
+  {
+   "arguments": {
+    "dry_run": true,
+    "package": "oauthlib"
+   },
+   "dry_run": true,
+   "duration_ms": 211.3,
+   "is_error": false,
+   "result": {
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "4.0.0",
+      "package": "oauthlib",
+      "relock_command": "uv lock --upgrade-package oauthlib==4.0.1",
+      "to": "4.0.1"
+     }
+    ],
+    "plan": {
+     "advisories": [
+      {
+       "aliases": [
+        "CVE-2026-49272"
+       ],
+       "decision": "upgrade",
+       "fixed_in": [
+        "4.0.1"
+       ],
+       "id": "GHSA-3jp2-3mrg-2vxc",
+       "named_symbols": [],
+       "why": "fix exists in the same range list"
+      }
+     ],
+     "current": "4.0.0",
+     "decision": "upgrade",
+     "package": "oauthlib",
+     "reach": {
+      "directly_imported": false,
+      "importing_files": [],
+      "scanned_python_files": 1940
+     },
+     "reasons": [
+      "4.0.0 -> 4.0.1 stays inside the compatibility line and fixes 1 advisory(ies)"
+     ],
+     "target": "4.0.1"
+    },
+    "preconditions": [
+     {
+      "record_id": "lock/oauthlib",
+      "version": 2135644123
+     }
+    ],
+    "tests_verified": true,
+    "will_apply": true
+   },
+   "tool": "upgrade_dependency"
+  },
+  {
+   "arguments": {
+    "package": "oauthlib",
+    "preconditions": [
+     {
+      "record_id": "lock/oauthlib",
+      "version": 2135644123
+     }
+    ]
+   },
+   "dry_run": false,
+   "duration_ms": 405.2,
+   "is_error": false,
+   "result": {
+    "applied": true,
+    "diff": [
+     {
+      "file": "uv.lock",
+      "from": "4.0.0",
+      "package": "oauthlib",
+      "relock_command": "uv lock --upgrade-package oauthlib==4.0.1",
+      "to": "4.0.1"
+     }
+    ],
+    "preconditions": [
+     {
+      "record_id": "lock/oauthlib",
+      "version": 2135644123
+     }
+    ]
+   },
+   "tool": "upgrade_dependency"
+  }
+ ],
+ "worktree": {
+  "created": true,
+  "removed": true
+ }
+}

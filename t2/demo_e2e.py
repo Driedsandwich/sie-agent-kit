@@ -349,7 +349,8 @@ class UvTools:
             return 127, f"{argv[0]} is not installed"
         except subprocess.TimeoutExpired:
             return 124, f"timed out after {self.timeout:.0f}s"
-        return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+        # stderr first: uv prints download progress there, so the test summary on stdout stays in the kept tail
+        return proc.returncode, (proc.stderr or "") + (proc.stdout or "")
 
     def relocker(self, text: str, package: str, target: str) -> str:
         key = (hashlib.sha256(text.encode()).hexdigest(), package, target)
