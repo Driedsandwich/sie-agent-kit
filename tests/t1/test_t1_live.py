@@ -112,7 +112,7 @@ def test_live_run_writes_five_cases_and_one_summary(live_env, tmp_path):
     assert s["backends"] == {
         "sie": "sie", "llm": "fake-big-llm", "match_profile": "sie_rerank", "match_scorers": ["lexical", "sie_rerank"],
         "extraction_model": "urchade/gliner_multi-v2.1", "guard_model": "knowledgator/gliclass-multilang-mini",
-        "voice_model": "openai/whisper-large-v3-turbo", "image_model": "lightonai/LightOnOCR-2-1B"}
+        "voice_model": "openai/whisper-large-v3-turbo", "image_model": "lightonai/LightOnOCR-2-1B:transformers"}
     assert {b["beat"]: b["holds"] for b in s["showcase"]} == {
         "messy_reference_matched": True, "asks_instead_of_guessing": True, "held_back_by_rule": True,
         "final_output_and_messages": True}
@@ -120,7 +120,7 @@ def test_live_run_writes_five_cases_and_one_summary(live_env, tmp_path):
     assert t["waiting_for_a_person"] == 1                                                  # only the overpayment
     assert (t["llm_failed_calls"], t["sie_failed_calls"], t["replies_written_by_llm"]) == (0, 0, 5)
     assert t["sie_models_called"] == ["Alibaba-NLP/gte-reranker-modernbert-base", "knowledgator/gliclass-multilang-mini",
-                                      "lightonai/LightOnOCR-2-1B", "openai/whisper-large-v3-turbo"]   # no text-layer entry
+                                      "lightonai/LightOnOCR-2-1B:transformers", "openai/whisper-large-v3-turbo"]   # no text-layer entry
 
 
 def test_each_case_row_says_what_ran_and_how_long(live_env, tmp_path):
@@ -130,7 +130,7 @@ def test_each_case_row_says_what_ran_and_how_long(live_env, tmp_path):
                                rows["case_04_pdf_overpayment"], rows["case_01_text_en"])
     assert voice["intake"]["method"] == "sie" and voice["intake"]["model"] == "openai/whisper-large-v3-turbo"
     assert voice["intake"]["model_called"] is True and voice["intake"]["ms"] is not None
-    assert photo["intake"]["model"] == "lightonai/LightOnOCR-2-1B" and photo["language"] == "hi-Deva"
+    assert photo["intake"]["model"] == "lightonai/LightOnOCR-2-1B:transformers" and photo["language"] == "hi-Deva"
     assert pdf["intake"]["model"] == transcribe.TEXT_LAYER_MODEL and pdf["intake"]["model_called"] is False
     assert "no model call" in pdf["intake"]["source"]
     assert text["intake"]["method"] == "direct" and text["intake"]["model"] is None

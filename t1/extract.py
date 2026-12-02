@@ -28,7 +28,8 @@ _MULT = {"lakh": 10**5, "lakhs": 10**5, "lac": 10**5, "lacs": 10**5, "लाख"
          "hazaar": 10**3, "hazar": 10**3, "thousand": 10**3, "हज़ार": 10**3, "हजार": 10**3, "k": 10**3}
 _MULT_RE = "|".join(sorted((re.escape(k) for k in _MULT), key=len, reverse=True))
 _CUR = r"(?:₹|Rs\.?|INR|रु\.?|रू\.?)"
-_RUPEE_WORD = r"(?:rupees?|rupaye|rupaiye|rupya|rs\b|रुपये|रुपए|रुपया)"
+# Spoken-form spellings include what Whisper writes for Hinglish / Hindi voice notes ("Rupe", "रुप्य"; measured 2026-12-02).
+_RUPEE_WORD = r"(?:rupees?|rupaye|rupaiye|rupya|rupay|rupe\b|rs\b|रुपये|रुपए|रुपया|रुप्य|रूपये|रुपय)"
 _AMOUNT_PATTERNS = (
     re.compile(rf"{_CUR}\s*(?P<n>{_NUM})(?:\s*(?P<m>{_MULT_RE})\b)?", re.I),
     re.compile(rf"(?<![\w/.,]){'(?P<n>' + _NUM + ')'}\s*(?P<m>{_MULT_RE})\b(?:\s*{_RUPEE_WORD})?", re.I),

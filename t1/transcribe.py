@@ -184,12 +184,16 @@ class SIETranscriber:
     """
 
     def __init__(self, http: MediaHttp, config: Mapping[str, Any] | None = None, media_root: str | Path | None = None,
-                 clock: Callable[[], float] = time.perf_counter, now: Callable[[], str] | None = None):
+                 clock: Callable[[], float] = time.perf_counter, now: Callable[[], str] | None = None,
+                 image_http: MediaHttp | None = None):
         cfg = dict((config if config is not None else receivables.load_config()).get("media") or {})
         for key in ("voice_model", "image_model"):
             if not cfg.get(key):
                 raise ValueError(f"domain config needs media.{key}")
         self.http = http
+        # A second server for the image model, when speech and OCR need different SIE builds (on CPU, LightOnOCR needs
+        # the transformers-5 bundle while Whisper runs in the default one). Without it both go to `http`.
+        self.image_http = image_http or http
         self.voice_model: str = cfg["voice_model"]
         self.image_model: str = cfg["image_model"]
         self.model_options: dict[str, dict] = {k: dict(v) for k, v in (cfg.get("model_options") or {}).items()}
@@ -203,7 +207,8 @@ class SIETranscriber:
     @classmethod
     def from_env(cls, config: Mapping[str, Any] | None = None, media_root: str | Path | None = None,
                  voice_model: str | None = None, image_model: str | None = None, **kw: Any) -> "SIETranscriber":
-        """Build from SIE_BASE_URL / SIE_API_KEY / SIE_TIMEOUT. Model overrides replace the configured ids."""
+        """Build from SIE_BASE_URL / SIE_API_KEY / SIE_TIMEOUT (and SIE_IMAGE_BASE_URL for a separate OCR server).
+        Model overrides replace the configured ids."""
         base = os.environ.get("SIE_BASE_URL")
         if not base and not os.environ.get("SIE_API_KEY"):
             raise IntakeUnavailable("set SIE_BASE_URL (self-hosted) or SIE_API_KEY (serverless) to transcribe media")
@@ -213,7 +218,11 @@ class SIETranscriber:
             media["voice_model"] = voice_model
         if image_model:
             media["image_model"] = image_model
-        http = MediaHttp(base or DEFAULT_ORIGIN, timeout=float(os.environ.get("SIE_TIMEOUT", "120")))
+        timeout = float(os.environ.get("SIE_TIMEOUT", "120"))
+        http = MediaHttp(base or DEFAULT_ORIGIN, timeout=timeout)
+        image_base = os.environ.get("SIE_IMAGE_BASE_URL")
+        if image_base and "image_http" not in kw:
+            kw["image_http"] = MediaHttp(image_base, timeout=timeout)
         return cls(http, cfg, media_root, **kw)
 
     # -- public ------------------------------------------------------------------------------
@@ -233,7 +242,8 @@ class SIETranscriber:
         options = self.model_options.get(model)
         if options:                       # Whisper rejects unknown options, so an empty params block is never sent
             payload["params"] = {"options": dict(options)}
-        body = self.http.post("/v1/extract/" + parse.quote(model, safe="/"), payload)
+        http = self.image_http if model == self.image_model else self.http
+        body = http.post("/v1/extract/" + parse.quote(model, safe="/"), payload)
         return _text_of(body, model)
 
     def _voice(self, media: _Media) -> tuple[str, str, str]:

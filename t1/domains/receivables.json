@@ -23,10 +23,9 @@
   },
   "media": {
     "voice_model": "openai/whisper-large-v3-turbo",
-    "image_model": "lightonai/LightOnOCR-2-1B",
+    "image_model": "lightonai/LightOnOCR-2-1B:transformers",
     "model_options": {
-      "microsoft/Florence-2-base": {"task": "<OCR>"},
-      "lightonai/LightOnOCR-2-1B": {"profile": "transformers"}
+      "microsoft/Florence-2-base": {"task": "<OCR>"}
     },
     "pdf": {"min_text_chars": 20, "max_pages": 5, "render_scale": 2.0}
   },

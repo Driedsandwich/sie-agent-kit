@@ -120,3 +120,19 @@ Voice ground truth is the sentence as written, with the reference number as one 
 differently. `reference_ok` (strict: `t1.extract` finds the 12-digit reference in the transcript) is therefore harsh for voice;
 read `reference_digits_in_text` next to it (digits found after removing spaces, commas and hyphens). Errors from the server are
 reduced to `SIE HTTP <status>` on purpose (no body, no headers); look at the server log for the reason.
+
+## Measured on a real CPU server (2026-12-02)
+
+`python -m t1.calibrate media` against two self-hosted CPU servers (`t1/results/MEDIA_2026-12-02.json`): speech on the
+default bundle (`openai/whisper-large-v3-turbo`, needs the `sie-audio-prep` package), OCR on a second server built with
+transformers 5 (`lightonai/LightOnOCR-2-1B:transformers`, set `SIE_IMAGE_BASE_URL`). 13 synthetic files, 3 forms:
+
+| Form | n | Amount read | Reference read | Mean character error | Median time (3 CPU cores) |
+|---|---|---|---|---|---|
+| Voice (English, Hinglish, Hindi) | 6 | 6 | 2 / 2 | 0.060 | 63 s |
+| Photo (English, Hindi, JPEG) | 4 | 4 | 4 / 4 | 0.004 | 41 s |
+| PDF (text layer, scanned) | 3 | 3 | 2 / 2 | 0.000 | 0.04 s (text layer); 108 s scanned |
+
+Hinglish voice has the highest error: Whisper writes romanised Hindi its own way ("Rupe" for "rupaye"). The amount reader
+now accepts those spellings (`t1/extract.py`, tests in `tests/t1/test_t1_extract_whisper_spellings.py`); before that change
+3 of the 6 voice amounts were missed. These are CPU timings; a GPU server would be far faster.

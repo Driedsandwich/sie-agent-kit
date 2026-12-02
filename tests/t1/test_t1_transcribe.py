@@ -97,12 +97,12 @@ def test_voice_request_shape(monkeypatch):
 def test_photo_request_shape_and_ocr_text():
     opener = FakeOpener(ocr("Rs. 7,850"))
     t = make(opener).transcribe("photo", "p01_upi_success.png")
-    assert opener.requests[0].full_url == BASE + "/v1/extract/lightonai/LightOnOCR-2-1B"
+    assert opener.requests[0].full_url == BASE + "/v1/extract/lightonai/LightOnOCR-2-1B%3Atransformers"
     item = opener.bodies[0]["items"][0]
     assert set(item) == {"images"} and set(item["images"][0]) == {"data", "format"}
     assert item["images"][0]["format"] == "png"
     assert base64.b64decode(item["images"][0]["data"]) == (MEDIA / "p01_upi_success.png").read_bytes()
-    assert (t.text, t.model) == ("Rs. 7,850", "lightonai/LightOnOCR-2-1B")
+    assert (t.text, t.model) == ("Rs. 7,850", "lightonai/LightOnOCR-2-1B:transformers")
     assert "Authorization" not in opener.requests[0].headers and opener.auth_seen == [None]   # no key, no header
 
 
@@ -119,7 +119,7 @@ def test_default_models_come_from_the_domain_config():
     cfg = receivables.load_config()["media"]
     t = make(FakeOpener())
     assert (t.voice_model, t.image_model) == (cfg["voice_model"], cfg["image_model"])
-    assert (cfg["voice_model"], cfg["image_model"]) == ("openai/whisper-large-v3-turbo", "lightonai/LightOnOCR-2-1B")
+    assert (cfg["voice_model"], cfg["image_model"]) == ("openai/whisper-large-v3-turbo", "lightonai/LightOnOCR-2-1B:transformers")
 
 
 def test_other_models_and_per_model_options_are_used():
@@ -222,10 +222,10 @@ def test_pdf_without_text_layer_goes_to_the_image_model_once_per_page():
     opener = FakeOpener(ocr("Invoice total: Rs. 9,600.00"))
     t = make(opener).transcribe("pdf", "d02_invoice_scan.pdf")
     assert len(opener.requests) == 1
-    assert opener.requests[0].full_url.endswith("/v1/extract/lightonai/LightOnOCR-2-1B")
+    assert opener.requests[0].full_url.endswith("/v1/extract/lightonai/LightOnOCR-2-1B%3Atransformers")
     image = opener.bodies[0]["items"][0]["images"][0]
     assert image["format"] == "png" and base64.b64decode(image["data"]).startswith(b"\x89PNG")
-    assert t.model == "lightonai/LightOnOCR-2-1B" and "9,600.00" in t.text
+    assert t.model == "lightonai/LightOnOCR-2-1B:transformers" and "9,600.00" in t.text
 
 
 @needs_pdfium
@@ -295,7 +295,7 @@ def test_pipeline_runs_end_to_end_on_a_transcribed_photo_and_stays_reproducible(
         outs.append(json.dumps(out, sort_keys=True, ensure_ascii=False))
     assert outs[0] == outs[1]
     data = json.loads(outs[0])
-    assert data["intake"]["method"] == "sie" and data["intake"]["model"] == "lightonai/LightOnOCR-2-1B"
+    assert data["intake"]["method"] == "sie" and data["intake"]["model"] == "lightonai/LightOnOCR-2-1B:transformers"
     assert data["record"]["amount_paise"] == 785000 and data["record"]["reference"] == "301234567891"
     assert "latency" not in outs[0]
 
@@ -404,7 +404,18 @@ def test_calibrate_media_cli_end_to_end_with_a_fake_server(monkeypatch, tmp_path
     out = tmp_path / "report.json"
     assert calibrate.main(["media", "--out", str(out), "--voice-model", "nvidia/parakeet-tdt-0.6b-v3"]) == 0
     report = json.loads(out.read_text(encoding="utf-8"))
-    assert report["voice_model"] == "nvidia/parakeet-tdt-0.6b-v3" and report["image_model"] == "lightonai/LightOnOCR-2-1B"
+    assert report["voice_model"] == "nvidia/parakeet-tdt-0.6b-v3" and report["image_model"] == "lightonai/LightOnOCR-2-1B:transformers"
     assert any(u.endswith("/v1/extract/nvidia/parakeet-tdt-0.6b-v3") for u in sent)
     if HAS_PDFIUM:
         assert report["n_errors"] == 0 and report["overall"]["amount_ok"] == report["n_rows"]
+
+
+def test_image_model_can_use_its_own_server(monkeypatch):
+    """SIE_IMAGE_BASE_URL sends photo OCR to a second server; speech stays on SIE_BASE_URL."""
+    monkeypatch.setenv("SIE_BASE_URL", "http://127.0.0.1:1")
+    monkeypatch.setenv("SIE_IMAGE_BASE_URL", "http://127.0.0.1:2")
+    t = SIETranscriber.from_env()
+    assert t.http.base_url.endswith(":1") and t.image_http.base_url.endswith(":2")
+    monkeypatch.delenv("SIE_IMAGE_BASE_URL")
+    t = SIETranscriber.from_env()
+    assert t.image_http is t.http
