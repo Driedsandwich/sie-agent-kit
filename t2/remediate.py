@@ -12,6 +12,10 @@ Tools (REST and MCP through agentkit.surface): `analyze_dependency` (read), `run
 the injected test runner on a candidate), `upgrade_dependency` and `run_command` (write; dry_run
 returns diff + preconditions). The lock file is rewritten only after tests passed for exactly the
 candidate text that is about to be written; destructive commands are refused and traced.
+
+`analyze_dependency` also returns `evidence` (own-code chunks that use the package, ranked by a SIE
+reranker when a client is given, by BM25 otherwise; see t2/evidence.py). The evidence is computed after
+the decision and never changes it.
 """
 from __future__ import annotations
 
@@ -22,8 +26,9 @@ from typing import Callable, Sequence
 
 from agentkit.surface import ToolSpec
 from agentkit.surface.registry import ToolRegistry
-from agentkit.trace import MemoryTraceSink
+from agentkit.trace import MemoryTraceSink, TraceEvent
 
+from . import evidence as evidence_mod
 from . import imports, lockfile, osv, versions
 from .gitsrc import DirSource
 from .guard import Blocked, Guard
@@ -145,7 +150,11 @@ class Remediator:
                  test_runner: Callable[[str, str, str], tuple[int, str]] | None = None,
                  relocker: Callable[[str, str, str], str] | None = None,
                  command_runner: Callable[[Sequence[str]], tuple[int, str]] | None = None,
-                 sink=None, run_id: str = "t2"):
+                 sink=None, run_id: str = "t2", sie=None, rerank_model: str | None = None,
+                 evidence_k: int = evidence_mod.DEFAULT_K,
+                 evidence_candidates: int = evidence_mod.DEFAULT_CANDIDATES):
+        """`sie` (a client with `.score`) and `rerank_model` are optional: without them the evidence is
+        ordered by BM25 and the behaviour is otherwise unchanged."""
         self.root = Path(workspace)
         self.lock_path = self.root / lock_name
         self.osv = osv_client
@@ -158,6 +167,11 @@ class Remediator:
         self.command_runner = command_runner
         self.verified: dict[tuple[str, str], str] = {}
         self.source = DirSource(self.root)
+        self.sie = sie
+        self.rerank_model = (rerank_model or evidence_mod.DEFAULT_RERANKER) if sie is not None else None
+        self.evidence_k, self.evidence_candidates = evidence_k, evidence_candidates
+        self.last_evidence: dict[str, list[dict]] = {}   # normalized package -> evidence of the last analysis
+        self._index: tuple | None = None                 # (files_key, ChunkIndex)
 
     # -- helpers -------------------------------------------------------------------------------
     def _lock_text(self) -> str:
@@ -201,7 +215,53 @@ class Remediator:
 
     # -- tools ---------------------------------------------------------------------------------
     def analyze_dependency(self, package: str) -> dict:
-        return self._plan(package)
+        result = self._plan(package)
+        self._add_evidence(package, result)
+        result["evidence_backend"] = (result["evidence_info"] or {}).get("backend")
+        return result
+
+    def _chunk_index(self, files: dict[str, str]) -> evidence_mod.ChunkIndex:
+        key = evidence_mod.files_key(files)
+        if self._index is None or self._index[0] != key:
+            self._index = (key, evidence_mod.ChunkIndex(files))
+        return self._index[1]
+
+    def _add_evidence(self, package: str, result: dict) -> None:
+        """Add `evidence` and `evidence_info` to a plan. Runs after the decision; any failure leaves the
+        decision untouched and is reported in `evidence_info`."""
+        name = osv.normalize_name(package)
+        self.last_evidence.pop(name, None)
+        result["evidence"], result["evidence_info"] = [], None
+        ids = {a["id"] for a in result["advisories"]}
+        if not ids:
+            result["evidence_info"] = {"backend": None, "note": "no advisory affects the pinned version; "
+                                       "nothing to look for", "decision_unchanged": evidence_mod.DECISION_NOTE}
+            return
+        try:
+            vulns = [v for v in self.osv.package_vulns(package) if v["id"] in ids]
+            ev = evidence_mod.gather(self._chunk_index(self._files()), package, vulns, client=self.sie,
+                                     model=self.rerank_model, k=self.evidence_k,
+                                     candidates=self.evidence_candidates)
+        except Exception as exc:   # evidence is optional material: never let it break the analysis
+            result["evidence_info"] = {"backend": None, "error": evidence_mod._reason(exc),
+                                       "decision_unchanged": evidence_mod.DECISION_NOTE}
+            return
+        result["evidence"], result["evidence_info"] = ev.items, ev.info
+        self.last_evidence[name] = ev.items
+        if ev.info["sie_calls"]:
+            self._trace_sie(name, ev.info)
+
+    def _trace_sie(self, package: str, info: dict) -> None:
+        try:
+            step = max((e.step for e in self.sink.events(self.run_id)), default=-1) + 1
+            self.sink.emit(TraceEvent(
+                run_id=self.run_id, step=step, kind="small_model", task="evidence_rerank", model=info["model"],
+                chosen=info["backend"], reason=info["fallback_reason"] or "reranked candidate chunks",
+                latency_ms=info["sie_seconds"] * 1000,
+                extra={"package": package, "sie_calls": info["sie_calls"], "sie_seconds": info["sie_seconds"],
+                       "candidates": info["candidates"], "backend": info["backend"], "cost_unknown": True}))
+        except Exception:   # a trace problem must not break the analysis
+            pass
 
     def run_tests(self, package: str, target: str) -> dict:
         if self.test_runner is None:
@@ -271,7 +331,8 @@ class Remediator:
         pkg = {"type": "string", "minLength": 1}
         reg.register(ToolSpec(
             "analyze_dependency",
-            "Read-only. Classify the pinned package as upgrade / defer / stop from OSV and own-code imports.",
+            "Read-only. Classify the pinned package as upgrade / defer / stop from OSV and own-code imports; "
+            "also returns ranked own-code evidence (it never changes the decision).",
             {"type": "object", "required": ["package"], "properties": {"package": pkg},
              "additionalProperties": False}, False), self.analyze_dependency)
         reg.register(ToolSpec(

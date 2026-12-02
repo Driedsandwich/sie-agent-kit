@@ -24,12 +24,21 @@ JSON-RPC messages to `handle_jsonrpc` in this process (used by the tests, which 
 the lock gate stays closed and nothing is written (outcome `not_applied_dry_tests`). Real test runs happen
 on a machine that has uv and network access; nothing here is pushed, committed or fetched.
 
+`--sie none|rerank` decides whether `analyze_dependency` asks SIE to rerank the own-code chunks that name the
+package (evidence for the person who approves; it never changes the decision). Default: `rerank` when the
+environment has both SIE_BASE_URL and T2_RERANK_MODEL, else `none` (evidence is then ordered by BM25). The
+MCP server process gets the mode and model name through its config file and the URL / key through the
+inherited environment (nothing secret is written to a file). When no SIE_BASE_URL / SIE_API_KEY is set,
+`--sie rerank` runs against StubSIE (hash noise) and says so in the output. Tests of a candidate are chosen
+among tests that import the package, else among tests that import the top-ranked evidence modules.
+
 Output (in `--out`): `<case>.json` per case, `run_summary.json`, and `trace.jsonl` (agentkit.trace events:
-tool calls, guard decisions, human approvals).
+tool calls, guard decisions, human approvals, SIE evidence calls).
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import importlib.util
 import json
@@ -44,10 +53,12 @@ import time
 from pathlib import Path
 from typing import Callable, Sequence
 
+from agentkit import sie as sie_mod
 from agentkit.surface.registry import PreconditionError, ToolExecutionError, ToolRegistry, UnknownToolError
 from agentkit.surface.validation import ValidationError
 from agentkit.trace import JsonlTraceSink, TraceEvent
 
+from . import evidence as evidence_mod
 from . import imports, lockfile, osv, remediate, replay
 from .gitsrc import DirSource
 from .guard import classify_command
@@ -64,6 +75,12 @@ TEST_SELECTION_RULE = (
     "files tests/**/test_*.py (top-level tests/ only) that import the package (AST scan); order: file name "
     "contains the package name, then most import statements of the package, then shorter path, then path; "
     "keep at most 3. No such file -> import and version check of the installed package.")
+TEST_SELECTION_RULE_EVIDENCE = (
+    "tests importing top-ranked users of the package: no tests/**/test_*.py imports the package itself, so the "
+    "own-code files of the evidence (rank order, test files excluded) are taken and the top-level tests/ "
+    "test_*.py files that import such a module (AST scan, absolute imports) are kept, at most 3, in evidence order.")
+TEST_SELECTION_RULE_FALLBACK = ("import and version check of the installed package: no test imports the package "
+                                "or one of the top-ranked evidence modules")
 IMPORT_CHECK = ("import importlib, importlib.metadata as m, sys; importlib.import_module({mod!r}); "
                 "v = m.version({pkg!r}); print(v); sys.exit(0 if v == {target!r} else 1)")
 
@@ -261,8 +278,70 @@ class McpClient:
 
 
 # ---- test selection and the real (uv) tools --------------------------------------------------------
-def select_test_files(files: dict[str, str], package: str, limit: int = 3) -> dict:
-    """Pick up to `limit` tests of the target repo that import `package` (rule: TEST_SELECTION_RULE)."""
+def _dotted_names(path: str) -> set[str]:
+    parts = path[:-3].split("/")
+    if parts and parts[-1] == "__init__":
+        parts = parts[:-1]
+    names = {".".join(parts)}
+    if len(parts) > 1 and parts[0] == "src":
+        names.add(".".join(parts[1:]))
+    return {n for n in names if n}
+
+
+def _imported_modules(source: str) -> set[str]:
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return set()
+    mods: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            mods.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            mods.add(node.module)
+            mods.update(f"{node.module}.{a.name}" for a in node.names if a.name != "*")
+    return mods
+
+
+def _is_test_path(path: str) -> bool:
+    parts = path.split("/")
+    return "tests" in parts[:-1] or "test" in parts[:-1] or parts[-1].startswith("test_") \
+        or parts[-1].endswith("_test.py") or parts[-1] == "conftest.py"
+
+
+def _top_level_test(path: str) -> bool:
+    parts = path.split("/")
+    return parts[0] == "tests" and parts[-1].startswith("test_") and parts[-1].endswith(".py")
+
+
+def _select_via_evidence(files: dict[str, str], evidence: Sequence[dict], limit: int) -> dict:
+    """Tests that import a top-ranked own-code module of the evidence (rank order of the evidence)."""
+    tests = {p: _imported_modules(files[p]) for p in sorted(files) if _top_level_test(p)}
+    chosen: list[str] = []
+    via: dict[str, str] = {}
+    used: list[str] = []
+    for path in evidence_mod.evidence_files(list(evidence)):
+        if _is_test_path(path) or path not in files:
+            continue
+        names = _dotted_names(path)
+        leaf = path.rsplit("/", 1)[-1][:-3]
+        hits = [t for t, mods in tests.items() if t not in via
+                and any(m == n or m.startswith(n + ".") for m in mods for n in names)]
+        if not hits:
+            continue
+        used.append(path)
+        for t in sorted(hits, key=lambda t: (0 if leaf in t else 1, len(t), t)):
+            via[t] = path
+            chosen.append(t)
+    return {"rule": TEST_SELECTION_RULE_EVIDENCE, "candidates": len(chosen), "selected": chosen[:limit],
+            "evidence_files": used, "via": {t: via[t] for t in chosen[:limit]}}
+
+
+def select_test_files(files: dict[str, str], package: str, limit: int = 3,
+                      evidence: Sequence[dict] | None = None) -> dict:
+    """Pick up to `limit` tests of the target repo. First those that import `package` (TEST_SELECTION_RULE);
+    when there are none and `evidence` (analyze_dependency) is given, tests that import a top-ranked own-code
+    module of the evidence (TEST_SELECTION_RULE_EVIDENCE)."""
     names = imports.import_names(package)
     token = osv.normalize_name(package)
     ranked = []
@@ -279,23 +358,30 @@ def select_test_files(files: dict[str, str], package: str, limit: int = 3) -> di
         name_hit = token in osv.normalize_name(base[:-3]) or token.replace("-", "_") in base
         ranked.append(((0 if name_hit else 1, -len(info["lines"]), len(path), path), path))
     ranked.sort()
+    if not ranked and evidence:
+        via_evidence = _select_via_evidence(files, evidence, limit)
+        if via_evidence["selected"]:
+            return via_evidence
     return {"rule": TEST_SELECTION_RULE, "candidates": len(ranked), "selected": [p for _, p in ranked[:limit]]}
 
 
-def plan_test_command(files: dict[str, str], package: str, target: str) -> dict:
+def plan_test_command(files: dict[str, str], package: str, target: str,
+                      evidence: Sequence[dict] | None = None) -> dict:
     """The test command for one candidate and how it was chosen. Pure: no process is started."""
     name = osv.normalize_name(package)
     if name in FIXED_TEST_COMMANDS:
         return {"argv": list(FIXED_TEST_COMMANDS[name]),
                 "selection": {"rule": "fixed: replay.DEFAULT_TEST_CMD", "candidates": None,
                               "selected": list(FIXED_TEST_COMMANDS[name][-1:])}}
-    selection = select_test_files(files, package)
+    selection = select_test_files(files, package, evidence=evidence)
     if selection["selected"]:
         argv = ["uv", "run", "--frozen", "pytest", "-q", "-x", "-p", "no:cacheprovider", *selection["selected"]]
     else:
         script = IMPORT_CHECK.format(mod=imports.import_names(package)[0], pkg=name, target=target)
         argv = ["uv", "run", "--frozen", "python", "-c", script]
-        selection["fallback"] = "no prefect test imports the package: import and version check instead"
+        selection["rule"] = TEST_SELECTION_RULE_FALLBACK
+        selection["fallback"] = ("no prefect test imports the package or a top-ranked evidence module: "
+                                 "import and version check instead")
     return {"argv": argv, "selection": selection}
 
 
@@ -330,6 +416,7 @@ class UvTools:
         self._relocked: dict[tuple, str] = {}
         self._files: dict[str, str] | None = None
         self.commands: list[list[str]] = []
+        self.evidence_of: Callable[[str], list[dict] | None] | None = None   # set by build_remediator
 
     def _ready(self) -> Path:
         if not self.scratch.exists():
@@ -369,20 +456,35 @@ class UvTools:
         if self._files is None:
             source = DirSource(tree)
             self._files = source.read_many("", source.python_files())
-        return self._run(plan_test_command(self._files, package, target)["argv"])
+        evidence = self.evidence_of(package) if self.evidence_of else None
+        return self._run(plan_test_command(self._files, package, target, evidence)["argv"])
 
 
 # ---- remediator construction (used by the server process and by in-process runs) -------------------
-def build_remediator(cfg: dict, *, test_runner=None, relocker=None, runner=subprocess.run) -> remediate.Remediator:
+def make_sie_client(mode: str):
+    """The SIE client for `--sie`: None for "none", else the environment's client (StubSIE without a URL/key)."""
+    return sie_mod.from_env() if mode == "rerank" else None
+
+
+def build_remediator(cfg: dict, *, test_runner=None, relocker=None, runner=subprocess.run,
+                     sie_client=None) -> remediate.Remediator:
     sink = JsonlTraceSink(cfg["trace_path"])
+    sie_cfg = cfg.get("sie") or {}
+    if sie_client is None:
+        sie_client = make_sie_client(sie_cfg.get("mode", "none"))
+    tools = None
     if not cfg.get("dry_tests") and test_runner is None:
         tools = UvTools(clone=cfg["clone"], commit=cfg["parent_commit"], lock_name=cfg["lock_name"],
                         scratch=Path(cfg["scratch"]), env_dir=Path(cfg["env_dir"]), runner=runner,
                         timeout=cfg.get("tool_timeout", 3600))
         test_runner, relocker = tools.test_runner, tools.relocker
-    return remediate.Remediator(cfg["workspace"], osv.OsvClient(cfg["osv_cache"], online=False),
-                                lock_name=cfg["lock_name"], test_runner=test_runner, relocker=relocker,
-                                sink=sink, run_id=cfg["run_id"])
+    rem = remediate.Remediator(cfg["workspace"], osv.OsvClient(cfg["osv_cache"], online=False),
+                               lock_name=cfg["lock_name"], test_runner=test_runner, relocker=relocker,
+                               sink=sink, run_id=cfg["run_id"], sie=sie_client, rerank_model=sie_cfg.get("model"),
+                               evidence_candidates=sie_cfg.get("candidates") or evidence_mod.DEFAULT_CANDIDATES)
+    if tools is not None:   # the test that runs must be the one that was planned from the same evidence
+        tools.evidence_of = lambda package: rem.last_evidence.get(osv.normalize_name(package))
+    return rem
 
 
 def serve_from_config(config_path: str, impl: str) -> int:
@@ -498,9 +600,12 @@ def run_case(*, stem: str, case: dict, ctx: dict, is_last: bool) -> dict:
         cfg = {"workspace": str(tree), "osv_cache": str(ctx["osv_cache"]), "lock_name": lock_name,
                "run_id": run_id, "trace_path": str(ctx["trace_path"]), "dry_tests": ctx["dry_tests"],
                "clone": ctx["clone"], "parent_commit": case["pr"]["parent_commit"], "scratch": str(scratch),
-               "env_dir": str(base / f"{stem}-venv"), "tool_timeout": ctx["timeout"]}
+               "env_dir": str(base / f"{stem}-venv"), "tool_timeout": ctx["timeout"],
+               "sie": {"mode": ctx["sie_mode"], "model": ctx["sie_model"],   # no URL / key: they stay in the environment
+                       "candidates": ctx["candidates"]}}
         if ctx["mcp"] == "inproc":
-            rem = build_remediator(cfg, test_runner=ctx.get("test_runner"), relocker=ctx.get("relocker"))
+            rem = build_remediator(cfg, test_runner=ctx.get("test_runner"), relocker=ctx.get("relocker"),
+                                   sie_client=ctx.get("sie_client"))
             session = InprocSession(rem.registry(), run_id)
         else:
             cfg_path = base / f"{stem}.server.json"
@@ -515,6 +620,13 @@ def run_case(*, stem: str, case: dict, ctx: dict, is_last: bool) -> dict:
         plan = client.call("analyze_dependency", {"package": package})["data"]
         rec["decision"], rec["target"], rec["reasons"] = plan["decision"], plan["target"], plan["reasons"]
         rec["comparison"] = replay.compare_with_real(plan, case)
+        info = plan.get("evidence_info") or {}
+        rec["sie"] = {"mode": ctx["sie_mode"], "model": ctx["sie_model"] if ctx["sie_mode"] == "rerank" else None,
+                      "client": info.get("client")}
+        rec["evidence"] = plan.get("evidence") or []
+        rec["evidence_info"] = info
+        rec.update(sie_calls=info.get("sie_calls", 0), sie_seconds=info.get("sie_seconds", 0.0),
+                   evidence_backend=info.get("backend"), evidence_read_chars=info.get("read_chars", 0))
         rec.update(test=None, approval=None, applied=False, gate_refusals=[], stopped_operations=[])
 
         if plan["decision"] != "upgrade":
@@ -526,7 +638,8 @@ def run_case(*, stem: str, case: dict, ctx: dict, is_last: bool) -> dict:
         else:
             target = plan["target"]
             source = DirSource(tree)
-            planned = plan_test_command(source.read_many("", source.python_files()), package, target)
+            planned = plan_test_command(source.read_many("", source.python_files()), package, target,
+                                        plan.get("evidence"))
             rec["test"] = {"command": planned["argv"], "selection": planned["selection"], "executed": False,
                            "exit_code": None, "duration_ms": None}
             tests_ok = False
@@ -582,13 +695,20 @@ def run_case(*, stem: str, case: dict, ctx: dict, is_last: bool) -> dict:
 def run_demo(*, clone: str, case_ids: Sequence[str], out: Path, cases_dir: Path = CASES_DIR,
              osv_cache: Path | None = None, approve: str = "auto", dry_tests: bool = False, mcp: str = "stdio",
              impl: str = "auto", workdir: Path | None = None, timeout: float = 3600, input_fn=input,
-             test_runner=None, relocker=None) -> dict:
-    """Run the demo for `case_ids` and write the outputs. Returns the run summary."""
+             test_runner=None, relocker=None, sie: str | None = None, sie_client=None,
+             rerank_model: str | None = None) -> dict:
+    """Run the demo for `case_ids` and write the outputs. Returns the run summary.
+
+    `sie` is "none" or "rerank" (default: rerank when SIE_BASE_URL and T2_RERANK_MODEL are both set, else none;
+    an injected `sie_client` means rerank). A fake `sie_client` runs the MCP server in this process."""
+    sie_mode = default_sie_mode(sie, sie_client)
+    sie_model = rerank_model or os.environ.get("T2_RERANK_MODEL") or evidence_mod.DEFAULT_RERANKER
+    candidates = int(os.environ.get("T2_CANDIDATES", evidence_mod.DEFAULT_CANDIDATES))
     out = Path(out)
     if out.exists() and any(out.iterdir()):
         raise FileExistsError("--out must be an empty directory")
     out.mkdir(parents=True, exist_ok=True)
-    if mcp == "stdio" and (test_runner or relocker):
+    if mcp == "stdio" and (test_runner or relocker or sie_client is not None):
         mcp = "inproc"   # callables cannot be handed to another process
     if impl == "auto":
         impl = "sdk" if sdk_available() else "stdlib"
@@ -599,7 +719,8 @@ def run_demo(*, clone: str, case_ids: Sequence[str], out: Path, cases_dir: Path 
     ctx = {"clone": str(clone), "base": base, "sink": sink, "trace_path": out / "trace.jsonl",
            "osv_cache": Path(osv_cache or cases_dir / "osv_cache"), "approve": approve, "dry_tests": dry_tests,
            "mcp": mcp, "impl": impl, "timeout": timeout, "input_fn": input_fn,
-           "test_runner": test_runner, "relocker": relocker, "guard_done": False}
+           "test_runner": test_runner, "relocker": relocker, "guard_done": False,
+           "sie_mode": sie_mode, "sie_model": sie_model, "sie_client": sie_client, "candidates": candidates}
     scrub = make_scrubber([(str(clone), "<clone>"), (str(base), "<worktrees>"), (str(out), "<out>"),
                            (str(Path.home()), "<home>"), (tempfile.gettempdir(), "<tmp>")])
     records, started = [], time.perf_counter()
@@ -618,6 +739,16 @@ def run_demo(*, clone: str, case_ids: Sequence[str], out: Path, cases_dir: Path 
     return summary
 
 
+def default_sie_mode(sie: str | None, sie_client=None) -> str:
+    if sie is not None:
+        if sie not in ("none", "rerank"):
+            raise ValueError("sie must be 'none' or 'rerank'")
+        return sie
+    if sie_client is not None:
+        return "rerank"
+    return "rerank" if os.environ.get("SIE_BASE_URL") and os.environ.get("T2_RERANK_MODEL") else "none"
+
+
 def summarize(records: list[dict], ctx: dict, seconds: float) -> dict:
     rows = []
     for r in records:
@@ -627,17 +758,26 @@ def summarize(records: list[dict], ctx: dict, seconds: float) -> dict:
                      "applied": r["applied"], "lock_changed": r["lock"]["changed"],
                      "tests_executed": bool(r["test"] and r["test"]["executed"]),
                      "stopped_operations": sum(1 for s in r["stopped_operations"] if s["stopped"]),
-                     "tool_calls": len(r["tool_calls"]), "duration_ms": r["duration_ms"]})
+                     "tool_calls": len(r["tool_calls"]), "duration_ms": r["duration_ms"],
+                     "sie_calls": r["sie_calls"], "sie_seconds": r["sie_seconds"],
+                     "evidence_backend": r["evidence_backend"], "evidence_read_chars": r["evidence_read_chars"],
+                     "selected_tests": (r["test"] or {}).get("selection", {}).get("selected", []),
+                     "test_selection_rule": (r["test"] or {}).get("selection", {}).get("rule")})
     upgrades = [r for r in rows if r["decision"] == "upgrade"]
     return {
         "mode": {"dry_tests": ctx["dry_tests"], "approve": ctx["approve"], "mcp_transport": ctx["mcp"],
-                 "mcp_server": records[0]["mcp"]["server"] if records else None},
+                 "mcp_server": records[0]["mcp"]["server"] if records else None,
+                 "sie": {"mode": ctx["sie_mode"], "model": ctx["sie_model"] if ctx["sie_mode"] == "rerank" else None,
+                         "client": next((r["sie"]["client"] for r in records if r["sie"]["client"]), None),
+                         "quality_valid": not any(r["sie"]["client"] == "StubSIE" for r in records)}},
         "cases": rows,
         "totals": {"cases": len(rows), "applied": sum(r["applied"] for r in rows),
                    "escalated_to_person": sum(r["outcome"] == "escalated_to_person" for r in rows),
                    "denied_by_person": sum(r["outcome"] == "denied_by_person" for r in rows),
                    "stopped_operations": sum(r["stopped_operations"] for r in rows),
-                   "tool_calls": sum(r["tool_calls"] for r in rows), "duration_s": round(seconds, 2)},
+                   "tool_calls": sum(r["tool_calls"] for r in rows), "duration_s": round(seconds, 2),
+                   "sie_calls": sum(r["sie_calls"] for r in rows),
+                   "sie_seconds": round(sum(r["sie_seconds"] for r in rows), 4)},
         "version_match": {"upgrade_decisions": len(upgrades),
                           "same_version_as_real_pr": sum(r["verdict_vs_real_pr"] == "same_version" for r in upgrades),
                           "escalated_instead_of_upgrading": [r["case_id"] for r in rows
@@ -659,6 +799,9 @@ def main(argv=None) -> int:
     ap.add_argument("--mcp", choices=["stdio", "inproc"], default="stdio")
     ap.add_argument("--mcp-impl", choices=["auto", "sdk", "stdlib"], default="auto")
     ap.add_argument("--cases-dir", default=str(CASES_DIR))
+    ap.add_argument("--sie", choices=["none", "rerank"], default=None,
+                    help="rerank the own-code evidence with SIE (default: rerank when SIE_BASE_URL and "
+                         "T2_RERANK_MODEL are set, else none = BM25 order)")
     ap.add_argument("--osv-cache", default=None)
     ap.add_argument("--workdir", default=None, help="where the throw-away worktrees go (default: system temp)")
     ap.add_argument("--timeout", type=float, default=3600, help="seconds per tool call")
@@ -671,11 +814,14 @@ def main(argv=None) -> int:
     summary = run_demo(clone=args.clone, case_ids=[c for c in args.cases.split(",") if c], out=Path(args.out),
                        cases_dir=Path(args.cases_dir), osv_cache=Path(args.osv_cache) if args.osv_cache else None,
                        approve=args.approve, dry_tests=args.dry_tests, mcp=args.mcp, impl=args.mcp_impl,
-                       workdir=Path(args.workdir) if args.workdir else None, timeout=args.timeout)
+                       workdir=Path(args.workdir) if args.workdir else None, timeout=args.timeout, sie=args.sie)
+    if summary["mode"]["sie"]["client"] == "StubSIE":
+        print("WARNING: no SIE_BASE_URL / SIE_API_KEY: StubSIE (hash noise) ranked the evidence; do not quote it",
+              file=sys.stderr)
     print(json.dumps(summary["totals"], sort_keys=True))
     for row in summary["cases"]:
         print(f"{row['case_id']}: {row['decision']} -> {row['agent_target']} (real {row['real_pr_target']}), "
-              f"{row['outcome']}")
+              f"{row['outcome']}; evidence {row['evidence_backend']}, SIE calls {row['sie_calls']}")
     return 0
 
 
