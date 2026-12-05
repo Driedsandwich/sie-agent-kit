@@ -34,6 +34,42 @@ Superlinked has permission to republish this project as an example.
 Both agents share a kit that lets small open models served by SIE do most of the work and calls a large LLM only
 where a rule says so. Every decision leaves a trace.
 
+## SIE models used and where
+
+Only models whose call is recorded in a result file under `t1/results/` or `t2/results/` are listed here; the model ids are
+copied from the code and from those files. "Agent run" means the model was called inside the agent in a recorded live run;
+"measurement only" means it was called on a real SIE server by a measurement script, not by the agent. Speech recognition,
+OCR and classification all go to SIE's `/v1/extract` endpoint (`agentkit/sie.py`, `t1/transcribe.py`); the Track 1 trace logs
+the speech and OCR calls as `transcribe`.
+
+| Track | SIE model (exact id) | SIE call | What it does in the agent | Code (file:line) | Evidence that it ran (results file path) |
+|---|---|---|---|---|---|
+| 1 | `Alibaba-NLP/gte-reranker-modernbert-base` | score | Agent run: scores each ledger party name against the payer text so the payer can be matched (together with the lexical score); asks back when unsure | `t1/match.py:172`; model set in `t1/domains/receivables.json:16` | `t1/results/live_2026-12-02/run_summary.json` (listed at line 24; `stage: match`, `op: score` in each of the five cases, first at line 105) |
+| 1 | `knowledgator/gliclass-multilang-mini` | classify | Agent run: guard layer 2 asks whether an outgoing reply breaks the shop's rules (money commitment, terms concession, coercion, contact leak) | `t1/guard.py:227` (per label), `t1/guard.py:229` (joint); model set in `t1/domains/receivables.json:81` | `t1/results/live_2026-12-02/run_summary.json` (listed at line 25; `stage: guard`, `op: classify` in each of the five cases, first at line 112) |
+| 1 | `openai/whisper-large-v3-turbo` | transcribe (`/v1/extract`) | Agent run: turns a customer's voice note into text before the readers run (case_02 voice note) | `t1/transcribe.py:257` (call at `t1/transcribe.py:246`); model set in `t1/domains/receivables.json:25` | `t1/results/live_2026-12-02/run_summary.json` (lines 243-253, `case_02_voice_hinglish`); also `t1/results/MEDIA_2026-12-02.json:46`, `t1/results/HELDOUT_VOICE_R1_2026-12-02.json:16`, `t1/results/HELDOUT_VOICE_R2_2026-12-02.json:16` |
+| 1 | `lightonai/LightOnOCR-2-1B:transformers` | transcribe (`/v1/extract`) | Agent run: reads the text in a payment screenshot (case_03 photo) | `t1/transcribe.py:265` (call at `t1/transcribe.py:246`); model set in `t1/domains/receivables.json:26` | `t1/results/live_2026-12-02/run_summary.json` (lines 418-428, `case_03_photo_hindi`); also `t1/results/MEDIA_2026-12-02.json:36` |
+| 1 | `knowledgator/gliclass-multilang-edge` | classify | Measurement only: candidate for the guard layer, run on the same guard messages as the model above in the guard-model comparison; not the model the agent runs | `t1/guard.py:227`, `t1/guard.py:229`; candidate entries in `t1/domains/receivables.json:88` and `:94` | `t1/results/GUARD_MODELS_2026-12-02.json:2321` (`"backend": "sie"`) |
+| 1 | `knowledgator/opir-multitask-multilang-v1.0` | classify | Measurement only: candidate for the guard layer, same comparison; not the model the agent runs | `t1/guard.py:227`, `t1/guard.py:229`; candidate entries in `t1/domains/receivables.json:100` and `:106` | `t1/results/GUARD_MODELS_2026-12-02.json:4363` (`"backend": "sie"`) |
+| 2 | `Alibaba-NLP/gte-reranker-modernbert-base` | score | Agent run: ranks the project's own code chunks that name the vulnerable package, as the evidence a person reads before approving; it never changes the decision | `t2/evidence.py:83` (called from `t2/evidence.py:133`) | `t2/results/demo_e2e_sie_2026-12-02/rerank/trace.jsonl` (lines 1 and 30, `task: evidence_rerank`; model also at `rerank/run_summary.json:80`); `t2/results/urllib3_sie_2026-12-02/trace.jsonl` (line 1: one candidate, so nothing was ranked) |
+| 2 | `Alibaba-NLP/gte-reranker-modernbert-base` | score | Measurement only: the retrieval comparison of the table below | `t2/retrieval/run.py:121` | `t2/results/retrieval_2026-12-02/sie_gte_reranker.json:145` (`"backend": "HttpSIE"`) |
+| 2 | `jinaai/jina-reranker-v2-base-multilingual` | score | Measurement only: the second reranker in the retrieval comparison of the table below; the agent does not call it | `t2/retrieval/run.py:121` | `t2/results/retrieval_2026-12-02/sie_jina_reranker.json:178` (`"backend": "HttpSIE"`) |
+
+Wired in but not called in the recorded live runs:
+
+- `urchade/gliner_multi-v2.1` (extract): the second step of Track 1 extraction (`t1/extract.py:360`, model set in
+  `t1/domains/receivables.json:32`). The five live cases did not call it, as the Track 1 details below say; the id
+  appears in `t1/results/live_2026-12-02/run_summary.json` only as the configured `extraction_model`. The LLM extraction
+  step after it was not called either.
+- `knowledgator/opir-edge-multilang-v1.0` (classify): the earlier default of the guard layer (`t1/guard.py:156`); no file
+  under `t1/results/` or `t2/results/` records a call.
+- `BAAI/bge-m3` (encode) and `BAAI/bge-reranker-v2-m3` (score): shared matching defaults in
+  `t1/domains/receivables.json:21`; the `sie_rerank` profile that the live run used sets its own reranker (the
+  `gte-reranker` row above) and weight 0 for the embedding model, and neither id appears in the results.
+- `microsoft/Florence-2-base`: an image-model option in `t1/domains/receivables.json:28`; it appears in
+  `t1/results/MEDIA_2026-12-02.json` only as a configured option, not as a model that was called.
+- PDF statements in the live run (`case_04_pdf_overpayment`) were read from the PDF text layer with `pypdfium2`, with no SIE
+  call (`model_called: false` in `run_summary.json`).
+
 ## Track 1 details
 
 - 13 of 13 amounts were read from the synthetic voice, photo and PDF files in `tests/t1/media`, which were also used
