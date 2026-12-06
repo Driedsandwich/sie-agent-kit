@@ -34,6 +34,13 @@ Superlinked has permission to republish this project as an example.
 Both agents share a kit that lets small open models served by SIE do most of the work and calls a large LLM only
 where a rule says so. Every decision leaves a trace.
 
+## Demo videos
+
+- Track 1 (payments in for a small Indian wholesaler): https://youtu.be/a5jMvmG4Sp0
+- Track 2 (dependency-vulnerability fixes on a real repository): https://youtu.be/b6G2kpRhxU4
+
+Both videos show SIE being called on the recorded runs whose result files are in this repository.
+
 ## SIE models used and where
 
 Only models whose call is recorded in a result file under `t1/results/` or `t2/results/` are listed here; the model ids are
