@@ -42,7 +42,7 @@ HELDOUT_ROWS = (
 )
 
 
-# Round 2, written after the round-1 fixes (2581380) and scored once with no further change. Voices not used in round 1;
+# Round 2, written after the round-1 fixes (the commit "Score six held-out voice notes ... then read amounts by type") and scored once with no further change. Voices not used in round 1;
 # Kokoro has only two Hindi female voices, so r06 reuses hf_alpha from tests/t1/media.
 HELDOUT_VOICES_2 = {"Neha": ("a", "af_heart"), "Anil": ("a", "am_liam"), "Kavya": ("a", "af_sarah"),
                     "Imran": ("b", "bm_lewis"), "Harsh": ("h", "hm_psi"), "Sunita": ("h", "hf_alpha")}
