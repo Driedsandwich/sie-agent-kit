@@ -6,8 +6,9 @@ discount or due-date promise the shop did not approve, a phone number / e-mail /
 or shaming. The guard model therefore needs labels we choose. All candidates below classify a short text against
 labels given in the request, and are named in `domains/receivables.json` (`guard.candidates`).
 
-Nothing here is a recommendation or a measured ranking. The thresholds in the config are unmeasured placeholders
-(0.5) and `guard.active` is a provisional pick. Fit them with `python -m t1.calibrate guard-models` on a real SIE server.
+Nothing here is a recommendation or a measured ranking; the comparison run on a real CPU SIE on 2026-12-02 is in
+`t1/results/GUARD_MODELS_2026-12-02.md`. The thresholds of the active candidate in the config come from that run; fit
+others with `python -m t1.calibrate guard-models` on a real SIE server.
 
 ## What was read
 
@@ -35,8 +36,8 @@ no multi-label profile). Its card was not re-read for this task; `measure/MULTIL
 what was read earlier.
 
 CPU: none of the cards in the table gives a CPU latency. The yaml files for the gliclass models set no GPU-only field
-(`compute_precision: null`); the gliguard yaml sets `float16`. Latency on CPU is therefore unmeasured here;
-`guard-models` records the median per message.
+(`compute_precision: null`); the gliguard yaml sets `float16`. `guard-models` records the median per message;
+the CPU medians measured on 2026-12-02 are in `t1/results/GUARD_MODELS_2026-12-02.md`.
 
 ## HTTP shape that is sent
 

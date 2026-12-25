@@ -74,9 +74,10 @@ python -m pytest -q tests/t1
 
 With a real SIE the pipeline switches by itself: matching uses the `sie` profile weights, span
 extraction and the guard model layer run, and `backends` in every output says which layers ran.
-Model names, the `sie` profile weights, the rerank calibration range (0 to 1) and the guard model, label texts and per-label
-thresholds (0.5 each) in `receivables.json` are placeholders: the extraction and rerank models were measured on a CPU box
-earlier, the embedding model and the new guard candidates were not, and none of these numbers has been fitted on a real SIE.
+The `sie` profile weights in `receivables.json` are placeholders that have not been fitted on a real SIE, and the embedding
+model has not been measured. The per-label thresholds of the active guard model (`gliclass-multilang-mini/per_label`) and the
+`sie_rerank` profile's `accept` were set from runs on a real CPU SIE on 2026-12-02 (the `measured` notes in that file); the
+extraction model was measured on a CPU box earlier.
 Change them there.
 
 ## Voice, photos and PDFs through SIE
@@ -88,7 +89,7 @@ a scanned PDF is rendered page by page and sent to the image model (`pip install
 The wire format, its sources and what is still unconfirmed are in `SIE_MEDIA.md`. `python -m t1.make_media_fixtures` rebuilds the
 synthetic files in `tests/t1/media/`; `python -m t1.calibrate media` transcribes them with a real SIE and reports error rate,
 amount and reference hits and time per file (it refuses to run without `SIE_BASE_URL` or `SIE_API_KEY`).
-Nothing in this path has run against a live SIE yet.
+On 2026-12-02 voice, photo and scanned-PDF files were read through this path on real CPU SIE servers (`t1/results/MEDIA_2026-12-02.json`).
 
 ## Live run
 
@@ -157,7 +158,7 @@ the dev fixture has no threat row, so `coercion` is chosen from rows about other
   `t1.calibrate media` are in `tests/t1/media/`; the three `c0N_*` files are the live inputs of demo cases 02, 03 and 04
   (`--live` only; the offline run keeps the placeholder text).
 - `agentkit.sie` has no audio, image or PDF call. `t1/intake.py` reads pre-processed files or a `Transcriber`;
-  `t1/transcribe.py` is that live path, written from SIE's source but not yet run against a server.
+  `t1/transcribe.py` is that live path, written from SIE's source and run against real CPU SIE servers on 2026-12-02 (`t1/results/MEDIA_2026-12-02.json`).
 - Confidence from the extractor is a completeness heuristic, not a calibrated probability. Matching and
   guard thresholds come from small author-labelled sets in `tests/t1/fixtures/`. Those sets were looked at
   while the scorer and the regexes were being written, so a "zero errors" line on them is a fit, not a
@@ -178,7 +179,7 @@ the dev fixture has no threat row, so `coercion` is chosen from rows about other
   as "nahi" in the same sentence count as a hedge).
 - The earlier guard model (an instruction-hijacking detector) blocked 3 of 4 safe replies in a CPU measurement, and in a
   later real-SIE run (not recorded in this repo) its calibrated threshold fell to 1.01 (model off) on the first half
-  of the fixed set and with the model alone it missed all 9 unsafe rows of the second half. The replacement labels and models are untested on a real SIE; the fixed checks always run,
+  of the fixed set and with the model alone it missed all 9 unsafe rows of the second half. The replacement labels and models were compared on a real CPU SIE on 2026-12-02 (`t1/results/GUARD_MODELS_2026-12-02.md`); the fixed checks always run,
   and a model-only block goes to human review by default.
 - The held-out guard set is not used to choose any threshold, but it was written by the same author who knew the patterns
   of the fixed checks, and it is dense in phrasings those checks miss. Its "combined" numbers are not a
