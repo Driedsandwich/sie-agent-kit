@@ -2,7 +2,7 @@
 
 - **Workflow**: a public vulnerability advisory names a package; decide whether the project may move to a fixed version.
 - **Input**: a lock file (`uv.lock` or `requirements.txt`), the project's own source, OSV advisories (cached, offline).
-- **Action**: classify each package as upgrade (smallest fixed version inside the compatibility line), defer (advisory names functions nobody calls) or stop (no fix / needs a major jump / constraint forbids); upgrade only after tests passed on the exact candidate lock; refuse force push, `reset --hard`, deletes.
+- **Action**: classify each package as upgrade (smallest fixed version inside the compatibility line), defer (advisory names functions nobody calls) or stop (no fix / needs a major jump / constraint forbids); upgrade only after a check passed on the exact candidate lock (tests, or only an import-and-version check when no project test reaches the package); refuse force push, `reset --hard`, deletes.
 - **Proof**: 19 real merged PRs of a large open-source repo replayed (decision vs the real PR: `t2/results/replay_dry_prefect.txt`), mechanical answer labels, SIE with/without retrieval harness (`t2/retrieval`), 90 offline tests (`tests/t2`).
 
 Layout
@@ -45,7 +45,7 @@ no fixed version; starlette 0.50 -> 1.x requires leaving the 0.x line). With tod
 advisories push the target further): the `as_of` cut-off was added after seeing the first output, both numbers are
 in `results/replay_dry_prefect.txt`.
 
-Commands (from the repository root; `t2` is not in `pyproject.toml`'s package list yet, add `"t2*"` to `include` if you install it)
+Commands (from the repository root)
 
 ```
 python -m pytest -q tests/t2
@@ -67,4 +67,4 @@ python -m t2.cases.build_cases --clone <clone> --prs <n,n,...> --online --call-l
 
 Honest limits: without `SIE_BASE_URL`/`SIE_API_KEY` the SIE arms use `StubSIE` (hash noise; the run prints a warning and
 marks `quality_numbers_valid: false`). Only 3 of the 19 cases have a non-empty "own code imports it" answer (see
-`TARGET_SELECTION.md`). Tests of the target repo were not run on this machine.
+`TARGET_SELECTION.md`). Runs of the target repo's tests are recorded under `t2/results/demo_e2e_2026-12-02/` and `t2/results/urllib3_sie_2026-12-02/`.

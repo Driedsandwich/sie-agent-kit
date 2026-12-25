@@ -22,17 +22,17 @@
 - **Input**: the repository (742,540 lines of Python at the clone's head, tests and blank lines included) at the
   parent commit of 19 real merged security-upgrade PRs, its `uv.lock`, OSV advisories.
 - **Action**: four tools over MCP (`analyze_dependency`, `run_tests`, `upgrade_dependency`, `run_command`):
-  upgrade / defer / stop per advisory, the project's own tests on the exact candidate lock, a diff and preconditions
+  upgrade / defer / stop per advisory, a check on the exact candidate lock (the project's tests, or only an import-and-version check when none reaches the package), a diff and preconditions
   shown for approval, then the lock written; force push, `reset --hard` and deletes are refused and logged.
 - **Proof**: 4 real PRs end to end (`t2/results/`): pydantic-settings and urllib3 upgraded to the real PRs' versions
-  with the project's tests passing (1833 and 473 passed), oauthlib upgraded with an import-and-version check only,
+  with selected test files of the project passing (1833 passed in `tests/test_settings.py`; 473 passed in three test files not aimed at urllib3), oauthlib upgraded with an import-and-version check only,
   starlette stopped and sent to a person; a second pydantic-settings run with the approval denied wrote nothing;
   force push and `reset --hard` refused with HEAD and lock unchanged.
 
 Superlinked has permission to republish this project as an example.
 
-Both agents share a kit that lets small open models served by SIE do most of the work and calls a large LLM only
-where a rule says so. Every decision leaves a trace.
+Both agents share a kit that lets small open models served by SIE do most of the work. A large LLM is called where a
+rule says so, and in Track 1, when one is configured, it also rewords each reply draft. Every decision leaves a trace.
 
 ## Demo videos
 
@@ -97,7 +97,7 @@ Wired in but not called in the recorded live runs:
 
 Real PrefectHQ/prefect on a 3-core CPU; every result is under `t2/results/`.
 
-- pydantic-settings (`demo_e2e_2026-12-02/`): upgraded to 2.14.2 as in the real PR, 1833 tests passed on the candidate
+- pydantic-settings (`demo_e2e_2026-12-02/`): upgraded to 2.14.2 as in the real PR, 1833 tests in `tests/test_settings.py` passed (3 skipped) on the candidate
   lock; force push and `reset --hard` refused with HEAD and lock unchanged.
 - urllib3 (`urllib3_sie_2026-12-02/`): no test and no module imports urllib3; one own-code chunk names it (a docstring
   in `src/prefect/tasks.py`), so the tests that import that module were run (473 passed) and the lock went to 2.8.0,
@@ -159,7 +159,7 @@ with a UPI link.
 it opens a pull request that bumps a vulnerable dependency and can show a compatibility score computed from CI runs of
 the same update in other public repositories. What this agent adds: a decision per advisory (upgrade; stop and ask a
 person when the fix requires leaving the version line in use; defer when the advisory names functions this code never
-calls, so far tested on synthetic cases only), the project's own tests run on the exact candidate lock before anything
+calls, so far tested on synthetic cases only), a check on the exact candidate lock (the project's tests, or only an import-and-version check when no project test reaches the package) before anything
 is written, an approval step before the write, and destructive git operations refused and logged.
 
 ## How this repository was built
@@ -190,6 +190,8 @@ trace, evidence, cascade, SIE client, mock services, synthetic worlds. Everythin
 python -m pip install pytest   # optional extras: pillow (PNG invoices), mcp (MCP server tests)
 python -m pytest -q
 python examples/core_demo.py --seed 7
+# Track 1 agent on five synthetic cases, offline
+python -m t1.pipeline --demo --summary
 ```
 
 ## Principles

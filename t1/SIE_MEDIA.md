@@ -2,8 +2,7 @@
 
 Read on 2026-12-02 from the `main` branch of https://github.com/superlinked/sie (commit not pinned; files were read through
 the GitHub contents API, the repository page through a page fetch) and the public reference page
-https://superlinked.com/docs/reference/api. **None of this has been run against a live SIE server yet**; the parent runs it
-(see the end). Statements name the file they come from; a statement without a source is marked as a choice or unknown.
+https://superlinked.com/docs/reference/api. **This note was written before any live run**; what was later measured on a real CPU server is at the end. Statements name the file they come from; a statement without a source is marked as a choice or unknown.
 Base for the file names below: `https://github.com/superlinked/sie/blob/main/packages/sie_server/`
 
 ## Files read
