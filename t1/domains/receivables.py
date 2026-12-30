@@ -57,7 +57,8 @@ def build_facts(record: ExtractedRecord, match: MatchResult, ledger: Ledger,
     elif pid:
         open_p = ledger.open_promises(pid)
         if open_p:
-            promise_due = min(p["due_date"] for p in open_p)
+            dates = [p["due_date"] for p in open_p]
+            promise_due = min((d for d in dates if d >= today.isoformat()), default=min(dates))
             basis.extend({"source": "promise_ledger", "id": p["id"], "due_date": p["due_date"],
                           "amount_paise": p["amount_paise"]} for p in open_p)
     days_until = (date.fromisoformat(promise_due) - today).days if promise_due else None

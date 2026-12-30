@@ -3,7 +3,11 @@ and the page makes no outside request."""
 import importlib.util
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SUMMARY = ROOT / "t1" / "results" / "live_2026-12-02" / "run_summary.json"
@@ -68,3 +72,11 @@ def test_a_template_without_the_slot_is_refused():
     except ValueError:
         return
     raise AssertionError("expected ValueError")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="optional JS behavior check needs Node")
+@pytest.mark.parametrize("case", ['failed', 'skipped'])
+def test_desk_shows_actual_status(case):
+    result = subprocess.run(["node", "tests/t1/desk_check.js", case], cwd=ROOT,
+                            capture_output=True, text=True, timeout=10)
+    assert result.returncode == 0, result.stderr

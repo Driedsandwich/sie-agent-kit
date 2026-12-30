@@ -280,3 +280,12 @@ def test_demo_summary_has_no_timings_and_is_reproducible(tmp_path):
     assert s["mode"] == "demo" and s["totals"]["sie_ms_total"] == 0 and s["totals"]["llm_calls"] == 0
     assert s["backends"]["sie"] == "stub" and s["totals"]["met_expectation"] == 5
     assert {b["beat"]: b["holds"] for b in s["showcase"]}["messy_reference_matched"] is True
+
+
+def test_summary_does_not_claim_a_reviewed_reply_passed_the_rule_layers(live_env, tmp_path):
+    live_env.llm = passthrough_llm({"hi-Deva": "धन्यवाद। आपके Rs 1,180.00 मिल गए हैं और आपके खाते में जोड़ दिए गए हैं।"})
+    _, out = run_main(tmp_path, "--case", "case_03_photo_hindi")
+    summary = summary_of(out)
+    assert summary["cases"][0]["guard"]["verdict"] == "needs_review"
+    final = next(b for b in summary["showcase"] if b["beat"] == "final_output_and_messages")
+    assert "0 replies passed the rule layers" in final["evidence"]

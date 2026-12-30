@@ -142,3 +142,71 @@ def test_outgoing_text_never_has_an_empty_or_placeholder_value(text):
     assert body.strip() and "Rs ?" not in body and "{" not in body and " - " not in body
     assert out["outbound"]["template"] != "promise_noted" or "2025" in body
 
+
+
+def test_offline_demo_resources_are_in_package_data():
+    import tomllib
+
+    root = PKG.parent
+    config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    data = config["tool"]["setuptools"].get("package-data", {})
+    included = {path for package, patterns in data.items() for pattern in patterns
+                for path in root.joinpath(*package.split(".")).glob(pattern)}
+    assets = root / "worlds" / "india_trade" / "assets"
+    required = {assets / "NotoSansDevanagari.ttf", assets / "OFL.txt",
+                PKG / "domains" / "receivables.json", *pipeline.DEMO_DIR.rglob("*.json")}
+    assert required <= included
+
+
+def test_retry_returns_only_this_attempts_trace():
+    pipe = build_demo_pipeline()
+    item, _ = load_demo_items()[3]
+    first = pipe.process(item)
+    second = pipe.process(item)
+    assert second.outbound.approval_id == first.outbound.approval_id
+    assert second.trace == first.trace
+    assert len(pipe.sink.events()) == 2 * len(first.trace)
+
+
+@pytest.mark.parametrize("source", ["text", "llm"])
+def test_impossible_promise_date_asks_for_details(source):
+    from t1.llm import ScriptedLLM
+
+    text = "From Lantern Supply, I will pay Rs 1180"
+    llm = None
+    if source == "text":
+        text += " by 2025-02-29"
+    else:
+        llm = ScriptedLLM([("Extract trade", '{"promise_due":"2025-02-29"}')], default="")
+    out = build_demo_pipeline(llm=llm).process(InputItem("bad-date", "text", "chat", "en", text=text))
+    assert out.record.promise_due is None
+    assert out.decision.rule == "promise_incomplete"
+    assert out.outbound.template == "ask_details"
+
+
+def test_recorded_promise_survives_the_next_message_without_duplicate_rows():
+    from datetime import timedelta
+
+    pipe = build_demo_pipeline()
+    promise = InputItem("promise", "text", "chat", text="From Zed Kite Traders, I will pay Rs 1180 tomorrow.")
+    for _ in range(2):
+        assert pipe.process(promise).decision.action == "record_promise"
+    followup = pipe.process(InputItem("follow", "text", "chat", text="From Zed Kite Traders, hello."))
+    assert followup.decision.reminder.action == "no_reminder"
+    saved, = pipe.ledger.open_promises("C03")
+    assert (saved["due_date"], saved["amount_paise"]) == ("2025-02-13", 118000)
+    assert any(b["source"] == "promise_ledger" and b["id"] == saved["id"]
+               for b in followup.decision.history_basis)
+    pipe.ledger.today += timedelta(days=2)
+    later = pipe.process(InputItem("later", "text", "chat", text="From Zed Kite Traders, hello."))
+    assert later.decision.reminder.action == "send_reminder"
+
+
+def test_overdue_history_does_not_hide_a_current_promise():
+    pipe = build_demo_pipeline()
+    out = pipe.process(InputItem("new", "text", "chat",
+        text="From Zed Lotus Stores, I will pay Rs 1180 tomorrow."))
+    assert out.decision.action == "record_promise"
+    followup = pipe.process(InputItem("again", "text", "chat", text="From Zed Lotus Stores, hello."))
+    assert followup.decision.reminder.action == "no_reminder"
+    assert "2025-02-13" in followup.decision.reminder.reason

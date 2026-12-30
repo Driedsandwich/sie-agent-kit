@@ -20,3 +20,9 @@ include = ["agentkit*", "worlds*", "measure*", "t1*", "t2*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+t1 = ["domains/receivables.json", "demo_cases/*.json", "demo_cases/preprocessed/*.json"]
+"worlds.india_trade" = ["assets/NotoSansDevanagari.ttf", "assets/OFL.txt"]
+"worlds.commerce_ops" = ["export_support/*_README.md"]
+measure = ["models.json", "models_multilingual.json", "sets/*.jsonl"]

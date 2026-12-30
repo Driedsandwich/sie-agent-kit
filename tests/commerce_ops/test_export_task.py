@@ -172,3 +172,14 @@ def price(self):
         bake_source("x = self.flags.new_bug", [])
     with pytest.raises(ValueError, match="unhandled flag"):
         bake_source("x = self.flags", [])
+
+
+def test_installed_export_includes_both_readmes():
+    import tomllib
+    ROOT = Path(__file__).resolve().parents[2]
+
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    patterns = config["tool"]["setuptools"].get("package-data", {}).get("worlds.commerce_ops", [])
+    package = ROOT / "worlds" / "commerce_ops"
+    for name in ("task_README.md", "grader_README.md"):
+        assert any(package / "export_support" / name in package.glob(pattern) for pattern in patterns), name

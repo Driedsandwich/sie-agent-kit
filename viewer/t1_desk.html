@@ -1241,7 +1241,7 @@ function stepReply(c) {
     if (l.verdict !== "pass") det.open = true;
     const sum = el("summary");
     sum.appendChild(el("span", "nm", words(l.name)));
-    sum.appendChild(verdictChip(l.verdict));
+    sum.appendChild(verdictChip(l.ran === false ? "skipped" : l.verdict));
     det.appendChild(sum);
     if (l.flags && l.flags.length) det.appendChild(fill(el("p", "mono flags"), l.flags.join(", ")));
     det.appendChild(el("p", "", l.detail));
@@ -1249,6 +1249,15 @@ function stepReply(c) {
   }
   s.appendChild(layers);
   return s;
+}
+
+function caseTitle(c) {
+  if (!c.error) return c.input.form + " in " + lang(c.language);
+  const language = c.input.language_hint;
+  return c.input.form + (language ? " in " + lang(language) : "");
+}
+function caseStatus(c) {
+  return c.error ? chip("stop", "processing failed") : outboundChip(c.outbound);
 }
 
 function renderRail(cases, selId) {
@@ -1259,10 +1268,10 @@ function renderRail(cases, selId) {
     if (c.case_id === selId) a.setAttribute("aria-current", "true");
     const sh = el("span", "shape"); sh.appendChild(icon(c.input.form, 24)); a.appendChild(sh);
     const t = el("div");
-    t.appendChild(el("div", "t", c.input.form + " in " + lang(c.language)));
+    t.appendChild(el("div", "t", caseTitle(c)));
     t.appendChild(fill(el("div", "id"), c.case_id));
     a.appendChild(t);
-    const st = el("div", "st"); st.appendChild(outboundChip(c.outbound)); a.appendChild(st);
+    const st = el("div", "st"); st.appendChild(caseStatus(c)); a.appendChild(st);
     if (c.expectation && c.expectation.met === false) a.appendChild(el("div", "diff", "differs from its expected outcome"));
     li.appendChild(a); q.appendChild(li);
   }
@@ -1311,10 +1320,15 @@ function render() {
   if (!c) return;
 
   const head = el("div", "casehead");
-  head.appendChild(el("h2", "", c.input.form + " in " + lang(c.language)));
+  head.appendChild(el("h2", "", caseTitle(c)));
   head.appendChild(el("span", "id", c.case_id));
-  head.appendChild(outboundChip(c.outbound));
+  head.appendChild(caseStatus(c));
   main.appendChild(head);
+  if (c.error) {
+    main.appendChild(el("p", "mismatch", [c.error.type, c.error.message].filter(has).join(": ")));
+    if (data.totals) main.appendChild(renderStrip(data.totals));
+    return;
+  }
   if (c.expectation && c.expectation.met === false) {
     const mm = el("p", "mismatch"); mm.appendChild(el("b", "", "Differs from the expected outcome. "));
     const parts = Object.entries(c.expectation.mismatches || {}).map(([k, v]) => words(k) + ": expected " + words(v.expected) + ", got " + words(v.got));
