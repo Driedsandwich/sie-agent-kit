@@ -237,10 +237,12 @@ def build_summary(mode: str, cases: Sequence[pl.DemoCase], results: Sequence[Map
     guarded = [r for r in ok_rows
                if all(any(l["name"] == name and l["ran"] for l in r["guard"]["layers"])
                       for name in ("fixed_checks", "decision_consistency"))]
+    passed = sum(all(l["verdict"] == "pass" for l in r["guard"]["layers"]
+                     if l["name"] in ("fixed_checks", "decision_consistency")) for r in guarded)
     showcase.append({"beat": "final_output_and_messages", "case_id": None,
                      "holds": len(ok_rows) == len(rows) and len(guarded) == len(rows),
                      "evidence": f"{len(ok_rows)} of {len(rows)} cases produced validated JSON with a reply; "
-                                 f"{len(guarded)} replies passed the rule layers"})
+                                 f"{passed} replies passed the rule layers"})
     media = [r for r in ok_rows if r["input"]["form"] != "text"]
     cfg = pipe.config
     sie_models = sorted({e["model"] for r in ok_rows for e in r["sie"]["calls"] if e.get("model_called", True)})

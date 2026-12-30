@@ -154,6 +154,12 @@ class Pipeline:
         template, text = self.replier.compose(template, info.language, facts)
         out = self.replier.send(item.id, match.party_id, info.language if info.language != "unknown" else "en",
                                 template, text, action.value, match.status)
+        if action.value == "record_promise":
+            promise_id = f"promise:{item.id}"
+            if not any(p["id"] == promise_id for p in self.ledger.promises):
+                self.ledger.promises.append({"id": promise_id, "party_id": match.party_id,
+                    "invoice_id": match.invoice_id, "amount_paise": record.amount_paise,
+                    "due_date": record.promise_due, "status": "open"})
         layers = {l.name: ("ran" if l.ran else "skipped") for l in out.guard.layers}
         step = self._emit(run_id, step, "guard", "check_outgoing", chosen=out.guard.verdict,
                           reason="; ".join(f"{l.name}: {l.verdict}" + (f" {list(l.flags)}" if l.flags else "")
@@ -163,7 +169,7 @@ class Pipeline:
                               reason=f"waiting for approval ticket {out.approval_id}")
 
         trace = tuple({k: v for k, v in json_value(e).items() if k in _TRACE_KEYS}
-                      for e in self.sink.events(run_id))
+                      for e in self.sink.events(run_id)[-step:])
         backends = {"sie": _backend_name(self.sie), "match_profile": self.profile, "match_scorers": scorers,
                     "extract_sie_layer": "ran" if self.extractor.use_sie else "skipped",
                     "guard_model_layer": layers.get("sie_guard_model", "skipped"),

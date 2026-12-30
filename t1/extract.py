@@ -187,12 +187,20 @@ def parse_quantities(text: str) -> list[dict]:
     return out
 
 
+def _valid_iso_date(value: str) -> bool:
+    try:
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
 def parse_dates(text: str, today: date) -> list[tuple[str, str, int, int]]:
     """Return (iso_date, kind, start, end). Relative words resolve against `today` (the world clock)."""
     text = normalise_digits(text)
     found: list[tuple[str, str, int, int]] = []
     for m in re.finditer(r"\b(\d{4})-(\d{2})-(\d{2})\b", text):
-        found.append((m.group(0), "explicit", m.start(), m.end()))
+        if _valid_iso_date(m.group(0)):
+            found.append((m.group(0), "explicit", m.start(), m.end()))
     for m in re.finditer(r"\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", text):
         try:
             found.append((date(int(m.group(3)), int(m.group(2)), int(m.group(1))).isoformat(),
@@ -400,7 +408,7 @@ class _LlmTier:
             if type(data.get("amount_paise")) is int and data["amount_paise"] >= 0:
                 clean["amount_paise"] = data["amount_paise"]
             for key in ("promise_due", "date"):
-                if isinstance(data.get(key), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", data[key]):
+                if isinstance(data.get(key), str) and _valid_iso_date(data[key]):
                     clean[key] = data[key]
             if data.get("intent") in ("payment_notice", "payment_promise", "discount_request",
                                       "hold_request", "other") and s.fields.get("intent") == "other":

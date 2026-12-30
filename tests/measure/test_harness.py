@@ -261,3 +261,14 @@ def test_committed_real_summary_is_reproducible():
             assert result['overall'] == h.aggregate(cap,result['items'])
             for lang,summary in result['subsets'].items():
                 assert summary == h.aggregate(cap,[r for r in result['items'] if r['language']==lang])
+
+
+def test_installed_harness_includes_model_configs_and_fixed_sets():
+    import tomllib
+
+    config = tomllib.loads((ROOT/'pyproject.toml').read_text())
+    patterns = config['tool']['setuptools'].get('package-data', {}).get('measure', [])
+    files = {p.relative_to(ROOT/'measure').as_posix() for pattern in patterns
+             for p in (ROOT/'measure').glob(pattern)}
+    assert {'models.json', 'models_multilingual.json'} <= files
+    assert {f'sets/{cap}.jsonl' for cap in h.CAPABILITIES} <= files
